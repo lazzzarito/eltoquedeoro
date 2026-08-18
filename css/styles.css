@@ -533,6 +533,95 @@ body {
 }
 
 /* ---------- Descarga ---------- */
+.text-preview-wrap {
+    margin-top: 22px;
+}
+
+.text-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.text-preview-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.text-preview-title i {
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.btn-copiar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+    background: var(--gold-mid);
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.btn-copiar:hover {
+    background: var(--gold);
+    color: #fff;
+}
+
+.btn-copiar:active {
+    transform: translateY(-1px);
+}
+
+.btn-copiar:disabled {
+    opacity: 0.7;
+    cursor: default;
+    transform: none;
+}
+
+.text-preview-area {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--input-bg);
+    resize: none;
+    overflow-y: auto;
+}
+
+.text-preview-area:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-mid);
+}
+
+.copiar-message {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #2e9e5a;
+    text-align: center;
+}
+
+.copiar-message[hidden] {
+    display: none;
+}
+
 .download-wrap {
     margin-top: 22px;
     display: flex;

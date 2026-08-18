@@ -26,6 +26,9 @@
         btnDescargar: $('wpm-btn-descargar'),
         scale: $('plantilla-scale'),
         contenedor: $('plantilla-contenedor'),
+        textPreview: $('text-preview'),
+        btnCopiar: $('btn-copiar-texto'),
+        copiarMensaje: $('copiar-mensaje'),
     };
 
     /* ============================================
@@ -193,11 +196,65 @@
         el.contenedor.style.height = (600 * scale) + 'px';
     }
 
+    /* ============================================
+       Texto para redes
+       ============================================ */
+
+    var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+    function generarTexto() {
+        var fecha = el.fechaInput.value;
+        var fechaVisual = '';
+        var fechaCorta = '';
+        if (fecha) {
+            var p = fecha.split('-');
+            if (p.length === 3) {
+                var dia = parseInt(p[2], 10);
+                var mes = MESES[parseInt(p[1], 10) - 1];
+                var anio = p[0];
+                fechaVisual = dia + ' de ' + mes + ' de ' + anio;
+                fechaCorta = p[2] + '/' + p[1] + '/' + p[0];
+            }
+        }
+
+        var tasa = obtenerTasa();
+        var lineas = [];
+        lineas.push('\u2728 Precios del Oro en Cuba \u2728');
+        lineas.push('\uD83D\uDCC5 ' + (fechaVisual || '--/--/----'));
+        lineas.push('');
+        lineas.push('Mantente al tanto de los valores actualizados en el mercado informal. En El Toque de Oro te brindamos informaci\u00F3n precisa para tus gestiones.');
+        lineas.push('');
+        lineas.push('\uD83D\uDCCC Cotizaci\u00F3n del d\u00EDa:');
+        lineas.push('');
+
+        for (var i = 0; i < KARATS.length; i++) {
+            var usd = parseFloat(el.inputs[i].value);
+            if (!isNaN(usd) && usd > 0) {
+                var cup = tasa ? usd * tasa : 0;
+                var linea = '\uD83D\uDD38 ' + KARATS[i] + 'K: ' + usd.toLocaleString('es-CU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' USD';
+                if (cup > 0) {
+                    linea += ' / ' + cup.toLocaleString('es-CU', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' CUP';
+                }
+                lineas.push(linea);
+            }
+        }
+
+        lineas.push('');
+        lineas.push('\u2705 Confianza \u2022 Transparencia \u2022 Seguridad');
+        lineas.push('');
+        lineas.push('\uD83C\uDF10 Vis\u00EDtanos en: eltoquedeoro.com');
+        lineas.push('');
+        lineas.push('#GoldPrices #GoldMarket #Cuba #Jewelry #Investing');
+
+        el.textPreview.value = lineas.join('\n');
+    }
+
     function actualizarTodo() {
         actualizarPrecios();
         actualizarCUP();
         actualizarFecha();
         actualizarEscala();
+        generarTexto();
     }
 
     /* ============================================
@@ -347,6 +404,34 @@
                 setTimeout(restaurarBoton, 2500);
             });
     });
+
+    /* ============================================
+       Copiar texto
+       ============================================ */
+
+    if (el.btnCopiar) {
+        el.btnCopiar.addEventListener('click', function() {
+            if (!el.textPreview.value) return;
+            navigator.clipboard.writeText(el.textPreview.value).then(function() {
+                el.btnCopiar.innerHTML = '<i class="fas fa-check"></i> Copiado';
+                el.btnCopiar.disabled = true;
+                if (el.copiarMensaje) {
+                    el.copiarMensaje.textContent = '\u2705 Texto copiado al portapapeles';
+                    el.copiarMensaje.hidden = false;
+                }
+                setTimeout(function() {
+                    el.btnCopiar.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+                    el.btnCopiar.disabled = false;
+                }, 2000);
+                setTimeout(function() {
+                    if (el.copiarMensaje) el.copiarMensaje.hidden = true;
+                }, 3000);
+            }).catch(function() {
+                el.textPreview.select();
+                document.execCommand('copy');
+            });
+        });
+    }
 
     /* ============================================
        Inicialización
