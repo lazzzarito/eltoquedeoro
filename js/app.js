@@ -267,11 +267,13 @@
                 limpiarErrorDe(input);
                 actualizarPrecios();
                 actualizarBotonDescarga();
+                generarTexto();
             });
             input.addEventListener('change', function() {
                 limpiarErrorDe(input);
                 actualizarPrecios();
                 actualizarBotonDescarga();
+                generarTexto();
             });
         })(el.inputs[i]);
     }
@@ -280,22 +282,26 @@
         limpiarErrorDe(el.tasaInput);
         actualizarCUP();
         actualizarBotonDescarga();
+        generarTexto();
     });
     el.tasaInput && el.tasaInput.addEventListener('change', function() {
         limpiarErrorDe(el.tasaInput);
         actualizarCUP();
         actualizarBotonDescarga();
+        generarTexto();
     });
 
     el.fechaInput.addEventListener('input', function() {
         limpiarErrorDe(el.fechaInput);
         actualizarFecha();
         actualizarBotonDescarga();
+        generarTexto();
     });
     el.fechaInput.addEventListener('change', function() {
         limpiarErrorDe(el.fechaInput);
         actualizarFecha();
         actualizarBotonDescarga();
+        generarTexto();
     });
 
     var resizeTimer;
