@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const sections = [
+  {
+    title: 'Qué datos guardamos',
+    body: 'Guardamos tu correo electrónico, el nombre y el WhatsApp que decidas añadir, y los anuncios que publiques. No guardamos contraseñas porque el acceso es por código de un solo uso.',
+  },
+  {
+    title: 'Para qué los usamos',
+    body: 'Para identificarte, mostrarte tus anuncios, permitir que te contacten por WhatsApp y enviarte avisos de precio si los activas. No vendemos datos ni los compartimos con anunciantes.',
+  },
+  {
+    title: 'Cookies',
+    body: 'Usamos una cookie técnica de sesión, HttpOnly y SameSite=Lax, para mantener tu sesión iniciada. También guardamos tu preferencia de tema en el almacenamiento local del navegador.',
+  },
+  {
+    title: 'Tus derechos',
+    body: 'Puedes pedir el acceso, la corrección o la eliminación de tus datos escribiendo a hola@eltoquedeoro.com. Al eliminar la cuenta se borran tus anuncios y tus preferencias.',
+  },
+  {
+    title: 'Terceros',
+    body: 'El sitio se aloja en Hostinger. Las notificaciones push usan el servicio del navegador. Los enlaces de WhatsApp llevan a WhatsApp, cuyo tratamiento de datos depende de esa plataforma.',
+  },
+];
+
+const lang = 'es';
+---
+
+<BaseLayout title="Privacidad · El Toque de Oro" description="Cómo tratamos tus datos en El Toque de Oro." lang={lang}>
+  <article class="section">
+    <div class="container-narrow prose">
+      <h1>Privacidad</h1>
+      <p>Última actualización: diciembre de 2026.</p>
+      {sections.map((section) => (
+        <>
+          <h2>{section.title}</h2>
+          <p>{section.body}</p>
+        </>
+      ))}
+      <h2>Contacto</h2>
+      <p>
+        Para cualquier duda sobre privacidad escribe a <a href="mailto:hola@eltoquedeoro.com">hola@eltoquedeoro.com</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

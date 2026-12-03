@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const sections = [
+  {
+    title: 'References, not advice',
+    body: 'Published prices are references from the Cuban informal market. They are not official quotes or financial advice. Each transaction is the responsibility of the parties involved.',
+  },
+  {
+    title: 'Person-to-person marketplace',
+    body: 'The board connects sellers and buyers. We do not handle payments, shipping or item verification. We do not guarantee the identity, quality or legality of what is listed.',
+  },
+  {
+    title: 'User content',
+    body: 'By publishing a listing you confirm the information is accurate and that you have the right to offer the item. We may remove reported listings or listings that break these rules.',
+  },
+  {
+    title: 'Conduct',
+    body: 'Spam, impersonation, scams, illegal content and listings of stolen items are not allowed. Breaking these rules may result in the account being blocked.',
+  },
+  {
+    title: 'Service limits',
+    body: 'You can keep up to 3 active listings, each valid for 30 days. The service may change or be interrupted for maintenance.',
+  },
+];
+
+const lang = 'en';
+---
+
+<BaseLayout title="Terms · El Toque de Oro" description="Terms of use for El Toque de Oro." lang={lang}>
+  <article class="section">
+    <div class="container-narrow prose">
+      <h1>Terms of use</h1>
+      <p>Last updated: December 2026.</p>
+      {sections.map((section) => (
+        <>
+          <h2>{section.title}</h2>
+          <p>{section.body}</p>
+        </>
+      ))}
+      <h2>Contact</h2>
+      <p>
+        Questions or reports: <a href="mailto:hola@eltoquedeoro.com">hola@eltoquedeoro.com</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/landing/Hero.astro';
+import ChartSection from '../components/landing/ChartSection.astro';
+import PriceTable from '../components/landing/PriceTable.astro';
+import Calculator from '../components/landing/Calculator.astro';
+import Context from '../components/landing/Context.astro';
+import BlogSection from '../components/landing/BlogSection.astro';
+import MarketBand from '../components/landing/MarketBand.astro';
+import Directory from '../components/landing/Directory.astro';
+import Notifications from '../components/landing/Notifications.astro';
+import FAQ from '../components/landing/FAQ.astro';
+import { getPosts } from '../lib/posts.js';
+import {
+  getLatestPublished,
+  getPublishedHistory,
+  change24h,
+  changes24hByKarat,
+} from '../lib/prices.js';
+import { getIntlGold, getIntlSamples } from '../lib/intl-gold.js';
+import { getNotificationPrefs } from '../lib/notifications.js';
+import { t } from '../lib/i18n.js';
+import { config } from '../lib/config.js';
+
+export const prerender = false;
+
+const lang = 'es';
+const price = await getLatestPublished();
+const history = await getPublishedHistory();
+const change = change24h(history);
+const changes = changes24hByKarat(history);
+const posts = await getPosts(lang);
+let intl = null;
+try {
+  intl = await getIntlGold();
+} catch {
+  intl = null;
+}
+const intlSamples = intl ? await getIntlSamples() : [];
+const prefs = Astro.locals.user ? await getNotificationPrefs(Astro.locals.user.id) : null;
+
+const title = t(lang, 'meta.home.title');
+const description = t(lang, 'meta.home.description');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'El Toque de Oro',
+      url: config.siteUrl,
+      inLanguage: ['es-CU', 'en-US'],
+    },
+    {
+      '@type': 'Organization',
+      name: 'El Toque de Oro',
+      url: config.siteUrl,
+      logo: `${config.siteUrl}/toque.webp`,
+      sameAs: [],
+    },
+    ...(price
+      ? [
+          {
+            '@type': 'Product',
+            name: 'Oro 24K por gramo (mercado informal cubano)',
+            description,
+            offers: {
+              '@type': 'Offer',
+              price: Number(price.prices?.['24']),
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+              url: config.siteUrl,
+            },
+          },
+        ]
+      : []),
+    ...(posts.length
+      ? [
+          {
+            '@type': 'ItemList',
+            itemListElement: posts.slice(0, 5).map((post, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              url: `${config.siteUrl}/blog/${post.slug}`,
+              name: post.data.title,
+            })),
+          },
+        ]
+      : []),
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} lang={lang} jsonLd={jsonLd}>
+  <Hero lang={lang} price={price} change={change} />
+  <ChartSection lang={lang} />
+  <PriceTable lang={lang} price={price} changes={changes} />
+  <Calculator lang={lang} price={price} />
+  <Context lang={lang} intl={intl} cubaChange={change} history={history} intlSamples={intlSamples} />
+  <BlogSection lang={lang} posts={posts} />
+  <MarketBand lang={lang} />
+  <Directory lang={lang} />
+  <FAQ lang={lang} />
+  <Notifications lang={lang} user={Astro.locals.user} prefs={prefs} />
+</BaseLayout>

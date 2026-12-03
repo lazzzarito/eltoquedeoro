@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { t } from '../lib/i18n.js';
+
+export const prerender = false;
+
+const lang = 'es';
+---
+
+<BaseLayout title={`${t(lang, 'offline.title')} · El Toque de Oro`} description={t(lang, 'offline.text')} lang={lang} noindex>
+  <div class="error-page container">
+    <Icon name="refresh" size={44} anim="spin" />
+    <h1>{t(lang, 'offline.title')}</h1>
+    <p class="muted">{t(lang, 'offline.text')}</p>
+    <a class="btn btn-primary" href="/">
+      <Icon name="refresh" anim="pulse" />
+      {t(lang, 'offline.cta')}
+    </a>
+  </div>
+</BaseLayout>

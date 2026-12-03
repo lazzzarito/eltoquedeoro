@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const sections = [
+  {
+    title: 'Referencias, no asesoría',
+    body: 'Los precios publicados son referencias del mercado informal cubano. No son cotizaciones oficiales ni asesoría financiera. Cada operación es responsabilidad de las partes.',
+  },
+  {
+    title: 'Mercado entre personas',
+    body: 'El tablón conecta a quien vende con quien compra. No intermediamos pagos, envíos ni verificación de piezas. No garantizamos la identidad, la calidad ni la legalidad de lo publicado.',
+  },
+  {
+    title: 'Contenido de usuarios',
+    body: 'Al publicar un anuncio confirmas que la información es cierta y que tienes derecho a ofrecer la pieza. Podemos retirar anuncios reportados o que incumplan estas reglas.',
+  },
+  {
+    title: 'Conducta',
+    body: 'No se permite spam, suplantación, estafas, contenido ilegal ni anuncios de piezas robadas. El incumplimiento puede suponer el bloqueo de la cuenta.',
+  },
+  {
+    title: 'Límites del servicio',
+    body: 'Puedes mantener hasta 3 anuncios activos, con una vigencia de 30 días. El servicio puede cambiar o interrumpirse por mantenimiento.',
+  },
+];
+
+const lang = 'es';
+---
+
+<BaseLayout title="Términos · El Toque de Oro" description="Condiciones de uso de El Toque de Oro." lang={lang}>
+  <article class="section">
+    <div class="container-narrow prose">
+      <h1>Términos de uso</h1>
+      <p>Última actualización: diciembre de 2026.</p>
+      {sections.map((section) => (
+        <>
+          <h2>{section.title}</h2>
+          <p>{section.body}</p>
+        </>
+      ))}
+      <h2>Contacto</h2>
+      <p>
+        Dudas o reportes: <a href="mailto:hola@eltoquedeoro.com">hola@eltoquedeoro.com</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

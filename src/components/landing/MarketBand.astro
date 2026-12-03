@@ -1,0 +1,26 @@
+---
+import Icon from '../Icon.astro';
+import { t, localePath } from '../../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+---
+
+<section class="section" id="mercado">
+  <div class="container">
+    <div class="market-band">
+      <div>
+        <span class="eyebrow">{t(lang, 'market.title')}</span>
+        <h2 style="margin-top:10px">{t(lang, 'market.bandTitle')}</h2>
+        <p>{t(lang, 'market.bandText')}</p>
+      </div>
+      <a class="btn btn-primary" href={localePath(lang, '/mercado')}>
+        <Icon name="users" anim="pulse" />
+        {t(lang, 'market.bandCta')}
+        <Icon name="arrow-right" anim="bounce" />
+      </a>
+    </div>
+  </div>
+</section>

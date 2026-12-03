@@ -1,0 +1,67 @@
+---
+import Icon from '../Icon.astro';
+import { t } from '../../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+---
+
+<section class="section chart-section" id="grafico">
+  <div class="container">
+    <div class="card chart-shell">
+      <div class="section-head" style="margin-bottom:16px">
+        <span class="eyebrow">{t(lang, 'chart.title')}</span>
+        <h2 style="font-size:clamp(1.35rem,2.4vw,1.9rem)">{t(lang, 'chart.title')}</h2>
+        <p>{t(lang, 'chart.subtitle')}</p>
+      </div>
+
+      <div
+        class="etdo-chart"
+        data-etdo-chart
+        data-lang={lang}
+        data-karat="24"
+        data-range="M"
+        data-height="430"
+        data-theme="dark"
+        data-controls="true"
+        data-compare="18,14"
+        data-compare-mode="percent"
+        data-history="/api/prices"
+        data-type="line"
+      >
+      </div>
+
+      <div class="chart-hint">
+        <span>{t(lang, 'chart.note')}</span>
+        <a class="small" href="/api/prices" rel="nofollow">
+          <Icon name="download" size={14} />
+          JSON
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline src="/js/vendor/lightweight-charts.standalone.production.js"></script>
+<script is:inline src="/js/etdo-chart.js"></script>
+
+<script>
+  // El gráfico mantiene su propio tema; lo sincronizamos con el del sitio.
+  function syncChartTheme(theme: string) {
+    const chart = (window as any).EtdoChart;
+    if (!chart?.instances) return;
+    for (const instance of chart.instances) {
+      if (typeof instance?.setOptions === 'function') {
+        instance.setOptions({ theme: theme === 'light' ? 'light' : 'dark' });
+      }
+    }
+  }
+  document.addEventListener('etdo:theme', (event) => {
+    syncChartTheme((event as CustomEvent<string>).detail);
+  });
+  window.addEventListener('load', () => {
+    syncChartTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+  });
+</script>

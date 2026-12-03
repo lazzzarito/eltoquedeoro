@@ -12,12 +12,25 @@ Desktop.ini
 # Dependencies
 node_modules/
 
+# Build output
+dist/
+.astro/
+
+# Local data
+data/
+.smoke-data/
+.prodcheck-data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
 # Logs
 *.log
 
 # Environment
 .env
 .env.local
+.env.*.local
 
 #Others
 ETDOGenerator.code-workspace

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostGrid from '../../components/PostGrid.astro';
+import { getPosts } from '../../lib/posts.js';
+import { t, localePath } from '../../lib/i18n.js';
+
+export const prerender = false;
+
+const lang = 'es';
+const posts = await getPosts(lang);
+const title = t(lang, 'meta.blog.title');
+const description = t(lang, 'meta.blog.description');
+---
+
+<BaseLayout title={title} description={description} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{t(lang, 'nav.blog')}</span>
+        <h1 style="font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.05;letter-spacing:-.04em">
+          {t(lang, 'blog.title')}
+        </h1>
+        <p>{t(lang, 'blog.subtitle')}</p>
+      </div>
+      <PostGrid lang={lang} posts={posts} />
+      <p style="margin-top:28px">
+        <a class="btn btn-ghost" href={localePath(lang, '/')}>
+          {t(lang, 'common.back')}
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

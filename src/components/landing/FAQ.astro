@@ -1,0 +1,31 @@
+---
+import Icon from '../Icon.astro';
+import { t } from '../../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+const faqs = [1, 2, 3, 4, 5];
+---
+
+<section class="section" id="preguntas">
+  <div class="container-narrow">
+    <div class="section-head">
+      <span class="eyebrow">{t(lang, 'faq.title')}</span>
+      <h2>{t(lang, 'faq.title')}</h2>
+    </div>
+
+    <div class="faq">
+      {faqs.map((n) => (
+        <details>
+          <summary>
+            {t(lang, `faq.q${n}`)}
+            <Icon name="plus" size={18} />
+          </summary>
+          <p>{t(lang, `faq.a${n}`)}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
