@@ -1,0 +1,78 @@
+---
+import Icon from '../Icon.astro';
+import { t } from '../../lib/i18n.js';
+import { formatUsd, formatCup, formatPct } from '../../lib/format.js';
+import { formatHavanaWall } from '../../lib/time.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  price: any;
+  change: number | null;
+}
+const { lang, price, change } = Astro.props;
+const rate = Number(price?.rate) || null;
+const cup = rate && price?.prices?.['24'] ? Number(price.prices['24']) * rate : null;
+const up = Number(change) >= 0;
+---
+
+<section class="hero" id="precio">
+  <div class="hero-coins" aria-hidden="true">
+    <Icon name="coin" />
+    <Icon name="sparkle" />
+    <Icon name="coin" />
+  </div>
+  <div class="container hero-inner">
+    <span class="eyebrow">{t(lang, 'hero.eyebrow')}</span>
+    <h1>{t(lang, 'hero.title')}</h1>
+    <p class="hero-sub">{t(lang, 'hero.subtitle')}</p>
+
+    {
+      price ? (
+        <div class="price-hero">
+          <span class="price-value num gold-text">
+            {formatUsd(price.prices?.['24'], lang)}
+          </span>
+          <span class="price-unit">
+            {t(lang, 'hero.usd')} / g · {t(lang, 'hero.karat24')}
+          </span>
+          <div class="price-meta">
+            <span class="pill">
+              <Icon name="coin" size={14} />
+              {formatCup(cup, lang)} {t(lang, 'hero.cup')}/g
+            </span>
+            {
+              change != null && (
+                <span class:list={['pill', up ? 'up' : 'down']}>
+                  <Icon name={up ? 'trend-up' : 'trend-down'} size={14} anim="bounce" />
+                  {formatPct(change, lang)} · {t(lang, 'hero.change24h')}
+                </span>
+              )
+            }
+            <span class="pill">
+              <span class="dot-live" aria-hidden="true"></span>
+              {formatHavanaWall(price.effective_at, lang)}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div class="price-hero">
+          <span class="price-value num gold-text">—</span>
+          <span class="price-unit">{t(lang, 'hero.noData')}</span>
+        </div>
+      )
+    }
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#grafico">
+        <Icon name="chart" anim="draw" />
+        {t(lang, 'hero.ctaChart')}
+      </a>
+      <a class="btn btn-ghost" href={`${lang === 'en' ? '/en' : ''}/mercado`}>
+        <Icon name="users" />
+        {t(lang, 'hero.ctaMarket')}
+        <Icon name="arrow-right" anim="bounce" />
+      </a>
+    </div>
+    <p class="hero-source">{t(lang, 'hero.source')}</p>
+  </div>
+</section>

@@ -1,0 +1,188 @@
+---
+import Icon from '../Icon.astro';
+import { t } from '../../lib/i18n.js';
+import { formatUsd, formatPct } from '../../lib/format.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  intl: { price: number; updatedAt: string; change: number | null } | null;
+  cubaChange: number | null;
+  history: any[];
+  intlSamples?: { t: number; p: number }[];
+}
+const { lang, intl, cubaChange, history = [], intlSamples = [] } = Astro.props;
+
+const W = 640;
+const H = 190;
+const PAD = { top: 14, right: 12, bottom: 22, left: 40 };
+
+function normalize(points: { t: number; v: number }[]) {
+  if (points.length < 2) return [];
+  const first = points[0].v;
+  if (!Number.isFinite(first) || first === 0) return [];
+  return points.map((p) => ({ t: p.t, v: ((p.v - first) / first) * 100 }));
+}
+
+const cubaPoints = normalize(
+  history
+    .slice(-90)
+    .map((item) => ({
+      t: new Date(item.effective_at.replace(' ', 'T')).getTime(),
+      v: Number(item.prices?.['24']) || 0,
+    }))
+    .filter((p) => Number.isFinite(p.t) && p.v > 0),
+);
+
+const intlPoints = normalize(
+  intlSamples
+    .map((sample) => ({ t: Number(sample.t), v: Number(sample.p) }))
+    .filter((p) => Number.isFinite(p.t) && p.v > 0),
+);
+
+const all = [...cubaPoints, ...intlPoints];
+const values = all.map((p) => p.v);
+const min = values.length ? Math.min(...values, 0) : -1;
+const max = values.length ? Math.max(...values, 0) : 1;
+const span = max - min || 1;
+const allT = all.map((p) => p.t);
+const minT = allT.length ? Math.min(...allT) : 0;
+const maxT = allT.length ? Math.max(...allT) : 1;
+const spanT = maxT - minT || 1;
+
+function xy(p: { t: number; v: number }) {
+  const x = PAD.left + ((p.t - minT) / spanT) * (W - PAD.left - PAD.right);
+  const y = PAD.top + (1 - (p.v - min) / span) * (H - PAD.top - PAD.bottom);
+  return [x, y];
+}
+
+function path(points: { t: number; v: number }[]) {
+  if (points.length < 2) return '';
+  return points
+    .map((p, i) => {
+      const [x, y] = xy(p);
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(' ');
+}
+
+const zeroY = PAD.top + (1 - (0 - min) / span) * (H - PAD.top - PAD.bottom);
+const hasIntl = intlPoints.length >= 2;
+---
+
+<section class="section" id="contexto">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{t(lang, 'context.title')}</span>
+      <h2>{t(lang, 'context.title')}</h2>
+      <p>{t(lang, 'context.subtitle')}</p>
+    </div>
+
+    <div class="context-grid">
+      <div class="card context-card">
+        <span class="label"><Icon name="globe" anim="spin" size={18} /> {t(lang, 'context.intl')}</span>
+        <span class="value num">
+          {intl ? `$${formatUsd(intl.price, lang)}` : '—'}
+          <span class="small muted" style="font-weight:600">/ oz</span>
+        </span>
+        <span class:list={['small', intl?.change != null ? (intl.change >= 0 ? 'up' : 'down') : 'muted']}>
+          {intl?.change != null ? `${formatPct(intl.change, lang)} · ${t(lang, 'hero.change24h')}` : '—'}
+        </span>
+      </div>
+
+      <div class="card context-card">
+        <span class="label"><Icon name="coin" anim="pulse" size={18} /> {t(lang, 'context.cuba')}</span>
+        <span class="value num">
+          {cubaChange != null ? formatPct(cubaChange, lang) : '—'}
+        </span>
+        <span class="small muted">{t(lang, 'hero.change24h')} · 24K</span>
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:16px">
+      <div class="context-legend">
+        <span class="legend-item"><span class="legend-line is-cuba"></span> {t(lang, 'context.cuba')}</span>
+        <span class="legend-item"><span class="legend-line is-intl"></span> {t(lang, 'context.intl')}</span>
+        <span class="pill small">{t(lang, 'context.normalized')} · %</span>
+      </div>
+
+      <svg class="context-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(lang, 'context.normalized')}>
+        <line x1={PAD.left} y1={zeroY} x2={W - PAD.right} y2={zeroY} class="grid-zero" />
+        <text x={PAD.left - 8} y={PAD.top + 4} text-anchor="end" class="axis-label">
+          {max.toFixed(1)}%
+        </text>
+        <text x={PAD.left - 8} y={H - PAD.bottom} text-anchor="end" class="axis-label">
+          {min.toFixed(1)}%
+        </text>
+        {cubaPoints.length >= 2 && <path d={path(cubaPoints)} class="line-cuba" />}
+        {hasIntl && <path d={path(intlPoints)} class="line-intl" />}
+        {cubaPoints.length < 2 && (
+          <text x={W / 2} y={H / 2} text-anchor="middle" class="axis-label">
+            {lang === 'en' ? 'Not enough local history yet' : 'Aún no hay histórico suficiente'}
+          </text>
+        )}
+      </svg>
+
+      <p class="context-note">{t(lang, 'context.note')}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .context-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .legend-line {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .legend-line.is-cuba {
+    background: var(--gold);
+  }
+  .legend-line.is-intl {
+    background: #4ea8de;
+  }
+  .context-chart {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .context-chart .grid-zero {
+    stroke: var(--border);
+    stroke-dasharray: 4 5;
+  }
+  .context-chart .axis-label {
+    fill: var(--muted-2);
+    font-size: 10px;
+    font-family: var(--font);
+  }
+  .line-cuba {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(230, 182, 58, 0.35));
+  }
+  .line-intl {
+    fill: none;
+    stroke: #4ea8de;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 6 4;
+    opacity: 0.9;
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const sections = [
+  {
+    title: 'What data we store',
+    body: 'We store your email address, the name and WhatsApp number you choose to add, and the listings you publish. We do not store passwords because access is by single-use code.',
+  },
+  {
+    title: 'How we use it',
+    body: 'To identify you, show your listings, let people contact you on WhatsApp and send price alerts if you enable them. We do not sell data or share it with advertisers.',
+  },
+  {
+    title: 'Cookies',
+    body: 'We use a technical session cookie, HttpOnly and SameSite=Lax, to keep you signed in. We also store your theme preference in the browser local storage.',
+  },
+  {
+    title: 'Your rights',
+    body: 'You can request access, correction or deletion of your data by writing to hola@eltoquedeoro.com. Deleting your account removes your listings and preferences.',
+  },
+  {
+    title: 'Third parties',
+    body: 'The site is hosted on Hostinger. Push notifications use the browser service. WhatsApp links lead to WhatsApp, whose data handling depends on that platform.',
+  },
+];
+
+const lang = 'en';
+---
+
+<BaseLayout title="Privacy · El Toque de Oro" description="How we handle your data at El Toque de Oro." lang={lang}>
+  <article class="section">
+    <div class="container-narrow prose">
+      <h1>Privacy</h1>
+      <p>Last updated: December 2026.</p>
+      {sections.map((section) => (
+        <>
+          <h2>{section.title}</h2>
+          <p>{section.body}</p>
+        </>
+      ))}
+      <h2>Contact</h2>
+      <p>
+        For any privacy question write to <a href="mailto:hola@eltoquedeoro.com">hola@eltoquedeoro.com</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

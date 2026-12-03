@@ -1,0 +1,124 @@
+---
+import Icon from './Icon.astro';
+import { t, localePath, alternatePath } from '../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  user: App.Locals['user'];
+  path: string;
+  altHref?: string | null;
+  showLang?: boolean;
+}
+
+const { lang, user, path, altHref = null, showLang = true } = Astro.props;
+const nav = [
+  { key: 'nav.price', path: '/', hash: '#precio' },
+  { key: 'nav.market', path: '/mercado' },
+  { key: 'nav.calculator', path: '/', hash: '#calculadora' },
+  { key: 'nav.blog', path: '/blog' },
+  { key: 'nav.faq', path: '/', hash: '#preguntas' },
+];
+const alt = altHref || alternatePath(lang, path);
+const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
+---
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={localePath(lang, '/')} aria-label="El Toque de Oro">
+      <span class="brand-mark"><Icon name="coin" anim="spin" /></span>
+      <span>
+        El Toque de Oro
+        <small>{lang === 'en' ? 'Gold price in Cuba' : 'Precio del oro en Cuba'}</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label={lang === 'en' ? 'Main navigation' : 'Navegación principal'}>
+      {
+        nav.map((item) => (
+          <a href={`${localePath(lang, item.path)}${item.hash || ''}`}>{t(lang, item.key)}</a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      {showLang && (
+        <a class="lang-link" href={alt} hreflang={lang === 'es' ? 'en' : 'es'} aria-label={t(lang, 'nav.lang')}>
+          {lang === 'es' ? 'EN' : 'ES'}
+        </a>
+      )}
+      <button class="btn btn-icon btn-ghost" type="button" id="theme-toggle" aria-label={t(lang, 'nav.theme')} title={t(lang, 'nav.theme')}>
+        <Icon name="moon" class="theme-icon-dark" anim="float" />
+        <Icon name="sun" class="theme-icon-light" />
+      </button>
+      {
+        user ? (
+          <button class="btn btn-icon btn-soft" type="button" data-open-profile aria-label={t(lang, 'nav.account')}>
+            <span class="avatar">
+              {user.photo_url ? <img src={user.photo_url} alt="" width="36" height="36" loading="lazy" /> : initial}
+            </span>
+          </button>
+        ) : (
+          <button class="btn btn-primary btn-sm" type="button" data-open-auth>
+            <Icon name="lock" anim="pulse" />
+            <span class="btn-auth-label">{t(lang, 'nav.login')}</span>
+          </button>
+        )
+      }
+      <button class="btn btn-icon btn-ghost menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label={t(lang, 'nav.menu')}>
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  const onScroll = () => header?.classList.toggle('is-stuck', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const menuButton = document.getElementById('menu-toggle');
+  const menu = document.getElementById('main-nav');
+  menuButton?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('is-open') ?? false;
+    menuButton.setAttribute('aria-expanded', String(open));
+  });
+  menu?.querySelectorAll('a').forEach((link) =>
+    link.addEventListener('click', () => {
+      menu.classList.remove('is-open');
+      menuButton?.setAttribute('aria-expanded', 'false');
+    }),
+  );
+
+  const themeButton = document.getElementById('theme-toggle');
+  function applyTheme(theme: 'dark' | 'light') {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f6f2e8' : '#09090b');
+    document.dispatchEvent(new CustomEvent('etdo:theme', { detail: theme }));
+  }
+  themeButton?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    try {
+      localStorage.setItem('etdo-theme', next);
+    } catch {
+      /* almacenamiento bloqueado */
+    }
+    applyTheme(next);
+  });
+  document.documentElement.classList.toggle(
+    'is-light',
+    document.documentElement.getAttribute('data-theme') === 'light',
+  );
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-open-auth]')) {
+      event.preventDefault();
+      (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
+    }
+    if (target.closest('[data-open-profile]')) {
+      event.preventDefault();
+      (document.getElementById('profile-modal') as HTMLDialogElement | null)?.showModal();
+    }
+  });
+</script>

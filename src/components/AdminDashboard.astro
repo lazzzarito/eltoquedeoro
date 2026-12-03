@@ -1,0 +1,419 @@
+---
+import Icon from './Icon.astro';
+import { formatUsd, formatCup } from '../lib/format.js';
+import { formatHavanaWall, formatHavanaDay } from '../lib/time.js';
+import { provinceLabel } from '../lib/constants.js';
+
+interface Props {
+  prices: any[];
+  listings: any[];
+  reports: any[];
+  latest: any;
+  stats: { published: number; scheduled: number; activeListings: number; openReports: number };
+}
+const { prices, listings, reports, latest, stats } = Astro.props;
+const base24 = Number(latest?.prices?.['24']) || 0;
+const cupRate = Number(latest?.rate) || 0;
+const karats = [24, 22, 18, 14, 12, 10, 9, 8];
+const initial = Object.fromEntries(
+  karats.map((karat) => [
+    karat,
+    latest?.prices?.[String(karat)] ?? (base24 ? base24 * (karat / 24) : ''),
+  ]),
+);
+function listingPrice(listing: any) {
+  return listing.currency === 'USD'
+    ? `${formatUsd(listing.price, 'es')} USD`
+    : `${formatCup(listing.price, 'es')} CUP`;
+}
+---
+
+<div class="container admin-wrap">
+  <aside class="admin-side" aria-label="Secciones de administración">
+    <a href="#generador" class="is-active">Generador</a>
+    <a href="#historial">Historial</a>
+    <a href="#anuncios">Anuncios</a>
+    <a href="#reportes">Reportes</a>
+    <a href="/admin/manifest.webmanifest">PWA admin</a>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-stats">
+      <div class="card admin-stat">
+        <span class="small muted">Publicados</span>
+        <strong class="num">{stats.published}</strong>
+      </div>
+      <div class="card admin-stat">
+        <span class="small muted">Programados</span>
+        <strong class="num">{stats.scheduled}</strong>
+      </div>
+      <div class="card admin-stat">
+        <span class="small muted">Anuncios activos</span>
+        <strong class="num">{stats.activeListings}</strong>
+      </div>
+      <div class="card admin-stat">
+        <span class="small muted">Reportes abiertos</span>
+        <strong class="num">{stats.openReports}</strong>
+      </div>
+    </div>
+
+    <section class="card admin-panel" id="generador">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Nuevo precio</h2>
+          <p class="small muted">El precio base es el gramo de 24K en USD. Los demás quilates se calculan. El cambio USD→CUP se usa para mostrar la tabla en CUP.</p>
+        </div>
+        <span class="pill">
+          <span class="dot-live" aria-hidden="true"></span>
+          {latest
+            ? `Último: ${formatUsd(latest.prices?.['24'], 'es')} USD/g · ${formatUsd(latest.rate, 'es')} CUP/USD`
+            : 'Sin precios'}
+        </span>
+      </div>
+
+      <form id="price-form" class="form-grid" novalidate>
+        <div class="mode-row">
+          <label class="field">
+            <span>Momento del precio (La Habana)</span>
+            <input class="input" type="datetime-local" name="effectiveAt" required />
+          </label>
+          <label class="field">
+            <span>Gramo 24K (USD)</span>
+            <input class="input" type="number" name="base24" min="0.01" step="0.01" value={base24 || ''} required data-rate />
+          </label>
+          <label class="field">
+            <span>Cambio USD → CUP</span>
+            <input class="input" type="number" name="rate" min="0.01" step="0.01" value={cupRate || ''} required />
+          </label>
+        </div>
+
+        <div class="admin-karats">
+          {karats.map((karat) => (
+            <label class="field">
+              <span>{karat}K (USD/g)</span>
+              <input
+                class="input"
+                type="number"
+                name={`karat-${karat}`}
+                min="0"
+                step="0.01"
+                value={initial[karat]}
+                data-karat={karat}
+              />
+            </label>
+          ))}
+        </div>
+
+        <label class="field">
+          <span>Nota interna (opcional)</span>
+          <input class="input" type="text" name="note" maxlength="500" placeholder="Ej.: ajuste de la tarde" />
+        </label>
+
+        <div class="mode-row">
+          <label class="field">
+            <span>Programar para (opcional)</span>
+            <input class="input" type="datetime-local" name="scheduledFor" />
+          </label>
+          <div class="field">
+            <span>Acción</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" type="submit" data-action="now">
+                <Icon name="send" anim="float" />
+                Publicar ahora
+              </button>
+              <button class="btn btn-soft" type="submit" data-action="schedule">
+                <Icon name="clock" />
+                Programar
+              </button>
+              <button class="btn btn-ghost" type="submit" data-action="draft">
+                <Icon name="pause" />
+                Borrador
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="auth-error" data-price-error role="alert"></p>
+      </form>
+    </section>
+
+    <section class="card admin-panel" id="historial">
+      <div class="admin-panel-head">
+        <h2>Historial de precios</h2>
+        <span class="pill">{prices.length}</span>
+      </div>
+      <div class="admin-list">
+        {
+          prices.map((price) => (
+            <div class="admin-row">
+              <div>
+                <strong class="num">
+                  {formatUsd(price.prices?.['24'], 'es')} USD/g
+                  <span class="small muted">· {formatUsd(price.rate, 'es')} CUP/USD</span>
+                </strong>
+                <div class="small muted">
+                  {formatHavanaWall(price.effective_at, 'es')} · {price.note || 'Sin nota'}
+                </div>
+              </div>
+              <div class="table-actions">
+                <span class:list={['status-badge', `status-${price.status}`]}>{price.status}</span>
+                {
+                  price.status !== 'published' && (
+                    <button class="btn btn-ghost btn-sm" type="button" data-price-publish={price.id}>
+                      <Icon name="play" size={14} />
+                      Publicar
+                    </button>
+                  )
+                }
+                <button class="btn btn-ghost btn-sm" type="button" data-price-delete={price.id}>
+                  <Icon name="trash" size={14} />
+                </button>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card admin-panel" id="anuncios">
+      <div class="admin-panel-head">
+        <h2>Anuncios del mercado</h2>
+        <span class="pill">{listings.length}</span>
+      </div>
+      <div class="admin-list">
+        {
+          listings.map((listing) => (
+            <div class="admin-row">
+              <div>
+                <strong>
+                  {listing.kind === 'vendo' ? 'Vende' : 'Compra'} · {listing.grams} g · {listing.kilates}K
+                  {listing.featured && <Icon name="star" size={13} class="gold-text" />}
+                </strong>
+                <div class="small muted">
+                  {provinceLabel(listing.province, 'es')} · {listingPrice(listing)} ·{' '}
+                  {listing.user_name || 'Sin nombre'} · {formatHavanaDay(listing.created_at, 'es')}
+                </div>
+              </div>
+              <div class="table-actions">
+                <span class:list={['status-badge', `status-${listing.status}`]}>{listing.status}</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-admin-listing={listing.id} data-status="featured">
+                  <Icon name="star" size={14} />
+                  {listing.featured ? 'Quitar' : 'Destacar'}
+                </button>
+                {listing.status !== 'removed' && (
+                  <button class="btn btn-ghost btn-sm" type="button" data-admin-listing={listing.id} data-status="removed">
+                    <Icon name="trash" size={14} />
+                    Retirar
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card admin-panel" id="reportes">
+      <div class="admin-panel-head">
+        <h2>Reportes abiertos</h2>
+        <span class="pill">{reports.length}</span>
+      </div>
+      {reports.length ? (
+        <div class="admin-list">
+          {reports.map((report) => (
+            <div class="admin-row">
+              <div>
+                <strong>Reporte #{report.id} · Anuncio #{report.listing_id}</strong>
+                <div class="small muted">
+                  {report.reason} · {report.kind === 'vendo' ? 'Vende' : 'Compra'} {report.grams} g {report.kilates}K ·{' '}
+                  {provinceLabel(report.province, 'es')}
+                </div>
+                {report.note && <p class="small muted">{report.note}</p>}
+              </div>
+              <div class="table-actions">
+                <button class="btn btn-ghost btn-sm" type="button" data-admin-listing={report.listing_id} data-status="removed">
+                  <Icon name="trash" size={14} />
+                  Retirar anuncio
+                </button>
+                <button class="btn btn-soft btn-sm" type="button" data-report-resolve={report.id}>
+                  <Icon name="check" size={14} />
+                  Resolver
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <Icon name="check" />
+          <p>No hay reportes abiertos.</p>
+        </div>
+      )}
+    </section>
+  </div>
+</div>
+
+<script>
+  function toast(message: string) {
+    document.dispatchEvent(new CustomEvent('etdo:toast', { detail: message }));
+  }
+
+  function havanaLocalValue(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Havana',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(date);
+    const map: Record<string, string> = {};
+    for (const part of parts) map[part.type] = part.value;
+    return `${map.year}-${map.month}-${map.day}T${map.hour === '24' ? '00' : map.hour}:${map.minute}`;
+  }
+
+  const form = document.getElementById('price-form') as HTMLFormElement | null;
+  if (form) {
+    const effective = form.querySelector<HTMLInputElement>('[name="effectiveAt"]')!;
+    effective.value = havanaLocalValue();
+    const rateInput = form.querySelector<HTMLInputElement>('[data-rate]')!;
+    const karatInputs = form.querySelectorAll<HTMLInputElement>('[data-karat]');
+    let action = 'now';
+
+    function recalc() {
+      const base = Number(rateInput.value);
+      if (!Number.isFinite(base) || base <= 0) return;
+      karatInputs.forEach((input) => {
+        const karat = Number(input.dataset.karat);
+        input.value = (base * (karat / 24)).toFixed(2);
+      });
+    }
+    rateInput.addEventListener('input', recalc);
+
+    form.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((button) => {
+      button.addEventListener('click', () => {
+        action = button.dataset.action || 'now';
+      });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const errorNode = form.querySelector<HTMLElement>('[data-price-error]')!;
+      errorNode.textContent = '';
+      const data = new FormData(form);
+      const prices: Record<string, number> = {};
+      karatInputs.forEach((input) => {
+        prices[String(input.dataset.karat)] = Number(input.value);
+      });
+      const scheduled = String(data.get('scheduledFor') || '');
+      const payload = {
+        effectiveAt: String(data.get('effectiveAt') || ''),
+        rate: Number(data.get('rate')),
+        prices,
+        note: String(data.get('note') || ''),
+        publishNow: action === 'now',
+        scheduledFor: action === 'schedule' && scheduled ? new Date(scheduled).toISOString() : null,
+      };
+      if (action === 'schedule' && !scheduled) {
+        errorNode.textContent = 'Elige una fecha para programar.';
+        return;
+      }
+      const buttons = form.querySelectorAll<HTMLButtonElement>('button[type="submit"]');
+      buttons.forEach((button) => (button.disabled = true));
+      try {
+        const response = await fetch('/api/admin/prices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          errorNode.textContent = result.error || 'No se pudo guardar.';
+          return;
+        }
+        toast(action === 'now' ? 'Precio publicado.' : action === 'schedule' ? 'Precio programado.' : 'Borrador guardado.');
+        window.location.reload();
+      } catch {
+        errorNode.textContent = 'No se pudo guardar.';
+      } finally {
+        buttons.forEach((button) => (button.disabled = false));
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-price-publish]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const response = await fetch(`/api/admin/prices/${button.dataset.pricePublish}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'publish' }),
+      });
+      if (response.ok) window.location.reload();
+      else toast('No se pudo publicar.');
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-price-delete]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      if (!window.confirm('¿Eliminar definitivamente?')) return;
+      const response = await fetch(`/api/admin/prices/${button.dataset.priceDelete}`, {
+        method: 'DELETE',
+      });
+      if (response.ok) window.location.reload();
+      else toast('No se pudo eliminar.');
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-admin-listing]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const status = button.dataset.status;
+      const id = button.dataset.adminListing;
+      const body: Record<string, unknown> = {};
+      if (status === 'featured') body.featured = true;
+      else body.status = status;
+      const response = await fetch(`/api/admin/listings/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (response.ok) window.location.reload();
+      else toast('No se pudo actualizar.');
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-report-resolve]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const response = await fetch(`/api/admin/reports/${button.dataset.reportResolve}/resolve`, {
+        method: 'POST',
+      });
+      if (response.ok) window.location.reload();
+      else toast('No se pudo resolver.');
+    });
+  });
+</script>
+
+<style>
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .admin-stat {
+    padding: 16px;
+    display: grid;
+    gap: 4px;
+  }
+  .admin-stat strong {
+    font-size: 1.8rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .admin-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+</style>

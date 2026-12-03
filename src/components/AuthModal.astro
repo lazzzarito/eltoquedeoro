@@ -1,0 +1,410 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  user: App.Locals['user'];
+}
+const { lang, user } = Astro.props;
+const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
+const copy = {
+  sending: t(lang, 'auth.sending'),
+  send: t(lang, 'auth.send'),
+  verifying: t(lang, 'auth.verifying'),
+  verify: t(lang, 'auth.verify'),
+  resend: t(lang, 'auth.resend'),
+  resendIn: t(lang, 'auth.resendIn'),
+  devCode: t(lang, 'auth.devCode'),
+  codeSubtitle: t(lang, 'auth.codeSubtitle'),
+  title: t(lang, 'auth.title'),
+  subtitle: t(lang, 'auth.subtitle'),
+  saved: t(lang, 'auth.saved'),
+  errorGeneric: t(lang, 'auth.error.generic'),
+  errors: {
+    invalid_email: t(lang, 'auth.error.invalid_email'),
+    rate_limited: t(lang, 'auth.error.rate_limited'),
+    code_invalid: t(lang, 'auth.error.code_invalid'),
+    code_expired: t(lang, 'auth.error.code_expired'),
+    code_not_found: t(lang, 'auth.error.code_not_found'),
+    code_used: t(lang, 'auth.error.code_used'),
+    too_many_attempts: t(lang, 'auth.error.too_many_attempts'),
+    user_blocked: t(lang, 'auth.error.user_blocked'),
+  },
+};
+const copyJson = JSON.stringify(copy);
+---
+
+<dialog id="auth-modal" class="modal" data-copy={copyJson} data-lang={lang} aria-labelledby="auth-modal-title">
+  <div class="modal-head">
+    <div>
+      <h2 id="auth-modal-title" data-auth-title>{t(lang, 'auth.title')}</h2>
+      <p data-auth-subtitle>{t(lang, 'auth.subtitle')}</p>
+    </div>
+    <button class="btn btn-icon btn-ghost modal-close" type="button" data-close aria-label={t(lang, 'common.close')}>
+      <Icon name="x" />
+    </button>
+  </div>
+  <div class="modal-body">
+    <form class="auth-step" data-step="email" novalidate>
+      <label class="field">
+        <span>{t(lang, 'auth.emailLabel')}</span>
+        <input class="input" type="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required />
+      </label>
+      <p class="auth-error" data-error role="alert"></p>
+      <button class="btn btn-primary" type="submit" data-submit>
+        <Icon name="send" anim="float" />
+        <span data-label>{t(lang, 'auth.send')}</span>
+      </button>
+    </form>
+
+    <form class="auth-step" data-step="code" hidden novalidate>
+      <p class="muted small" data-code-subtitle></p>
+      <label class="field">
+        <span>{t(lang, 'auth.codeLabel')}</span>
+        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z0-9]{6,8}" required aria-describedby="auth-code-help" />
+      </label>
+      <p class="small muted" id="auth-code-help">{lang === 'en' ? '6 characters: letters and numbers.' : '6 caracteres: letras y números.'}</p>
+      <p class="auth-dev" data-dev hidden></p>
+      <p class="auth-error" data-error role="alert"></p>
+      <button class="btn btn-primary" type="submit" data-submit>
+        <Icon name="lock" anim="pulse" />
+        <span data-label>{t(lang, 'auth.verify')}</span>
+      </button>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" type="button" data-resend>{t(lang, 'auth.resend')}</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-change>{t(lang, 'auth.changeEmail')}</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+{
+  user && (
+    <dialog id="profile-modal" class="modal" data-close-on-save aria-labelledby="profile-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="profile-modal-title">{t(lang, 'auth.profile')}</h2>
+          <p class="profile-email">{user.email}</p>
+        </div>
+        <button class="btn btn-icon btn-ghost modal-close" type="button" data-close aria-label={t(lang, 'common.close')}>
+          <Icon name="x" />
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-block">
+          <span class="avatar">
+            {user.photo_url ? <img src={user.photo_url} alt="" width="54" height="54" loading="lazy" /> : initial}
+          </span>
+          <div>
+            <strong>{user.name || (lang === 'en' ? 'Gold fan' : 'Aficionado al oro')}</strong>
+            <div class="profile-email">{user.whatsapp || (lang === 'en' ? 'Add your WhatsApp' : 'Agrega tu WhatsApp')}</div>
+          </div>
+        </div>
+
+        <form class="form-grid" id="profile-form">
+          <label class="field">
+            <span>{t(lang, 'auth.name')}</span>
+            <input class="input" name="name" maxlength="80" value={user.name || ''} autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>{t(lang, 'auth.whatsapp')}</span>
+            <input class="input" name="whatsapp" maxlength="32" value={user.whatsapp || ''} inputmode="tel" placeholder="+53 5 123 4567" autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span>{t(lang, 'auth.photo')}</span>
+            <input class="input" name="photo" type="url" maxlength="500" value={user.photo_url || ''} placeholder="https://…" />
+          </label>
+
+          <div class="field">
+            <span>{t(lang, 'auth.notifications')}</span>
+            <div class="mode-row">
+              <label class="field">
+                <span>{t(lang, 'auth.emailMode')}</span>
+                <select class="select" name="emailMode" data-pref="email">
+                  <option value="off">{t(lang, 'auth.mode.off')}</option>
+                  <option value="instant">{t(lang, 'auth.mode.instant')}</option>
+                  <option value="daily">{t(lang, 'auth.mode.daily')}</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>{t(lang, 'auth.pushMode')}</span>
+                <select class="select" name="pushMode" data-pref="push">
+                  <option value="off">{t(lang, 'auth.mode.off')}</option>
+                  <option value="instant">{t(lang, 'auth.mode.instant')}</option>
+                  <option value="daily">{t(lang, 'auth.mode.daily')}</option>
+                </select>
+              </label>
+            </div>
+            <p class="small muted">{t(lang, 'auth.notifHint')}</p>
+          </div>
+
+          <button class="btn btn-primary" type="submit">
+            <Icon name="check" />
+            <span>{t(lang, 'auth.saveProfile')}</span>
+          </button>
+        </form>
+
+        <button class="btn btn-soft btn-sm" type="button" id="push-enable">
+          <Icon name="bell" anim="pulse" />
+          <span>{t(lang, 'auth.pushEnable')}</span>
+        </button>
+
+        <div class="footer-bottom" style="margin-top:4px;padding-top:14px">
+          <a class="small" href={`${lang === 'en' ? '/en' : ''}/mercado#mis-anuncios`}>{t(lang, 'auth.myListings')}</a>
+          {user.role === 'admin' && <a class="small" href="/admin">{t(lang, 'admin.title')}</a>}
+          <button class="btn btn-ghost btn-sm" type="button" id="logout-button" style="margin-left:auto">
+            <Icon name="logout" />
+            {t(lang, 'auth.logout')}
+          </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  const dialog = document.getElementById('auth-modal') as HTMLDialogElement | null;
+  const profile = document.getElementById('profile-modal') as HTMLDialogElement | null;
+  if (!dialog) throw new Error('auth modal missing');
+
+  const copy = JSON.parse(dialog.dataset.copy || '{}');
+  const emailStep = dialog.querySelector<HTMLFormElement>('[data-step="email"]')!;
+  const codeStep = dialog.querySelector<HTMLFormElement>('[data-step="code"]')!;
+  const emailInput = emailStep.querySelector<HTMLInputElement>('input[name="email"]')!;
+  const codeInput = codeStep.querySelector<HTMLInputElement>('input[name="code"]')!;
+  const codeSubtitle = codeStep.querySelector<HTMLElement>('[data-code-subtitle]')!;
+  const devBox = codeStep.querySelector<HTMLElement>('[data-dev]')!;
+  const title = dialog.querySelector<HTMLElement>('[data-auth-title]')!;
+  const subtitle = dialog.querySelector<HTMLElement>('[data-auth-subtitle]')!;
+  let activeEmail = '';
+  let resendUntil = 0;
+  let timer: number | undefined;
+
+  function errorFor(code: string) {
+    return (copy.errors && copy.errors[code]) || copy.errorGeneric;
+  }
+
+  function setError(step: HTMLElement, message: string) {
+    const node = step.querySelector<HTMLElement>('[data-error]');
+    if (node) node.textContent = message;
+  }
+
+  function busy(button: HTMLButtonElement, on: boolean, text: string) {
+    button.disabled = on;
+    const label = button.querySelector<HTMLElement>('[data-label]');
+    if (label) label.textContent = text;
+  }
+
+  function showEmail() {
+    emailStep.hidden = false;
+    codeStep.hidden = true;
+    title.textContent = copy.title;
+    subtitle.textContent = copy.subtitle;
+    window.clearInterval(timer);
+  }
+
+  function showCode() {
+    emailStep.hidden = true;
+    codeStep.hidden = false;
+    title.textContent = window.location.pathname.startsWith('/en') ? 'Check your email' : 'Revisa tu correo';
+    subtitle.textContent = copy.codeSubtitle.replace('{email}', activeEmail);
+    codeSubtitle.textContent = copy.codeSubtitle.replace('{email}', activeEmail);
+    codeInput.value = '';
+    codeInput.focus();
+    startResendTimer();
+  }
+
+  function startResendTimer() {
+    resendUntil = Date.now() + 30000;
+    const button = codeStep.querySelector<HTMLButtonElement>('[data-resend]')!;
+    window.clearInterval(timer);
+    timer = window.setInterval(() => {
+      const left = Math.ceil((resendUntil - Date.now()) / 1000);
+      if (left > 0) {
+        button.disabled = true;
+        button.textContent = copy.resendIn.replace('{seconds}', String(left));
+      } else {
+        button.disabled = false;
+        button.textContent = copy.resend;
+        window.clearInterval(timer);
+      }
+    }, 250);
+  }
+
+  dialog.querySelectorAll('[data-close]').forEach((button) =>
+    button.addEventListener('click', () => dialog.close()),
+  );
+  profile?.querySelectorAll('[data-close]').forEach((button) =>
+    button.addEventListener('click', () => profile.close()),
+  );
+
+  emailStep.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = emailStep.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const email = emailInput.value.trim();
+    if (!email || !email.includes('@')) {
+      setError(emailStep, copy.errors.invalid_email);
+      return;
+    }
+    setError(emailStep, '');
+    busy(button, true, copy.sending);
+    try {
+      const response = await fetch('/api/auth/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, lang: dialog.dataset.lang }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(emailStep, errorFor(data.error));
+        return;
+      }
+      activeEmail = email;
+      devBox.hidden = !data.devCode;
+      if (data.devCode) devBox.textContent = copy.devCode.replace('{code}', data.devCode);
+      showCode();
+    } catch {
+      setError(emailStep, copy.errorGeneric);
+    } finally {
+      busy(button, false, copy.send);
+    }
+  });
+
+  codeStep.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = codeStep.querySelector<HTMLButtonElement>('[data-submit]')!;
+    setError(codeStep, '');
+    busy(button, true, copy.verifying);
+    try {
+      const response = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: activeEmail, code: codeInput.value }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(codeStep, errorFor(data.error));
+        return;
+      }
+      window.location.reload();
+    } catch {
+      setError(codeStep, copy.errorGeneric);
+    } finally {
+      busy(button, false, copy.verify);
+    }
+  });
+
+  codeStep.querySelector('[data-resend]')?.addEventListener('click', async () => {
+    if (Date.now() < resendUntil) return;
+    const response = await fetch('/api/auth/request-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: activeEmail, lang: dialog.dataset.lang }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      setError(codeStep, errorFor(data.error));
+      return;
+    }
+    if (data.devCode) {
+      devBox.hidden = false;
+      devBox.textContent = copy.devCode.replace('{code}', data.devCode);
+    }
+    startResendTimer();
+  });
+
+  codeStep.querySelector('[data-change]')?.addEventListener('click', () => {
+    showEmail();
+    emailInput.focus();
+  });
+
+  document.addEventListener('etdo:auth-code', (event) => {
+    const detail = (event as CustomEvent<{ email: string; devCode?: string | null }>).detail;
+    if (!detail?.email) return;
+    activeEmail = detail.email;
+    devBox.hidden = !detail.devCode;
+    if (detail.devCode) devBox.textContent = copy.devCode.replace('{code}', detail.devCode);
+    showCode();
+  });
+
+  if (profile) {
+    const form = document.getElementById('profile-form') as HTMLFormElement;
+    const emailMode = form.querySelector<HTMLSelectElement>('[data-pref="email"]')!;
+    const pushMode = form.querySelector<HTMLSelectElement>('[data-pref="push"]')!;
+    fetch('/api/auth/me')
+      .then((response) => response.json())
+      .then((data) => {
+        if (!data.ok) return;
+        emailMode.value = data.prefs?.email_mode || 'off';
+        pushMode.value = data.prefs?.push_mode || 'off';
+      })
+      .catch(() => {});
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const payload = {
+        name: String(formData.get('name') || ''),
+        whatsapp: String(formData.get('whatsapp') || ''),
+        photoUrl: String(formData.get('photo') || ''),
+      };
+      const [profileResponse, prefsResponse] = await Promise.all([
+        fetch('/api/auth/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
+        fetch('/api/notifications/prefs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ emailMode: emailMode.value, pushMode: pushMode.value }),
+        }),
+      ]);
+      if (profileResponse.ok && prefsResponse.ok) {
+        window.location.reload();
+      } else {
+        document.dispatchEvent(new CustomEvent('etdo:toast', { detail: copy.errorGeneric }));
+      }
+    });
+
+    document.getElementById('logout-button')?.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+      } finally {
+        window.location.href = window.location.pathname.startsWith('/en') ? '/en' : '/';
+      }
+    });
+
+    const pushButton = document.getElementById('push-enable') as HTMLButtonElement;
+    pushButton?.addEventListener('click', async () => {      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        document.dispatchEvent(new CustomEvent('etdo:toast', { detail: 'Push no disponible.' }));
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') return;
+        const keyResponse = await fetch('/api/push/public-key');
+        const keyData = await keyResponse.json();
+        if (!keyData.key) throw new Error('missing key');
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: keyData.key,
+        });
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription }),
+        });
+        pushButton.disabled = true;
+        pushButton.textContent = 'Push activado';
+      } catch {
+        document.dispatchEvent(new CustomEvent('etdo:toast', { detail: copy.errorGeneric }));
+      }
+    });
+  }
+</script>

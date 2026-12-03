@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { t, localePath } from '../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href={localePath(lang, '/')}>
+          <span class="brand-mark"><Icon name="coin" anim="spin" /></span>
+          <span>El Toque de Oro<small>{lang === 'en' ? 'Gold price in Cuba' : 'Precio del oro en Cuba'}</small></span>
+        </a>
+        <p class="muted small" style="margin-top:14px;max-width:32ch">{t(lang, 'footer.tagline')}</p>
+      </div>
+      <div>
+        <h3>{lang === 'en' ? 'Gold' : 'Oro'}</h3>
+        <ul>
+          <li><a href={`${localePath(lang, '/')}#precio`}>{t(lang, 'footer.price')}</a></li>
+          <li><a href={`${localePath(lang, '/')}#calculadora`}>{t(lang, 'nav.calculator')}</a></li>
+          <li><a href={`${localePath(lang, '/')}#quilates`}>{lang === 'en' ? 'By karat' : 'Por quilates'}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{lang === 'en' ? 'Community' : 'Comunidad'}</h3>
+        <ul>
+          <li><a href={localePath(lang, '/mercado')}>{t(lang, 'footer.market')}</a></li>
+          <li><a href={localePath(lang, '/blog')}>{t(lang, 'footer.blog')}</a></li>
+          <li><a href={`${localePath(lang, '/')}#notificaciones`}>{t(lang, 'notif.title')}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{lang === 'en' ? 'Site' : 'Sitio'}</h3>
+        <ul>
+          <li><a href={localePath(lang, '/privacidad')}>{t(lang, 'footer.privacy')}</a></li>
+          <li><a href={localePath(lang, '/terminos')}>{t(lang, 'footer.terms')}</a></li>
+          <li><a href="mailto:hola@eltoquedeoro.com">{t(lang, 'footer.contact')}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} El Toque de Oro. {t(lang, 'footer.rights')}</span>
+      <span>{t(lang, 'footer.disclaimer')}</span>
+    </div>
+  </div>
+</footer>

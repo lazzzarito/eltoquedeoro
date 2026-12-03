@@ -1,0 +1,119 @@
+---
+import { t } from '../../lib/i18n.js';
+import { KARATS } from '../../lib/constants.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  price: any;
+}
+const { lang, price } = Astro.props;
+const prices = price?.prices || {};
+const rate = Number(price?.rate) || 0;
+const payload = JSON.stringify({ prices, rate, lang });
+---
+
+<section class="section" id="calculadora">
+  <div class="container calc-grid">
+    <div class="section-head" style="margin:0">
+      <span class="eyebrow">{t(lang, 'calc.title')}</span>
+      <h2>{t(lang, 'calc.title')}</h2>
+      <p>{t(lang, 'calc.subtitle')}</p>
+
+      <form class="form-grid" id="calc-form" style="margin-top:8px">
+        <label class="field">
+          <span>{t(lang, 'calc.grams')}</span>
+          <div class="input-affix">
+            <input class="input" id="calc-grams" type="number" inputmode="decimal" min="0" step="0.01" value="10" />
+            <span class="affix">g</span>
+          </div>
+        </label>
+        <label class="field">
+          <span>{t(lang, 'calc.karat')}</span>
+          <select class="select" id="calc-karat">
+            {KARATS.slice().reverse().map((karat) => (
+              <option value={karat} selected={karat === 18}>
+                {karat}K
+              </option>
+            ))}
+          </select>
+        </label>
+      </form>
+      <p class="small muted" style="margin-top:10px;max-width:46ch">{t(lang, 'calc.disclaimer')}</p>
+    </div>
+
+    <div class="calc-result" data-calc data-payload={payload}>
+      <span class="small muted">{t(lang, 'calc.result')}</span>
+      <div class="big num" data-usd>—</div>
+      <div class="small muted" style="margin-bottom:14px">{t(lang, 'calc.usd')}</div>
+      <div class="calc-row">
+        <span class="small muted">{t(lang, 'calc.cup')}</span>
+        <strong class="num" data-cup>—</strong>
+      </div>
+      <div class="calc-row">
+        <span class="small muted">{t(lang, 'table.usd')}</span>
+        <span class="num" data-per-gram>—</span>
+      </div>
+      <div class="calc-row">
+        <span class="small muted">{t(lang, 'table.karat')}</span>
+        <span class="num" data-karat>18K</span>
+      </div>
+      <div class="small muted" style="margin-top:14px" data-hint></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-calc]');
+  const form = document.getElementById('calc-form') as HTMLFormElement | null;
+  if (root && form) {
+    const payload = JSON.parse(root.dataset.payload || '{}');
+    const gramsInput = document.getElementById('calc-grams') as HTMLInputElement;
+    const karatSelect = document.getElementById('calc-karat') as HTMLSelectElement;
+    const usdNode = root.querySelector<HTMLElement>('[data-usd]')!;
+    const cupNode = root.querySelector<HTMLElement>('[data-cup]')!;
+    const perGramNode = root.querySelector<HTMLElement>('[data-per-gram]')!;
+    const karatNode = root.querySelector<HTMLElement>('[data-karat]')!;
+    const hintNode = root.querySelector<HTMLElement>('[data-hint]')!;
+    const lang = payload.lang === 'en' ? 'en' : 'es';
+    const usdFmt = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'es-CU', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const cupFmt = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'es-CU', {
+      maximumFractionDigits: 0,
+    });
+
+    function update() {
+      const grams = Number(gramsInput.value);
+      const karat = Number(karatSelect.value);
+      const perGram = Number(payload.prices?.[String(karat)]) || 0;
+      const valid = Number.isFinite(grams) && grams > 0 && perGram > 0;
+      hintNode.textContent = valid
+        ? lang === 'en'
+          ? 'Reference only. Confirm weight and karat before selling.'
+          : 'Solo referencia. Confirma peso y quilate antes de vender.'
+        : lang === 'en'
+          ? 'Enter a valid amount of grams.'
+          : 'Escribe una cantidad válida de gramos.';
+      karatNode.textContent = `${karat}K`;
+      if (!valid) {
+        usdNode.textContent = '—';
+        cupNode.textContent = '—';
+        perGramNode.textContent = '—';
+        return;
+      }
+      const totalUsd = grams * perGram;
+      const totalCup = payload.rate ? totalUsd * Number(payload.rate) : null;
+      usdNode.textContent = `$${usdFmt.format(totalUsd)}`;
+      cupNode.textContent = totalCup ? `${cupFmt.format(totalCup)} CUP` : '—';
+      perGramNode.textContent = `$${usdFmt.format(perGram)} / g`;
+    }
+
+    form.addEventListener('input', update);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      update();
+    });
+    update();
+  }
+</script>

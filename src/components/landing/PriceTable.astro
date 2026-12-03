@@ -1,0 +1,74 @@
+---
+import Icon from '../Icon.astro';
+import { t } from '../../lib/i18n.js';
+import { priceRows, formatUsd, formatCup, formatPct } from '../../lib/format.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  price: any;
+  changes?: Record<string, number | null>;
+}
+const { lang, price, changes = {} } = Astro.props;
+const rows = priceRows(price, lang);
+---
+
+<section class="section" id="quilates">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{t(lang, 'table.title')}</span>
+      <h2>{t(lang, 'table.title')}</h2>
+      <p>{t(lang, 'table.subtitle')}</p>
+    </div>
+
+    <div class="price-table-wrap">
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th scope="col">{t(lang, 'table.karat')}</th>
+            <th scope="col">{t(lang, 'table.usd')}</th>
+            <th scope="col">{t(lang, 'table.cup')}</th>
+            <th scope="col">{t(lang, 'table.change')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => {
+              const change = changes[String(row.karat)];
+              const hasChange = change != null && Number.isFinite(Number(change));
+              return (
+                <tr>
+                  <th scope="row" class="karat-cell">
+                    <span class="karat-dot" style={`--k-color:${row.color}`} aria-hidden="true"></span>
+                    {row.karat}K
+                    {row.karat === 24 && <Icon name="star" size={13} class="gold-text" />}
+                  </th>
+                  <td class="num">{row.usd == null ? '—' : formatUsd(row.usd, lang)}</td>
+                  <td class="num">{row.cup == null ? '—' : formatCup(row.cup, lang)}</td>
+                  <td class:list={['num', hasChange ? (Number(change) >= 0 ? 'up' : 'down') : 'muted']}>
+                    {hasChange ? (
+                      <span class="change-cell">
+                        <Icon name={Number(change) >= 0 ? 'trend-up' : 'trend-down'} size={14} />
+                        {formatPct(change, lang)}
+                      </span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="section-head small muted" style="margin:12px 0 0;max-width:none">{t(lang, 'table.note')}</p>
+  </div>
+</section>
+
+<style>
+  .change-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+</style>

@@ -1,0 +1,167 @@
+---
+import Icon from '../Icon.astro';
+import { t } from '../../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  user: App.Locals['user'];
+  prefs?: { email_mode?: string; push_mode?: string } | null;
+}
+const { lang, user, prefs } = Astro.props;
+const mode = prefs?.email_mode || 'off';
+const modes = [
+  { value: 'instant', label: t(lang, 'notif.instant'), icon: 'bell' },
+  { value: 'daily', label: t(lang, 'notif.daily'), icon: 'clock' },
+  { value: 'off', label: t(lang, 'notif.off'), icon: 'pause' },
+];
+---
+
+<section class="section" id="notificaciones">
+  <div class="container">
+    <div class="card notif-card">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">{t(lang, 'notif.title')}</span>
+        <h2>{t(lang, 'notif.title')}</h2>
+        <p>{t(lang, 'notif.subtitle')}</p>
+      </div>
+
+      {
+        user ? (
+          <div class="notif-modes" data-notif-modes>
+            <p class="small muted" style="margin-bottom:8px">{user.email}</p>
+            <div class="mode-grid">
+              {modes.map((item) => (
+                <button
+                  class:list={['mode-btn', mode === item.value && 'is-active']}
+                  type="button"
+                  data-notif-mode={item.value}
+                  aria-pressed={mode === item.value ? 'true' : 'false'}
+                >
+                  <Icon name={item.icon} anim={item.value === 'instant' ? 'pulse' : 'none'} size={18} />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <a class="small muted" href="#" data-open-profile style="display:inline-flex;margin-top:10px;align-items:center;gap:6px">
+              <Icon name="settings" size={14} />
+              {t(lang, 'notif.manage')}
+            </a>
+          </div>
+        ) : (
+          <form class="notif-form" data-notif-request novalidate>
+            <label class="field" style="flex:1">
+              <span class="sr-only">{t(lang, 'notif.email')}</span>
+              <input class="input" type="email" name="email" autocomplete="email" placeholder={t(lang, 'notif.email')} required />
+            </label>
+            <button class="btn btn-primary" type="submit">
+              <Icon name="bell" anim="pulse" />
+              {t(lang, 'notif.subscribe')}
+            </button>
+          </form>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  const copy = {
+    success: lang === 'en' ? 'Done. We will let you know on the next change.' : 'Listo. Te avisaremos en el próximo cambio.',
+    error: lang === 'en' ? 'We could not save your preference.' : 'No pudimos guardar tu preferencia.',
+    invalid: lang === 'en' ? 'Enter a valid email.' : 'Escribe un correo válido.',
+  };
+
+  function toast(message: string) {
+    document.dispatchEvent(new CustomEvent('etdo:toast', { detail: message }));
+  }
+
+  const requestForm = document.querySelector<HTMLFormElement>('[data-notif-request]');
+  requestForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const input = requestForm.querySelector<HTMLInputElement>('input[name="email"]')!;
+    const email = input.value.trim();
+    if (!email.includes('@')) {
+      toast(copy.invalid);
+      return;
+    }
+    try {
+      const response = await fetch('/api/auth/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, lang }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        toast(copy.error);
+        return;
+      }
+      document.dispatchEvent(
+        new CustomEvent('etdo:auth-code', { detail: { email, devCode: data.devCode || null } }),
+      );
+      (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
+    } catch {
+      toast(copy.error);
+    }
+  });
+
+  const modesRoot = document.querySelector<HTMLElement>('[data-notif-modes]');
+  modesRoot?.querySelectorAll<HTMLButtonElement>('[data-notif-mode]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const value = button.dataset.notifMode || 'off';
+      modesRoot.querySelectorAll<HTMLButtonElement>('[data-notif-mode]').forEach((other) => {
+        const active = other === button;
+        other.classList.toggle('is-active', active);
+        other.setAttribute('aria-pressed', String(active));
+      });
+      try {
+        const response = await fetch('/api/notifications/prefs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ emailMode: value, pushMode: 'off' }),
+        });
+        toast(response.ok ? copy.success : copy.error);
+      } catch {
+        toast(copy.error);
+      }
+    });
+  });
+</script>
+
+<style>
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .mode-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .mode-btn.is-active {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  @media (max-width: 520px) {
+    .mode-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

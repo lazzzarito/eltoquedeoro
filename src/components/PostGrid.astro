@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import { t, localePath } from '../lib/i18n.js';
+import { formatDateLong } from '../lib/format.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  posts: any[];
+}
+const { lang, posts = [] } = Astro.props;
+---
+
+{
+  posts.length ? (
+    <div class="post-grid">
+      {posts.map((post) => (
+        <a class="card post-card" href={`${localePath(lang, '/blog')}/${post.slug}`}>
+          <div class="post-meta">
+            <span>{formatDateLong(post.data.date, lang)}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {post.readingTime} {t(lang, 'blog.minutes')}
+            </span>
+          </div>
+          <h2 style="font-size:1.15rem;line-height:1.25;letter-spacing:-.02em">{post.data.title}</h2>
+          <p>{post.data.description}</p>
+          <span class="small gold-text" style="font-weight:700;display:inline-flex;align-items:center;gap:6px">
+            {t(lang, 'blog.readMore')}
+            <Icon name="arrow-right" size={15} anim="bounce" />
+          </span>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="empty-state">
+      <Icon name="list" />
+      <p>{t(lang, 'blog.empty')}</p>
+    </div>
+  )
+}

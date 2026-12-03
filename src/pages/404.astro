@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getLangFromUrl, t } from '../lib/i18n.js';
+
+export const prerender = false;
+Astro.response.status = 404;
+
+const lang = getLangFromUrl(Astro.url.pathname);
+---
+
+<BaseLayout title={`${t(lang, 'errors.404.title')} · El Toque de Oro`} description={t(lang, 'errors.404.text')} lang={lang} noindex>
+  <div class="error-page container">
+    <span class="eyebrow">404</span>
+    <h1 class="code">404</h1>
+    <p class="muted">{t(lang, 'errors.404.text')}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <a class="btn btn-primary" href="/">
+        <Icon name="coin" anim="spin" />
+        {t(lang, 'errors.404.cta')}
+      </a>
+      <a class="btn btn-ghost" href="/mercado">{t(lang, 'nav.market')}</a>
+    </div>
+  </div>
+</BaseLayout>

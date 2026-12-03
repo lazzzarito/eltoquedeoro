@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MarketView from '../components/MarketView.astro';
+import { listActiveListings, listUserListings } from '../lib/listings.js';
+import { t } from '../lib/i18n.js';
+
+export const prerender = false;
+
+const lang = 'es';
+const url = Astro.url;
+const filters = {
+  kind: url.searchParams.get('kind') || undefined,
+  province: url.searchParams.get('province') || undefined,
+  kilates: url.searchParams.get('kilates') || undefined,
+};
+const listings = await listActiveListings({ ...filters, limit: 60 });
+const myListings = Astro.locals.user ? await listUserListings(Astro.locals.user.id) : [];
+const title = t(lang, 'meta.market.title');
+const description = t(lang, 'meta.market.description');
+---
+
+<BaseLayout title={title} description={description} lang={lang}>
+  <MarketView lang={lang} listings={listings} myListings={myListings} user={Astro.locals.user} filters={filters} />
+</BaseLayout>

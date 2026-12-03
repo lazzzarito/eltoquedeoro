@@ -1,0 +1,112 @@
+---
+import Icon from '../Icon.astro';
+import { t } from '../../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+
+const tabs = [
+  {
+    id: 'buyers',
+    icon: 'users',
+    title: t(lang, 'directory.buyers'),
+    text: t(lang, 'directory.buyersText'),
+  },
+  {
+    id: 'sellers',
+    icon: 'coin',
+    title: t(lang, 'directory.sellers'),
+    text: t(lang, 'directory.sellersText'),
+  },
+  {
+    id: 'tips',
+    icon: 'shield',
+    title: t(lang, 'directory.tips'),
+    text: t(lang, 'directory.tipsText'),
+  },
+];
+---
+
+<section class="section" id="directorio">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{t(lang, 'directory.title')}</span>
+      <h2>{t(lang, 'directory.title')}</h2>
+      <p>{t(lang, 'directory.subtitle')}</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label={t(lang, 'directory.title')}>
+      {tabs.map((tab, index) => (
+        <button
+          class="tab"
+          type="button"
+          role="tab"
+          id={`dir-tab-${tab.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          aria-controls={`dir-panel-${tab.id}`}
+          data-dir-tab={tab.id}
+        >
+          {tab.title}
+        </button>
+      ))}
+    </div>
+
+    <div>
+      {tabs.map((tab, index) => (
+        <div
+          class="tab-panel"
+          role="tabpanel"
+          id={`dir-panel-${tab.id}`}
+          aria-labelledby={`dir-tab-${tab.id}`}
+          hidden={index !== 0}
+          data-dir-panel={tab.id}
+        >
+          <div class="card info-card">
+            <Icon name={tab.icon} anim={index === 0 ? 'pulse' : index === 1 ? 'float' : 'draw'} />
+            <h3>{tab.title}</h3>
+            <p>{tab.text}</p>
+          </div>
+          <div class="card info-card">
+            <Icon name="map-pin" anim="bounce" />
+            <h3>{lang === 'en' ? 'Havana and provinces' : 'La Habana y provincias'}</h3>
+            <p>
+              {lang === 'en'
+                ? 'Local references across the island. Always confirm the address before travelling.'
+                : 'Referencias locales en toda la isla. Confirma la dirección antes de trasladarte.'}
+            </p>
+          </div>
+          <div class="card info-card">
+            <Icon name="whatsapp" anim="pulse" />
+            <h3>{lang === 'en' ? 'Direct contact' : 'Contacto directo'}</h3>
+            <p>
+              {lang === 'en'
+                ? 'We do not intermediate. You talk to the person, not to a platform.'
+                : 'No intermediamos. Hablas con la persona, no con una plataforma.'}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <p class="small muted" style="margin-top:16px">
+      {t(lang, 'directory.add')}
+      <a href="mailto:hola@eltoquedeoro.com" class="gold-text">hola@eltoquedeoro.com</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-dir-tab]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-dir-panel]');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.dirTab;
+      tabs.forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.dirPanel !== id;
+      });
+    });
+  });
+</script>

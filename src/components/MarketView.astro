@@ -1,0 +1,577 @@
+---
+import Icon from './Icon.astro';
+import { t, localePath } from '../lib/i18n.js';
+import { formatCup, formatUsd } from '../lib/format.js';
+import { formatHavanaDay } from '../lib/time.js';
+import { KARATS, PROVINCES, provinceLabel } from '../lib/constants.js';
+import { whatsappLink } from '../lib/listings.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  listings: any[];
+  myListings?: any[];
+  user: App.Locals['user'];
+  filters: { kind?: string; province?: string; kilates?: string };
+}
+const { lang, listings, myListings = [], user, filters } = Astro.props;
+
+function prefill(listing: any) {
+  return t(lang, 'market.prefill', { grams: listing.grams, karat: listing.kilates });
+}
+function listingPrice(listing: any) {
+  return listing.currency === 'USD'
+    ? `${formatUsd(listing.price, lang)} USD`
+    : `${formatCup(listing.price, lang)} CUP`;
+}
+const activeMine = myListings.filter((item) => item.status === 'active').length;
+const canPublish = Boolean(user) && activeMine < 3;
+---
+
+<section class="section" style="padding-top:clamp(28px,5vw,56px)">
+  <div class="container">
+    <div class="section-head" style="max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end">
+      <div style="display:grid;gap:10px;max-width:620px">
+        <span class="eyebrow">{t(lang, 'market.title')}</span>
+        <h1 style="font-size:clamp(2rem,4.6vw,3rem);line-height:1.05;letter-spacing:-.04em">
+          {t(lang, 'market.title')}
+        </h1>
+        <p>{t(lang, 'market.subtitle')}</p>
+      </div>
+      {
+        user ? (
+          canPublish ? (
+            <button class="btn btn-primary" type="button" data-open-publish>
+              <Icon name="plus" anim="spin" />
+              {t(lang, 'market.publish')}
+            </button>
+          ) : (
+            <span class="pill">{t(lang, 'market.limitReached')}</span>
+          )
+        ) : (
+          <button class="btn btn-primary" type="button" data-open-auth>
+            <Icon name="lock" anim="pulse" />
+            {t(lang, 'market.loginToPublish')}
+          </button>
+        )
+      }
+    </div>
+
+    <form class="filters" method="get" action={localePath(lang, '/mercado')}>
+      <label class="field">
+        <span>{t(lang, 'market.filterKind')}</span>
+        <select class="select" name="kind">
+          <option value="">{t(lang, 'market.filterAll')}</option>
+          <option value="vendo" selected={filters.kind === 'vendo'}>{t(lang, 'market.kind.vendo')}</option>
+          <option value="compro" selected={filters.kind === 'compro'}>{t(lang, 'market.kind.compro')}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>{t(lang, 'market.filterProvince')}</span>
+        <select class="select" name="province">
+          <option value="">{t(lang, 'market.filterAll')}</option>
+          {PROVINCES.map((province) => (
+            <option value={province} selected={filters.province === province}>
+              {provinceLabel(province, lang)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label class="field">
+        <span>{t(lang, 'market.filterKarat')}</span>
+        <select class="select" name="kilates">
+          <option value="">{t(lang, 'market.filterAll')}</option>
+          {KARATS.slice().reverse().map((karat) => (
+            <option value={karat} selected={filters.kilates === String(karat)}>
+              {karat}K
+            </option>
+          ))}
+        </select>
+      </label>
+      <button class="btn btn-soft" type="submit">
+        <Icon name="search" />
+        {t(lang, 'common.view')}
+      </button>
+    </form>
+
+    {
+      listings.length ? (
+        <div class="listing-grid">
+          {listings.map((listing) => (
+            <article class:list={['card listing-card', listing.featured && 'is-featured']}>
+              <div class="listing-top">
+                <span class:list={['tag-kind', listing.kind === 'vendo' ? 'tag-vendo' : 'tag-compro']}>
+                  <Icon name={listing.kind === 'vendo' ? 'trend-up' : 'trend-down'} size={13} />
+                  {t(lang, `market.kind.${listing.kind}`)}
+                </span>
+                <span class="small muted">
+                  <Icon name="map-pin" size={13} /> {provinceLabel(listing.province, lang)}
+                </span>
+              </div>
+              <div class="listing-price num">
+                {listingPrice(listing)}
+                <span class="small muted" style="font-weight:600">{t(lang, 'market.total')}</span>
+              </div>
+              <div class="listing-details">
+                <span class="pill">{listing.kilates}K</span>
+                <span class="pill">{listing.grams} g</span>
+                {listing.featured && (
+                  <span class="pill gold-text">
+                    <Icon name="star" size={12} />
+                    {lang === 'en' ? 'Featured' : 'Destacado'}
+                  </span>
+                )}
+              </div>
+              {listing.note && <p class="listing-note">{listing.note}</p>}
+              <div class="listing-foot">
+                <span class="small muted">
+                  <Icon name="clock" size={13} /> {formatHavanaDay(listing.expires_at, lang)}
+                </span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <a
+                    class="btn btn-primary btn-sm"
+                    href={whatsappLink(listing.whatsapp, prefill(listing))}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    aria-label={t(lang, 'market.contact')}
+                  >
+                    <Icon name="whatsapp" anim="pulse" />
+                    {t(lang, 'market.contact')}
+                  </a>
+                  {(!user || listing.user_id !== user.id) && (
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      data-report={listing.id}
+                      aria-label={t(lang, 'market.report')}
+                      title={t(lang, 'market.report')}
+                    >
+                      <Icon name="flag" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <Icon name="search" />
+          <p>{t(lang, 'market.empty')}</p>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+{
+  user && (
+    <section class="section" id="mis-anuncios" style="padding-top:0">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">{t(lang, 'market.myListings')}</span>
+          <h2>{t(lang, 'market.myListings')}</h2>
+          <p>{t(lang, 'market.limit')}</p>
+        </div>
+        {myListings.length ? (
+          <div class="admin-list">
+            {myListings.map((listing) => (
+              <div class="admin-row">
+                <div>
+                  <strong>
+                    {t(lang, `market.kind.${listing.kind}`)} · {listing.grams} g · {listing.kilates}K
+                  </strong>
+                  <div class="small muted">
+                    {provinceLabel(listing.province, lang)} · {listingPrice(listing)}
+                  </div>
+                </div>
+                <div class="table-actions">
+                  <span class:list={['status-badge', `status-${listing.status}`]}>
+                    {t(lang, `market.status.${listing.status}`)}
+                  </span>
+                  {(listing.status === 'active' || listing.status === 'paused') && (
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      data-listing-edit={listing.id}
+                      data-kind={listing.kind}
+                      data-kilates={listing.kilates}
+                      data-grams={listing.grams}
+                      data-price={listing.price}
+                      data-currency={listing.currency}
+                      data-province={listing.province}
+                      data-whatsapp={listing.whatsapp}
+                      data-note={listing.note}
+                    >
+                      <Icon name="edit" size={14} />
+                      {t(lang, 'market.edit')}
+                    </button>
+                  )}
+                  {listing.status === 'active' && (
+                    <button class="btn btn-ghost btn-sm" type="button" data-listing-status="paused" data-id={listing.id}>
+                      <Icon name="pause" size={14} />
+                      {t(lang, 'market.pause')}
+                    </button>
+                  )}
+                  {listing.status === 'paused' && (
+                    <button class="btn btn-ghost btn-sm" type="button" data-listing-status="active" data-id={listing.id}>
+                      <Icon name="play" size={14} />
+                      {t(lang, 'market.resume')}
+                    </button>
+                  )}
+                  {(listing.status === 'active' || listing.status === 'paused') && (
+                    <button class="btn btn-ghost btn-sm" type="button" data-listing-delete={listing.id}>
+                      <Icon name="trash" size={14} />
+                      {t(lang, 'common.delete')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <Icon name="list" />
+            <p>{lang === 'en' ? 'You have no listings yet.' : 'Todavía no tienes anuncios.'}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+{
+  user && (
+    <dialog id="publish-modal" class="modal" data-close-on-save aria-labelledby="publish-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="publish-modal-title" data-publish-title>{t(lang, 'market.formTitle')}</h2>
+          <p>{t(lang, 'market.formNote')}</p>
+        </div>
+        <button class="btn btn-icon btn-ghost modal-close" type="button" data-close aria-label={t(lang, 'common.close')}>
+          <Icon name="x" />
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="form-grid" id="publish-form" novalidate>
+          <div class="mode-grid" role="radiogroup" aria-label={t(lang, 'market.filterKind')}>
+            <label class="mode-btn">
+              <input type="radio" name="kind" value="vendo" checked />
+              <Icon name="trend-up" size={16} />
+              {t(lang, 'market.kind.vendo')}
+            </label>
+            <label class="mode-btn">
+              <input type="radio" name="kind" value="compro" />
+              <Icon name="trend-down" size={16} />
+              {t(lang, 'market.kind.compro')}
+            </label>
+          </div>
+          <div class="mode-row">
+            <label class="field">
+              <span>{t(lang, 'market.filterKarat')}</span>
+              <select class="select" name="kilates">
+                {KARATS.slice().reverse().map((karat) => (
+                  <option value={karat} selected={karat === 18}>{karat}K</option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span>{t(lang, 'market.grams')}</span>
+              <input class="input" name="grams" type="number" min="0.01" step="0.01" inputmode="decimal" required />
+            </label>
+          </div>
+          <div class="mode-row">
+            <label class="field">
+              <span>{t(lang, 'market.price')}</span>
+              <input class="input" name="price" type="number" min="1" step="0.01" inputmode="decimal" placeholder={t(lang, 'market.pricePlaceholder')} required />
+            </label>
+            <label class="field">
+              <span>{t(lang, 'market.currency')}</span>
+              <select class="select" name="currency">
+                <option value="CUP">CUP</option>
+                <option value="USD">USD</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>{t(lang, 'market.province')}</span>
+            <select class="select" name="province">
+              {PROVINCES.map((province) => (
+                <option value={province} selected={province === 'La Habana'}>
+                  {provinceLabel(province, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="field">
+            <span>{t(lang, 'market.whatsapp')}</span>
+            <input class="input" name="whatsapp" type="tel" inputmode="tel" value={user.whatsapp || ''} placeholder="+53 5 123 4567" required />
+            <span class="small muted">{t(lang, 'market.whatsappHint')}</span>
+          </label>
+          <label class="field">
+            <span>{t(lang, 'market.note')} ({t(lang, 'common.optional')})</span>
+            <textarea class="textarea" name="note" maxlength="280" placeholder={t(lang, 'market.notePlaceholder')}></textarea>
+          </label>
+          <p class="auth-error" data-publish-error role="alert"></p>
+          <button class="btn btn-primary" type="submit">
+            <Icon name="send" anim="float" />
+            <span data-publish-label>{t(lang, 'market.publish')}</span>
+          </button>
+        </form>
+      </div>
+    </dialog>
+  )
+}
+
+<dialog id="report-modal" class="modal" aria-labelledby="report-modal-title">
+  <div class="modal-head">
+    <div>
+      <h2 id="report-modal-title">{t(lang, 'market.reportTitle')}</h2>
+      <p>{t(lang, 'market.report')}</p>
+    </div>
+    <button class="btn btn-icon btn-ghost modal-close" type="button" data-close aria-label={t(lang, 'common.close')}>
+      <Icon name="x" />
+    </button>
+  </div>
+  <div class="modal-body">
+    <form class="form-grid" id="report-form">
+      <label class="field">
+        <span>{t(lang, 'market.reportReason')}</span>
+        <select class="select" name="reason">
+          <option value="spam">{t(lang, 'market.reportReason.spam')}</option>
+          <option value="wrong">{t(lang, 'market.reportReason.wrong')}</option>
+          <option value="other">{t(lang, 'market.reportReason.other')}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>{t(lang, 'market.note')} ({t(lang, 'common.optional')})</span>
+        <textarea class="textarea" name="note" maxlength="500"></textarea>
+      </label>
+      <button class="btn btn-primary" type="submit">
+        <Icon name="flag" />
+        {t(lang, 'common.send')}
+      </button>
+    </form>
+  </div>
+</dialog>
+
+<style>
+  .listing-card.is-featured {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-gold);
+  }
+  .mode-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .mode-btn input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mode-btn:has(input:checked) {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+</style>
+
+<script>
+  const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  const signedIn = document.body.dataset.auth === 'true';
+  const copy = {
+    success: lang === 'en' ? 'Listing published.' : 'Anuncio publicado.',
+    saved: lang === 'en' ? 'Changes saved.' : 'Cambios guardados.',
+    error: lang === 'en' ? 'Could not save. Check the fields.' : 'No se pudo guardar. Revisa los datos.',
+    reported: lang === 'en' ? 'Thanks, we will review the listing.' : 'Gracias, revisaremos el anuncio.',
+    limit: lang === 'en' ? 'You already have 3 active listings.' : 'Ya tienes 3 anuncios activos.',
+    confirmDelete:
+      lang === 'en' ? 'Delete this listing? This cannot be undone.' : '¿Eliminar este anuncio? Esta acción no se puede deshacer.',
+    signIn: lang === 'en' ? 'Sign in to continue.' : 'Entra para continuar.',
+    editTitle: lang === 'en' ? 'Edit listing' : 'Editar anuncio',
+    publishTitle: lang === 'en' ? 'New listing' : 'Nuevo anuncio',
+    editAction: lang === 'en' ? 'Save changes' : 'Guardar cambios',
+    publishAction: lang === 'en' ? 'Publish' : 'Publicar',
+  };
+
+  function toast(message: string) {
+    document.dispatchEvent(new CustomEvent('etdo:toast', { detail: message }));
+  }
+
+  const publish = document.getElementById('publish-modal') as HTMLDialogElement | null;
+  const report = document.getElementById('report-modal') as HTMLDialogElement | null;
+  const publishForm = document.getElementById('publish-form') as HTMLFormElement | null;
+  const publishTitle = publish?.querySelector<HTMLElement>('[data-publish-title]') || null;
+  const publishLabel = publish?.querySelector<HTMLElement>('[data-publish-label]') || null;
+  let reportId: number | null = null;
+  let editingId: number | null = null;
+
+  function resetPublish() {
+    editingId = null;
+    publishForm?.reset();
+    if (publishTitle) publishTitle.textContent = copy.publishTitle;
+    if (publishLabel) publishLabel.textContent = copy.publishAction;
+  }
+
+  function openPublish() {
+    resetPublish();
+    publish?.showModal();
+  }
+
+  function editListing(button: HTMLElement) {
+    if (!publishForm) return;
+    resetPublish();
+    editingId = Number(button.dataset.listingEdit);
+    const setValue = (name: string, value: string) => {
+      const field = publishForm.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+      if (field) field.value = value;
+    };
+    const kind = publishForm.querySelector<HTMLInputElement>(
+      `input[name="kind"][value="${button.dataset.kind}"]`,
+    );
+    if (kind) kind.checked = true;
+    setValue('kilates', button.dataset.kilates || '18');
+    setValue('grams', button.dataset.grams || '');
+    setValue('price', button.dataset.price || '');
+    setValue('currency', button.dataset.currency || 'CUP');
+    setValue('province', button.dataset.province || 'La Habana');
+    setValue('whatsapp', button.dataset.whatsapp || '');
+    setValue('note', button.dataset.note || '');
+    if (publishTitle) publishTitle.textContent = copy.editTitle;
+    if (publishLabel) publishLabel.textContent = copy.editAction;
+    publish?.showModal();
+  }
+
+  document.querySelectorAll('[data-open-publish]').forEach((button) =>
+    button.addEventListener('click', openPublish),
+  );
+  document.querySelectorAll<HTMLElement>('[data-listing-edit]').forEach((button) =>
+    button.addEventListener('click', () => editListing(button)),
+  );
+  document.querySelectorAll('[data-close]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const dialog = button.closest('dialog') as HTMLDialogElement | null;
+      dialog?.close();
+    }),
+  );
+  publish?.addEventListener('close', resetPublish);
+
+  document.querySelectorAll<HTMLElement>('[data-report]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!signedIn) {
+        (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
+        toast(copy.signIn);
+        return;
+      }
+      reportId = Number(button.dataset.report);
+      report?.showModal();
+    });
+  });
+
+  publishForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(publishForm);
+    const errorNode = publishForm.querySelector<HTMLElement>('[data-publish-error]')!;
+    errorNode.textContent = '';
+    const payload = {
+      kind: data.get('kind'),
+      kilates: Number(data.get('kilates')),
+      grams: Number(data.get('grams')),
+      price: Number(data.get('price')),
+      currency: data.get('currency'),
+      province: data.get('province'),
+      whatsapp: data.get('whatsapp'),
+      note: data.get('note'),
+    };
+    const button = publishForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const wasEditing = editingId !== null;
+    button.disabled = true;
+    try {
+      const response = await fetch(editingId ? `/api/listings/${editingId}` : '/api/listings', {
+        method: editingId ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        errorNode.textContent = result.error === 'limit_reached' ? copy.limit : copy.error;
+        return;
+      }
+      toast(wasEditing ? copy.saved : copy.success);
+      window.location.reload();
+    } catch {
+      errorNode.textContent = copy.error;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  const reportForm = document.getElementById('report-form') as HTMLFormElement | null;
+  reportForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!reportId) return;
+    const data = new FormData(reportForm);
+    try {
+      const response = await fetch(`/api/listings/${reportId}/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: data.get('reason'), note: data.get('note') }),
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          report?.close();
+          (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
+          toast(copy.signIn);
+          return;
+        }
+        toast(copy.error);
+        return;
+      }
+      report?.close();
+      reportForm.reset();
+      toast(copy.reported);
+    } catch {
+      toast(copy.error);
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-listing-status]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const id = button.dataset.id;
+      const status = button.dataset.listingStatus;
+      const response = await fetch(`/api/listings/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (response.ok) window.location.reload();
+      else toast(copy.error);
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-listing-delete]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      if (!window.confirm(copy.confirmDelete)) return;
+      const response = await fetch(`/api/listings/${button.dataset.listingDelete}`, {
+        method: 'DELETE',
+      });
+      if (response.ok) window.location.reload();
+      else toast(copy.error);
+    });
+  });
+</script>

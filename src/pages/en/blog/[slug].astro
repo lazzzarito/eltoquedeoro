@@ -1,0 +1,109 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { getPost, getPosts } from '../../../lib/posts.js';
+import { t, localePath } from '../../../lib/i18n.js';
+import { formatDateLong } from '../../../lib/format.js';
+import { config } from '../../../lib/config.js';
+
+export const prerender = false;
+
+const lang = 'en';
+const slug = Astro.params.slug;
+const post = await getPost(lang, slug);
+if (!post) return Astro.redirect('/en/blog', 302);
+
+const { Content } = await render(post.entry);
+const other = await getPosts('es');
+const counterpart = other.find(
+  (item) => item.data.date.toISOString().slice(0, 10) === post.data.date.toISOString().slice(0, 10),
+);
+const altHref = counterpart ? `/blog/${counterpart.slug}` : '/blog';
+const canonical = `${config.siteUrl}/en/blog/${post.slug}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updated || post.data.date).toISOString(),
+  inLanguage: 'en-US',
+  author: { '@type': 'Organization', name: post.data.author },
+  publisher: { '@type': 'Organization', name: 'El Toque de Oro' },
+  mainEntityOfPage: canonical,
+  image: `${config.siteUrl}/og-home.jpg`,
+};
+---
+
+<BaseLayout
+  title={`${post.data.title} · El Toque de Oro`}
+  description={post.data.description}
+  lang={lang}
+  jsonLd={jsonLd}
+  altHref={altHref}
+  alternateEquivalent={Boolean(counterpart)}
+  ogType="article"
+>
+  <article class="section">
+    <div class="container-narrow prose">
+      <a class="small muted" href={localePath(lang, '/blog')} style="display:inline-flex;align-items:center;gap:6px;margin-bottom:18px">
+        <Icon name="arrow-right" size={14} class="back-icon" />
+        Blog
+      </a>
+      <h1>{post.data.title}</h1>
+      <div class="post-meta" style="margin-bottom:22px">
+        <span>{formatDateLong(post.data.date, lang)}</span>
+        <span aria-hidden="true">·</span>
+        <span>{post.readingTime} {t(lang, 'blog.minutes')}</span>
+        <span aria-hidden="true">·</span>
+        <span>{post.data.author}</span>
+      </div>
+      <Content />
+      <div class="post-actions">
+        <button class="btn btn-soft btn-sm" type="button" data-share>
+          <Icon name="share" />
+          {t(lang, 'common.share')}
+        </button>
+        <a class="btn btn-ghost btn-sm" href={localePath(lang, '/mercado')}>
+          <Icon name="users" anim="pulse" />
+          {t(lang, 'nav.market')}
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-icon {
+    transform: rotate(180deg);
+  }
+  .post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 34px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+
+<script>
+  document.querySelector('[data-share]')?.addEventListener('click', async () => {
+    const data = { title: document.title, url: window.location.href };
+    try {
+      if (navigator.share) {
+        await navigator.share(data);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        document.dispatchEvent(
+          new CustomEvent('etdo:toast', {
+            detail: document.documentElement.lang === 'en' ? 'Link copied' : 'Enlace copiado',
+          }),
+        );
+      }
+    } catch {
+      /* user cancelled */
+    }
+  });
+</script>

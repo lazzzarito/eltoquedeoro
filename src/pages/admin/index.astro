@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdminDashboard from '../../components/AdminDashboard.astro';
+import Icon from '../../components/Icon.astro';
+import { listPrices, getLatestPublished, getPublishedCount } from '../../lib/prices.js';
+import { adminListListings, listOpenReports } from '../../lib/listings.js';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+const isAdmin = user?.role === 'admin';
+if (!user) Astro.response.status = 401;
+else if (!isAdmin) Astro.response.status = 403;
+const prices: any[] = isAdmin ? await listPrices({ limit: 60 }) : [];
+const listings: any[] = isAdmin ? await adminListListings({ limit: 60 }) : [];
+const reports: any[] = isAdmin ? await listOpenReports(40) : [];
+const latest = isAdmin ? await getLatestPublished() : null;
+const active: any[] = isAdmin ? await adminListListings({ limit: 500 }) : [];
+const stats = {
+  published: isAdmin ? await getPublishedCount() : 0,
+  scheduled: prices.filter((price: any) => price.status === 'scheduled').length,
+  activeListings: active.filter((listing: any) => listing.status === 'active').length,
+  openReports: reports.length,
+};
+---
+
+<BaseLayout
+  title="Administración · El Toque de Oro"
+  description="Panel privado de El Toque de Oro."
+  lang="es"
+  noindex={true}
+  admin={true}
+  bodyClass="admin-body"
+>
+  {
+    !user ? (
+      <div class="error-page container">
+        <span class="eyebrow">Acceso privado</span>
+        <h1 class="code">401</h1>
+        <p class="muted">Necesitas una cuenta de administrador.</p>
+        <p class="muted small">Entra con tu correo de administrador para continuar.</p>
+        <button class="btn btn-primary" type="button" data-open-auth>
+          <Icon name="lock" anim="pulse" />
+          Entrar
+        </button>
+      </div>
+    ) : !isAdmin ? (
+      <div class="error-page container">
+        <span class="eyebrow">Acceso privado</span>
+        <h1 class="code">403</h1>
+        <p class="muted">Esta cuenta no tiene permisos de administración.</p>
+        <p class="muted small">{user.email}</p>
+        <a class="btn btn-ghost" href="/">Volver al inicio</a>
+      </div>
+    ) : (
+      <AdminDashboard prices={prices} listings={listings} reports={reports} latest={latest} stats={stats} />
+    )
+  }
+</BaseLayout>
