@@ -1,0 +1,216 @@
+---
+import Icon from './Icon.astro';
+import { t, localePath } from '../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+
+const copy = {
+  sending: t(lang, 'contact.sending'),
+  send: t(lang, 'contact.send'),
+  success: t(lang, 'contact.success'),
+  error: t(lang, 'contact.error'),
+  rate: t(lang, 'contact.rate'),
+  invalid: t(lang, 'contact.invalid'),
+  copied: t(lang, 'contact.copied'),
+};
+const copyJson = JSON.stringify(copy);
+const email = 'hola@eltoquedeoro.com';
+const instagram = 'https://www.instagram.com/eltoquedeorocom';
+---
+
+<article class="section contact-section">
+  <div class="container contact-layout">
+    <div class="contact-intro">
+      <p class="eyebrow">{t(lang, 'contact.eyebrow')}</p>
+      <h1>{t(lang, 'contact.title')}</h1>
+      <p class="lede">{t(lang, 'contact.lead')}</p>
+
+      <div class="contact-channels">
+        <a class="contact-channel" href={`mailto:${email}`}>
+          <span class="contact-channel-icon">
+            <Icon name="mail" size={18} />
+          </span>
+          <span class="contact-channel-copy">
+            <strong>{email}</strong>
+            <small>{t(lang, 'contact.email')}</small>
+          </span>
+          <Icon name="arrow-up-right" size={16} class="contact-channel-arrow" />
+        </a>
+        <a class="contact-channel" href={instagram} target="_blank" rel="noopener noreferrer">
+          <span class="contact-channel-icon">
+            <Icon name="instagram" size={18} />
+          </span>
+          <span class="contact-channel-copy">
+            <strong>@eltoquedeorocom</strong>
+            <small>Instagram</small>
+          </span>
+          <Icon name="arrow-up-right" size={16} class="contact-channel-arrow" />
+        </a>
+        <button class="contact-channel contact-channel--button" type="button" data-copy-email data-email={email}>
+          <span class="contact-channel-icon">
+            <Icon name="copy" size={18} />
+          </span>
+          <span class="contact-channel-copy">
+            <strong>{t(lang, 'contact.copyEmail')}</strong>
+            <small>{email}</small>
+          </span>
+          <span class="contact-channel-arrow" data-copy-icon>
+            <Icon name="check" size={16} />
+          </span>
+        </button>
+      </div>
+
+      <p class="contact-note small muted">{t(lang, 'contact.note')}</p>
+
+      <nav class="contact-legal small" aria-label={t(lang, 'contact.legal')}>
+        <a href={localePath(lang, '/privacidad')}>{t(lang, 'footer.privacy')}</a>
+        <span aria-hidden="true">/</span>
+        <a href={localePath(lang, '/terminos')}>{t(lang, 'footer.terms')}</a>
+      </nav>
+    </div>
+
+    <div class="card card-pad contact-card">
+      <h2>{t(lang, 'contact.formTitle')}</h2>
+      <p class="muted contact-card-lead">{t(lang, 'contact.formText')}</p>
+
+      <form
+        class="contact-form"
+        id="contact-form"
+        novalidate
+        data-copy={copyJson}
+        data-lang={lang}
+      >
+        <div class="contact-form-grid">
+          <label class="field">
+            <span>{t(lang, 'contact.name')}</span>
+            <input class="input" type="text" name="name" autocomplete="name" maxlength="80" required />
+          </label>
+          <label class="field">
+            <span>{t(lang, 'contact.email')}</span>
+            <input class="input" type="email" name="email" autocomplete="email" inputmode="email" maxlength="160" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>{t(lang, 'contact.subject')}</span>
+          <input
+            class="input"
+            type="text"
+            name="subject"
+            maxlength="120"
+            placeholder={t(lang, 'contact.subjectPlaceholder')}
+          />
+        </label>
+        <label class="field">
+          <span>{t(lang, 'contact.message')}</span>
+          <textarea
+            class="textarea"
+            name="message"
+            rows="6"
+            maxlength="4000"
+            placeholder={t(lang, 'contact.messagePlaceholder')}
+            required
+          ></textarea>
+        </label>
+
+        <div class="contact-trap" aria-hidden="true">
+          <label>
+            <span>Website</span>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="contact-actions">
+          <button class="btn btn-primary" type="submit" data-contact-submit>
+            <Icon name="send" size={16} anim="float" />
+            <span data-contact-label>{t(lang, 'contact.send')}</span>
+          </button>
+          <p class="contact-status small" data-contact-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</article>
+
+<script>
+  const contactForm = document.getElementById('contact-form') as HTMLFormElement | null;
+
+  if (contactForm) {
+    const copy = JSON.parse(contactForm.dataset.copy || '{}');
+    const status = contactForm.querySelector<HTMLElement>('[data-contact-status]');
+    const button = contactForm.querySelector<HTMLButtonElement>('[data-contact-submit]');
+    const label = contactForm.querySelector<HTMLElement>('[data-contact-label]');
+
+    const setStatus = (message: string, tone: 'ok' | 'error' | '') => {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.tone = tone;
+    };
+
+    contactForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(contactForm);
+      const payload = {
+        name: String(data.get('name') || '').trim(),
+        email: String(data.get('email') || '').trim(),
+        subject: String(data.get('subject') || '').trim(),
+        message: String(data.get('message') || '').trim(),
+        website: String(data.get('website') || '').trim(),
+        lang: contactForm.dataset.lang || 'es',
+      };
+
+      if (payload.name.length < 2 || payload.message.length < 10) {
+        setStatus(copy.invalid, 'error');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+        setStatus(copy.invalid, 'error');
+        return;
+      }
+
+      if (button) {
+        button.disabled = true;
+        button.dataset.busy = 'true';
+      }
+      if (label) label.textContent = copy.sending;
+      setStatus('', '');
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) {
+          setStatus(response.status === 429 ? copy.rate : copy.error, 'error');
+          return;
+        }
+        contactForm.reset();
+        setStatus(copy.success, 'ok');
+      } catch {
+        setStatus(copy.error, 'error');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          delete button.dataset.busy;
+        }
+        if (label) label.textContent = copy.send;
+      }
+    });
+
+    const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+    copyButton?.addEventListener('click', async () => {
+      const value = copyButton.dataset.email || '';
+      try {
+        await navigator.clipboard.writeText(value);
+        copyButton.classList.add('is-copied');
+        window.setTimeout(() => copyButton.classList.remove('is-copied'), 1800);
+        (window as unknown as { showToast?: (m: string) => void }).showToast?.(copy.copied);
+      } catch {
+        window.location.href = `mailto:${value}`;
+      }
+    });
+  }
+</script>

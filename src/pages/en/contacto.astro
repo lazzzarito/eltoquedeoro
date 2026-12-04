@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactPage from '../../components/ContactPage.astro';
+
+export const prerender = false;
+
+const lang = 'en';
+---
+
+<BaseLayout
+  title="Contact — El Toque de Oro"
+  description="Questions, suggestions or corrections about the gold price in Cuba. Write to us and we will reply."
+  lang={lang}
+>
+  <ContactPage lang={lang} />
+</BaseLayout>

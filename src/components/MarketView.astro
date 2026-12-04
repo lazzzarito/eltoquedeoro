@@ -97,7 +97,7 @@ const canPublish = Boolean(user) && activeMine < 3;
       listings.length ? (
         <div class="listing-grid">
           {listings.map((listing) => (
-            <article class:list={['card listing-card', listing.featured && 'is-featured']}>
+            <article class:list={['card listing-card', listing.featured && 'is-featured']} id={`listing-${listing.id}`}>
               <div class="listing-top">
                 <span class:list={['tag-kind', listing.kind === 'vendo' ? 'tag-vendo' : 'tag-compro']}>
                   <Icon name={listing.kind === 'vendo' ? 'trend-up' : 'trend-down'} size={13} />
@@ -393,6 +393,15 @@ const canPublish = Boolean(user) && activeMine < 3;
 
 <script>
   const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+
+  // Que los filtros vacíos no viajen en la URL (?kind=&province=&kilates=).
+  document.querySelectorAll('form.filters').forEach((form) => {
+    form.addEventListener('submit', () => {
+      form.querySelectorAll('select[name]').forEach((field) => {
+        if (!(field as HTMLSelectElement).value) (field as HTMLSelectElement).disabled = true;
+      });
+    });
+  });
   const signedIn = document.body.dataset.auth === 'true';
   const copy = {
     success: lang === 'en' ? 'Listing published.' : 'Anuncio publicado.',

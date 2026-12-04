@@ -61,6 +61,8 @@ export const config = {
     maxPerIpPerHour: num(env.OTP_MAX_PER_IP_HOUR, 20),
   },
 
+  contactEmail: env.CONTACT_EMAIL || 'hola@eltoquedeoro.com',
+
   smtp: {
     host: env.SMTP_HOST || '',
     port: num(env.SMTP_PORT, 465),

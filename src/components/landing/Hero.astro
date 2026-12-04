@@ -22,57 +22,71 @@ const up = Number(change) >= 0;
     <Icon name="coin" />
   </div>
   <div class="container hero-inner">
-    <span class="eyebrow">{t(lang, 'hero.eyebrow')}</span>
-    <h1>{t(lang, 'hero.title')}</h1>
-    <p class="hero-sub">{t(lang, 'hero.subtitle')}</p>
+    <div class="hero-copy">
+      <span class="eyebrow">{t(lang, 'hero.eyebrow')}</span>
+      <h1>{t(lang, 'hero.title')}</h1>
+      <p class="hero-sub">{t(lang, 'hero.subtitle')}</p>
 
-    {
-      price ? (
-        <div class="price-hero">
-          <span class="price-value num gold-text">
-            {formatUsd(price.prices?.['24'], lang)}
-          </span>
-          <span class="price-unit">
-            {t(lang, 'hero.usd')} / g · {t(lang, 'hero.karat24')}
-          </span>
-          <div class="price-meta">
-            <span class="pill">
-              <Icon name="coin" size={14} />
-              {formatCup(cup, lang)} {t(lang, 'hero.cup')}/g
-            </span>
-            {
-              change != null && (
-                <span class:list={['pill', up ? 'up' : 'down']}>
-                  <Icon name={up ? 'trend-up' : 'trend-down'} size={14} anim="bounce" />
-                  {formatPct(change, lang)} · {t(lang, 'hero.change24h')}
-                </span>
-              )
-            }
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#grafico">
+          <Icon name="chart" anim="draw" />
+          {t(lang, 'hero.ctaChart')}
+        </a>
+        <a class="btn btn-ghost" href={`${lang === 'en' ? '/en' : ''}/mercado`}>
+          <Icon name="users" />
+          {t(lang, 'hero.ctaMarket')}
+          <Icon name="arrow-right" anim="bounce" />
+        </a>
+      </div>
+      <p class="hero-source">{t(lang, 'hero.source')}</p>
+    </div>
+
+    <aside class="hero-quote" aria-label={t(lang, 'hero.karat24')}>
+      <div class="hero-quote-top">
+        <span class="hero-quote-karat">{t(lang, 'hero.karat24')}</span>
+        {
+          price && (
             <span class="pill">
               <span class="dot-live" aria-hidden="true"></span>
               {formatHavanaWall(price.effective_at, lang)}
             </span>
-          </div>
-        </div>
-      ) : (
-        <div class="price-hero">
-          <span class="price-value num gold-text">—</span>
-          <span class="price-unit">{t(lang, 'hero.noData')}</span>
-        </div>
-      )
-    }
+          )
+        }
+      </div>
 
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#grafico">
-        <Icon name="chart" anim="draw" />
-        {t(lang, 'hero.ctaChart')}
-      </a>
-      <a class="btn btn-ghost" href={`${lang === 'en' ? '/en' : ''}/mercado`}>
-        <Icon name="users" />
-        {t(lang, 'hero.ctaMarket')}
-        <Icon name="arrow-right" anim="bounce" />
-      </a>
-    </div>
-    <p class="hero-source">{t(lang, 'hero.source')}</p>
+      {
+        price ? (
+          <>
+            <div class="price-hero">
+              <span class="price-value num gold-text">
+                {formatUsd(price.prices?.['24'], lang)}
+              </span>
+              <span class="price-unit">
+                {t(lang, 'hero.usd')} / g
+              </span>
+            </div>
+            <div class="price-meta">
+              <span class="pill">
+                <Icon name="coin" size={14} />
+                {formatCup(cup, lang)} {t(lang, 'hero.cup')}/g
+              </span>
+              {
+                change != null && (
+                  <span class:list={['pill', up ? 'up' : 'down']}>
+                    <Icon name={up ? 'trend-up' : 'trend-down'} size={14} anim="bounce" />
+                    {formatPct(change, lang)} · {t(lang, 'hero.change24h')}
+                  </span>
+                )
+              }
+            </div>
+          </>
+        ) : (
+          <div class="price-hero">
+            <span class="price-value num gold-text">-</span>
+            <span class="price-unit">{t(lang, 'hero.noData')}</span>
+          </div>
+        )
+      }
+    </aside>
   </div>
 </section>

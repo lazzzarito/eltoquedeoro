@@ -12,10 +12,10 @@ const { lang, price, changes = {} } = Astro.props;
 const rows = priceRows(price, lang);
 ---
 
-<section class="section" id="quilates">
+<section class="section section--band" id="quilates">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">{t(lang, 'table.title')}</span>
+    <div class="section-head section-head--split">
+      <span class="eyebrow">{t(lang, 'table.eyebrow')}</span>
       <h2>{t(lang, 'table.title')}</h2>
       <p>{t(lang, 'table.subtitle')}</p>
     </div>

@@ -18,10 +18,10 @@
         24: '#ff8f3f'
     };
     var RANGES = {
-        D: { label: 'D', name: 'Diario', days: 2, bucket: 'hour' },
-        S: { label: 'S', name: 'Semanal', days: 7, bucket: 'day' },
-        M: { label: 'M', name: 'Mensual', days: 30, bucket: 'day' },
-        A: { label: 'A', name: 'Anual', days: 365, bucket: 'week' },
+        D: { label: '1D', name: 'Diario', days: 2, bucket: 'hour' },
+        S: { label: '1S', name: 'Semanal', days: 7, bucket: 'day' },
+        M: { label: '1M', name: 'Mensual', days: 30, bucket: 'day' },
+        A: { label: '1A', name: 'Anual', days: 365, bucket: 'week' },
         ALL: { label: 'Todo', name: 'Todo el histórico', days: null, bucket: 'month' }
     };
     var COPY = {
@@ -39,7 +39,7 @@
             noData: 'Sin datos', compareTitle: 'Comparar', source: 'Fuente',
             exportPng: 'Descargar PNG', ranges: {
                 D: 'Diario', S: 'Semanal', M: 'Mensual', A: 'Anual', ALL: 'Todo el histórico'
-            }
+            }, rangeLabels: { D: '1D', S: '1S', M: '1M', A: '1A', ALL: 'Todo' }
         },
         en: {
             karat: 'Karat', currency: 'Currency', compare: 'Compare', range: 'Time range',
@@ -55,7 +55,7 @@
             noData: 'No data', compareTitle: 'Compare', source: 'Source',
             exportPng: 'Download PNG', ranges: {
                 D: 'Daily', S: 'Weekly', M: 'Monthly', A: 'Yearly', ALL: 'All time'
-            }
+            }, rangeLabels: { D: '1D', S: '1W', M: '1M', A: '1Y', ALL: 'All' }
         }
     };
 
@@ -405,7 +405,7 @@
             return '<option value="' + k + '">' + k + 'K</option>';
         }).join('');
         var rangeButtons = Object.keys(RANGES).map(function (key) {
-            return '<button type="button" data-range="' + key + '" title="' + escapeHtml(this.copy.ranges[key]) + '" aria-pressed="false">' + RANGES[key].label + '</button>';
+            return '<button type="button" data-range="' + key + '" title="' + escapeHtml(this.copy.ranges[key]) + '" aria-pressed="false">' + this.copy.rangeLabels[key] + '</button>';
         }, this).join('');
         var chips = KARATS.map(function (k) {
             return '<button type="button" class="etdo-chip" data-compare-k="' + k + '" aria-pressed="false" title="' + this.copy.compareTitle + ' ' + k + 'K">' +
@@ -677,6 +677,7 @@
             width: this.el.canvas.clientWidth,
             height: this.el.canvas.clientHeight || 400,
             layout: {
+                attributionLogo: false,
                 background: { type: 'solid', color: theme.bg },
                 textColor: theme.muted,
                 fontFamily: "'Poppins', system-ui, sans-serif",
@@ -734,7 +735,7 @@
         if (this.state.chart) {
             var theme = THEMES[resolved];
             this.state.chart.applyOptions({
-                layout: { background: { type: 'solid', color: theme.bg }, textColor: theme.muted },
+                layout: { attributionLogo: false, background: { type: 'solid', color: theme.bg }, textColor: theme.muted },
                 grid: { vertLines: { color: theme.grid }, horzLines: { color: theme.grid } },
                 crosshair: {
                     vertLine: { color: theme.crosshair, labelBackgroundColor: theme.labelBg },

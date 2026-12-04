@@ -3,15 +3,26 @@ export const defaultLocale = 'es';
 
 const es = {
   'nav.price': 'Precio',
+  'nav.chart': 'Gráfico',
+  'nav.karats': 'Quilates',
+  'nav.context': 'Contexto',
+  'nav.gold': 'Oro',
   'nav.market': 'Mercado',
+  'nav.directory': 'Directorio',
+  'nav.notifications': 'Alertas',
+  'nav.community': 'Comunidad',
   'nav.calculator': 'Calculadora',
   'nav.blog': 'Blog',
   'nav.faq': 'Preguntas',
+  'nav.site': 'Sitio',
+  'nav.follow': 'Síguenos',
   'nav.login': 'Entrar',
+  'nav.loginHint': 'Sin contraseñas',
   'nav.account': 'Mi cuenta',
   'nav.publish': 'Publicar',
   'nav.theme': 'Cambiar tema',
   'nav.lang': 'English',
+  'nav.language': 'Cambiar idioma',
   'nav.menu': 'Menú',
 
   'meta.home.title': 'Precio del oro en Cuba hoy · El Toque de Oro',
@@ -63,12 +74,14 @@ const es = {
   'hero.noData': 'Aún no hay precio publicado. Vuelve en un rato.',
   'hero.source': 'Fuente: relevamiento propio del mercado informal cubano.',
 
+  'chart.eyebrow': 'Cotización',
   'chart.title': 'Histórico del precio',
   'chart.subtitle': 'Evolución por quilate y moneda. Toca un punto para ver el detalle.',
   'chart.note': 'Los precios se publican varias veces al día según el mercado.',
   'chart.compare': 'Comparar quilates',
   'chart.offline': 'Sin conexión: mostrando los últimos datos guardados.',
 
+  'table.eyebrow': 'Por quilate',
   'table.title': 'Precio por quilate hoy',
   'table.subtitle': 'Referencia en USD y CUP por gramo.',
   'table.karat': 'Quilate',
@@ -77,6 +90,7 @@ const es = {
   'table.change': 'Var. 24 h',
   'table.note': 'La tasa CUP se actualiza con el precio publicado.',
 
+  'calc.eyebrow': 'Herramienta',
   'calc.title': 'Calculadora de oro',
   'calc.subtitle': 'Calcula cuánto valen tus gramos según el precio de hoy.',
   'calc.grams': 'Gramos',
@@ -88,6 +102,7 @@ const es = {
     'Es una referencia. El precio final depende del comprador y del estado de la pieza.',
   'calc.invalid': 'Escribe una cantidad válida de gramos.',
 
+  'context.eyebrow': 'Comparativa',
   'context.title': 'Contra el oro internacional',
   'context.subtitle':
     'Comparamos la variación porcentual, no precios absolutos: son mercados distintos.',
@@ -97,6 +112,7 @@ const es = {
   'context.note':
     'El precio internacional se expresa por onza troy; el cubano, por gramo. Por eso comparamos solo la forma de la curva.',
 
+  'blog.eyebrow': 'Lecturas',
   'blog.title': 'Lo último del blog',
   'blog.subtitle': 'Análisis, guías y contexto para entender el mercado.',
   'blog.all': 'Ver todo el blog',
@@ -104,10 +120,15 @@ const es = {
   'blog.minutes': 'min de lectura',
   'blog.empty': 'Todavía no hay artículos publicados.',
 
+  'market.eyebrow': 'Comunidad',
   'market.bandTitle': 'Compra y vende oro entre personas',
   'market.bandText':
     'Publica tu anuncio gratis y te contactan directo por WhatsApp. Sin comisiones ni chat intermediario.',
   'market.bandCta': 'Ir al mercado',
+  'market.latest': 'Últimos anuncios',
+  'market.stripPrev': 'Anuncios anteriores',
+  'market.stripNext': 'Anuncios siguientes',
+  'market.viewListing': 'Ver anuncio',
   'market.title': 'Mercado de oro',
   'market.subtitle': 'Anuncios de compra y venta entre personas en Cuba.',
   'market.publish': 'Publicar anuncio',
@@ -206,6 +227,7 @@ const es = {
   'auth.pushUnsupported': 'Tu navegador no soporta push.',
   'auth.myListings': 'Mis anuncios',
 
+  'directory.eyebrow': 'Guía práctica',
   'directory.title': 'Dónde moverte',
   'directory.subtitle': 'Directorios y contactos útiles para comprar, vender y cuidar tu oro.',
   'directory.buyers': 'Compradores',
@@ -214,8 +236,19 @@ const es = {
   'directory.sellersText': 'Proveedores de oro y piezas para joyería.',
   'directory.tips': 'Antes de vender',
   'directory.tipsText': 'Pesa, verifica el quilate y pide al menos dos ofertas.',
+  'directory.checklist': 'Antes de cerrar',
+  'directory.buyersPoint1': 'Pide el precio por gramo, no por pieza.',
+  'directory.buyersPoint2': 'Compara al menos dos ofertas el mismo día.',
+  'directory.buyersPoint3': 'Confirma si el precio incluye fundición o no.',
+  'directory.sellersPoint1': 'Verifica el quilate con ácido o con un medidor.',
+  'directory.sellersPoint2': 'Pesa en una balanza calibrada y sin funda.',
+  'directory.sellersPoint3': 'Pide factura o comprobante de la pieza.',
+  'directory.tipsPoint1': 'No entregues el oro antes de ver el pago.',
+  'directory.tipsPoint2': 'Haz la operación en un lugar público y concurrido.',
+  'directory.tipsPoint3': 'Desconfía de precios muy por encima del mercado.',
   'directory.add': '¿Quieres aparecer aquí? Escríbenos.',
 
+  'notif.eyebrow': 'Alertas',
   'notif.title': 'No te pierdas el precio',
   'notif.subtitle': 'Recibe un aviso cuando cambie el precio del oro. Elige correo, push o ambos.',
   'notif.email': 'Tu correo',
@@ -227,7 +260,9 @@ const es = {
   'notif.error': 'No pudimos guardar tu preferencia.',
   'notif.manage': 'Gestionar en mi cuenta',
 
+  'faq.eyebrow': 'Dudas',
   'faq.title': 'Preguntas frecuentes',
+  'faq.subtitle': 'Lo que más nos preguntan sobre el precio, los quilates y el mercado.',
   'faq.q1': '¿De dónde sale este precio?',
   'faq.a1': 'Es un relevamiento propio del mercado informal cubano. No es una cotización oficial ni el precio internacional.',
   'faq.q2': '¿Por qué el precio en CUP cambia tanto?',
@@ -250,6 +285,35 @@ const es = {
   'footer.rights': 'Todos los derechos reservados.',
   'footer.disclaimer':
     'Los precios son referencias del mercado informal y no constituyen asesoría financiera.',
+
+  'contact.eyebrow': 'Contacto',
+  'contact.title': 'Hablemos.',
+  'contact.lead':
+    'Dudas, sugerencias, correcciones de precios o alianzas. Escríbenos y te respondemos por correo.',
+  'contact.directTitle': 'Vías directas',
+  'contact.directText':
+    'Si prefieres el correo de siempre, escríbenos a hola@eltoquedeoro.com. También nos encuentras en Instagram.',
+  'contact.formTitle': 'Escríbenos',
+  'contact.formText':
+    'Cuéntanos qué necesitas. Respondemos normalmente en uno o dos días.',
+  'contact.name': 'Tu nombre',
+  'contact.email': 'Tu correo',
+  'contact.subject': 'Asunto',
+  'contact.subjectPlaceholder': 'Precio, anuncio, prensa...',
+  'contact.message': 'Mensaje',
+  'contact.messagePlaceholder':
+    'Escribe tu mensaje con calma. Cuanto más contexto, mejor podremos ayudarte.',
+  'contact.send': 'Enviar mensaje',
+  'contact.sending': 'Enviando...',
+  'contact.success': 'Mensaje enviado. Gracias por escribirnos.',
+  'contact.error':
+    'No pudimos enviar el mensaje. Inténtalo de nuevo o escríbenos por correo.',
+  'contact.rate': 'Demasiados mensajes seguidos. Espera unos minutos antes de volver a intentar.',
+  'contact.invalid': 'Revisa el nombre, el correo y el mensaje antes de enviar.',
+  'contact.note': 'No compartimos tu correo con terceros.',
+  'contact.copyEmail': 'Copiar correo',
+  'contact.copied': 'Correo copiado.',
+  'contact.legal': 'Privacidad y términos',
 
   'theme.dark': 'Oscuro',
   'theme.light': 'Claro',
@@ -286,15 +350,26 @@ const es = {
 
 const en = {
   'nav.price': 'Price',
+  'nav.chart': 'Chart',
+  'nav.karats': 'Karats',
+  'nav.context': 'Context',
+  'nav.gold': 'Gold',
   'nav.market': 'Market',
+  'nav.directory': 'Directory',
+  'nav.notifications': 'Alerts',
+  'nav.community': 'Community',
   'nav.calculator': 'Calculator',
   'nav.blog': 'Blog',
   'nav.faq': 'FAQ',
+  'nav.site': 'Site',
+  'nav.follow': 'Follow us',
   'nav.login': 'Sign in',
+  'nav.loginHint': 'Passwordless',
   'nav.account': 'My account',
   'nav.publish': 'Post',
   'nav.theme': 'Toggle theme',
   'nav.lang': 'Español',
+  'nav.language': 'Switch language',
   'nav.menu': 'Menu',
 
   'meta.home.title': "Today's gold price in Cuba · El Toque de Oro",
@@ -345,12 +420,14 @@ const en = {
   'hero.noData': "No price published yet. Check back soon.",
   'hero.source': 'Source: our own survey of the Cuban informal market.',
 
+  'chart.eyebrow': 'Quote',
   'chart.title': 'Price history',
   'chart.subtitle': 'Trend by karat and currency. Tap a point for details.',
   'chart.note': 'Prices are published several times a day based on the market.',
   'chart.compare': 'Compare karats',
   'chart.offline': 'Offline: showing the last saved data.',
 
+  'table.eyebrow': 'By karat',
   'table.title': "Today's price by karat",
   'table.subtitle': 'Reference in USD and CUP per gram.',
   'table.karat': 'Karat',
@@ -359,6 +436,7 @@ const en = {
   'table.change': '24 h %',
   'table.note': 'The CUP rate updates with each published price.',
 
+  'calc.eyebrow': 'Tool',
   'calc.title': 'Gold calculator',
   'calc.subtitle': 'Work out what your grams are worth at today&rsquo;s price.',
   'calc.grams': 'Grams',
@@ -370,6 +448,7 @@ const en = {
     'This is a reference. The final price depends on the buyer and the condition of the piece.',
   'calc.invalid': 'Enter a valid amount of grams.',
 
+  'context.eyebrow': 'Comparison',
   'context.title': 'Against international gold',
   'context.subtitle':
     'We compare percentage change, not absolute prices: they are different markets.',
@@ -379,6 +458,7 @@ const en = {
   'context.note':
     'The international price is quoted per troy ounce; the Cuban one, per gram. That is why we only compare the shape of the curve.',
 
+  'blog.eyebrow': 'Reading',
   'blog.title': 'Latest from the blog',
   'blog.subtitle': 'Analysis, guides and context to understand the market.',
   'blog.all': 'See all posts',
@@ -386,10 +466,15 @@ const en = {
   'blog.minutes': 'min read',
   'blog.empty': 'No posts published yet.',
 
+  'market.eyebrow': 'Community',
   'market.bandTitle': 'Buy and sell gold between people',
   'market.bandText':
     'Post your listing for free and get contacted directly on WhatsApp. No commissions, no middleman chat.',
   'market.bandCta': 'Go to the market',
+  'market.latest': 'Latest listings',
+  'market.stripPrev': 'Previous listings',
+  'market.stripNext': 'Next listings',
+  'market.viewListing': 'View listing',
   'market.title': 'Gold market',
   'market.subtitle': 'Buy and sell listings between people in Cuba.',
   'market.publish': 'Post a listing',
@@ -488,6 +573,7 @@ const en = {
   'auth.pushUnsupported': 'Your browser does not support push.',
   'auth.myListings': 'My listings',
 
+  'directory.eyebrow': 'Practical guide',
   'directory.title': 'Where to go',
   'directory.subtitle': 'Directories and useful contacts to buy, sell and take care of your gold.',
   'directory.buyers': 'Buyers',
@@ -496,8 +582,19 @@ const en = {
   'directory.sellersText': 'Gold and jewellery-piece suppliers.',
   'directory.tips': 'Before selling',
   'directory.tipsText': 'Weigh it, verify the karat and get at least two offers.',
+  'directory.checklist': 'Before you close',
+  'directory.buyersPoint1': 'Ask for the price per gram, not per piece.',
+  'directory.buyersPoint2': 'Compare at least two offers on the same day.',
+  'directory.buyersPoint3': 'Confirm whether the price includes melting or not.',
+  'directory.sellersPoint1': 'Verify the karat with acid or a tester.',
+  'directory.sellersPoint2': 'Weigh on a calibrated scale, without the case.',
+  'directory.sellersPoint3': 'Ask for a receipt or proof for the piece.',
+  'directory.tipsPoint1': 'Do not hand over the gold before you see the payment.',
+  'directory.tipsPoint2': 'Do the deal in a public, busy place.',
+  'directory.tipsPoint3': 'Be wary of prices far above the market.',
   'directory.add': 'Want to be listed here? Contact us.',
 
+  'notif.eyebrow': 'Alerts',
   'notif.title': "Don't miss the price",
   'notif.subtitle': 'Get an alert when the gold price changes. Choose email, push or both.',
   'notif.email': 'Your email',
@@ -509,7 +606,9 @@ const en = {
   'notif.error': 'We could not save your preference.',
   'notif.manage': 'Manage in my account',
 
+  'faq.eyebrow': 'Questions',
   'faq.title': 'Frequently asked questions',
+  'faq.subtitle': 'The questions we get most about prices, karats and the marketplace.',
   'faq.q1': 'Where does this price come from?',
   'faq.a1': 'It is our own survey of the Cuban informal market. It is not an official quote or the international price.',
   'faq.q2': 'Why does the CUP price change so much?',
@@ -532,6 +631,33 @@ const en = {
   'footer.rights': 'All rights reserved.',
   'footer.disclaimer':
     'Prices are informal-market references and do not constitute financial advice.',
+
+  'contact.eyebrow': 'Contact',
+  'contact.title': "Let's talk.",
+  'contact.lead':
+    'Questions, suggestions, price corrections or partnerships. Write to us and we will reply by email.',
+  'contact.directTitle': 'Direct channels',
+  'contact.directText':
+    'If you prefer email, write to hola@eltoquedeoro.com. You can also find us on Instagram.',
+  'contact.formTitle': 'Write to us',
+  'contact.formText': 'Tell us what you need. We usually reply within one or two days.',
+  'contact.name': 'Your name',
+  'contact.email': 'Your email',
+  'contact.subject': 'Subject',
+  'contact.subjectPlaceholder': 'Price, listing, press...',
+  'contact.message': 'Message',
+  'contact.messagePlaceholder':
+    'Take your time. The more context you give us, the better we can help.',
+  'contact.send': 'Send message',
+  'contact.sending': 'Sending...',
+  'contact.success': 'Message sent. Thanks for writing to us.',
+  'contact.error': 'We could not send the message. Try again or write to us by email.',
+  'contact.rate': 'Too many messages in a row. Wait a few minutes before trying again.',
+  'contact.invalid': 'Check your name, email and message before sending.',
+  'contact.note': 'We do not share your email with third parties.',
+  'contact.copyEmail': 'Copy email',
+  'contact.copied': 'Email copied.',
+  'contact.legal': 'Privacy and terms',
 
   'theme.dark': 'Dark',
   'theme.light': 'Light',

@@ -108,7 +108,7 @@ export async function createListing(userId, input) {
   return { ok: true, status: 201, listing: await getListing(lastInsertRowid) };
 }
 
-export async function listActiveListings({ kind, province, kilates, limit = 60, offset = 0 } = {}) {
+export async function listActiveListings({ kind, province, kilates, limit = 60, offset = 0, sort = 'featured' } = {}) {
   const where = [`l.status = 'active'`, `l.expires_at > ?`];
   const params = [nowIso()];
   if (kind === 'vendo' || kind === 'compro') {
@@ -124,10 +124,11 @@ export async function listActiveListings({ kind, province, kilates, limit = 60, 
     params.push(Number(kilates));
   }
   params.push(limit, offset);
+  const order = sort === 'recent' ? 'l.created_at DESC' : 'l.featured DESC, l.created_at DESC';
   const rows = await q.all(
     `${SELECT_WITH_USER}
       WHERE ${where.join(' AND ')}
-      ORDER BY l.featured DESC, l.created_at DESC
+      ORDER BY ${order}
       LIMIT ? OFFSET ?`,
     params,
   );

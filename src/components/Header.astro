@@ -11,38 +11,150 @@ interface Props {
 }
 
 const { lang, user, path, altHref = null, showLang = true } = Astro.props;
-const nav = [
-  { key: 'nav.price', path: '/', hash: '#precio' },
-  { key: 'nav.market', path: '/mercado' },
-  { key: 'nav.calculator', path: '/', hash: '#calculadora' },
-  { key: 'nav.blog', path: '/blog' },
-  { key: 'nav.faq', path: '/', hash: '#preguntas' },
-];
+const home = localePath(lang, '/');
 const alt = altHref || alternatePath(lang, path);
 const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
+
+const megaGroups = [
+  {
+    title: t(lang, 'nav.gold'),
+    links: [
+      { label: t(lang, 'nav.price'), href: `${home}#precio`, icon: 'coin' },
+      { label: t(lang, 'nav.chart'), href: `${home}#grafico`, icon: 'chart' },
+      { label: t(lang, 'nav.karats'), href: `${home}#quilates`, icon: 'star' },
+      { label: t(lang, 'nav.calculator'), href: `${home}#calculadora`, icon: 'calculator' },
+      { label: t(lang, 'nav.context'), href: `${home}#contexto`, icon: 'trend-up' },
+    ],
+  },
+  {
+    title: t(lang, 'nav.community'),
+    links: [
+      { label: t(lang, 'nav.market'), href: localePath(lang, '/mercado'), icon: 'users' },
+      { label: t(lang, 'nav.directory'), href: `${home}#directorio`, icon: 'map-pin' },
+      { label: t(lang, 'nav.blog'), href: localePath(lang, '/blog'), icon: 'edit' },
+      { label: t(lang, 'nav.notifications'), href: `${home}#notificaciones`, icon: 'bell' },
+      { label: t(lang, 'nav.faq'), href: `${home}#preguntas`, icon: 'search' },
+    ],
+  },
+  {
+    title: t(lang, 'nav.site'),
+    links: [
+      { label: t(lang, 'footer.privacy'), href: localePath(lang, '/privacidad'), icon: 'shield' },
+      { label: t(lang, 'footer.terms'), href: localePath(lang, '/terminos'), icon: 'list' },
+      { label: t(lang, 'footer.contact'), href: localePath(lang, '/contacto'), icon: 'mail' },
+    ],
+  },
+];
+
+const socials = [
+  { label: 'Instagram', href: 'https://www.instagram.com/eltoquedeorocom', icon: 'instagram' },
+  { label: 'GitHub', href: 'https://github.com/lazzzarito/eltoquedeoro', icon: 'github' },
+  { label: lang === 'en' ? 'Email' : 'Correo', href: 'mailto:hola@eltoquedeoro.com', icon: 'mail' },
+];
 ---
 
 <header class="site-header" id="site-header">
   <div class="container header-inner">
-    <a class="brand" href={localePath(lang, '/')} aria-label="El Toque de Oro">
-      <span class="brand-mark"><Icon name="coin" anim="spin" /></span>
-      <span>
+    <a class="brand" href={home} aria-label="El Toque de Oro">
+      <span class="brand-mark">
+        <img src="/toque.webp" alt="" width="40" height="40" decoding="async" fetchpriority="high" />
+      </span>
+      <span class="brand-copy">
         El Toque de Oro
         <small>{lang === 'en' ? 'Gold price in Cuba' : 'Precio del oro en Cuba'}</small>
       </span>
     </a>
 
-    <nav class="main-nav" id="main-nav" aria-label={lang === 'en' ? 'Main navigation' : 'Navegación principal'}>
-      {
-        nav.map((item) => (
-          <a href={`${localePath(lang, item.path)}${item.hash || ''}`}>{t(lang, item.key)}</a>
-        ))
-      }
+    <nav class="main-nav" id="main-nav" aria-label={lang === 'en' ? 'Site menu' : 'Menú del sitio'}>
+      <div class="mega">
+        <div class="mega-grid">
+          {
+            megaGroups.map((group) => (
+              <div class="mega-col">
+                <p class="mega-heading">{group.title}</p>
+                <ul class="mega-links">
+                  {group.links.map((link) => (
+                    <li>
+                      <a class="mega-link" href={link.href}>
+                        <span class="mega-icon">
+                          <Icon name={link.icon} size={17} />
+                        </span>
+                        <span>{link.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="mega-foot">
+          <div class="mega-account">
+            {
+              user ? (
+                <button class="mega-account-btn" type="button" data-open-profile>
+                  <span class="avatar">
+                    {user.photo_url ? <img src={user.photo_url} alt="" width="36" height="36" loading="lazy" /> : initial}
+                  </span>
+                  <span class="mega-account-copy">
+                    <strong>{t(lang, 'nav.account')}</strong>
+                    <small>{user.name || user.email}</small>
+                  </span>
+                </button>
+              ) : (
+                <button class="mega-account-btn" type="button" data-open-auth>
+                  <span class="mega-icon">
+                    <Icon name="lock" size={17} />
+                  </span>
+                  <span class="mega-account-copy">
+                    <strong>{t(lang, 'nav.login')}</strong>
+                    <small>{t(lang, 'nav.loginHint')}</small>
+                  </span>
+                </button>
+              )
+            }
+            {
+              showLang && (
+                <a class="mega-account-btn" href={alt} hreflang={lang === 'es' ? 'en' : 'es'}>
+                  <span class="mega-icon">
+                    <Icon name="globe" size={17} />
+                  </span>
+                  <span class="mega-account-copy">
+                    <strong>{t(lang, 'nav.lang')}</strong>
+                    <small>{t(lang, 'nav.language')}</small>
+                  </span>
+                </a>
+              )
+            }
+          </div>
+
+          <div class="mega-social">
+            <p class="mega-heading">{t(lang, 'nav.follow')}</p>
+            <div class="mega-social-row">
+              {
+                socials.map((social) => (
+                  <a
+                    class="social-link"
+                    href={social.href}
+                    aria-label={social.label}
+                    target={social.href.startsWith('http') ? '_blank' : undefined}
+                    rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    <Icon name={social.icon} size={17} />
+                    <span>{social.label}</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
     </nav>
 
     <div class="header-actions">
       {showLang && (
-        <a class="lang-link" href={alt} hreflang={lang === 'es' ? 'en' : 'es'} aria-label={t(lang, 'nav.lang')}>
+        <a class="lang-link header-lang" href={alt} hreflang={lang === 'es' ? 'en' : 'es'} aria-label={t(lang, 'nav.lang')}>
           {lang === 'es' ? 'EN' : 'ES'}
         </a>
       )}
@@ -52,20 +164,23 @@ const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase(
       </button>
       {
         user ? (
-          <button class="btn btn-icon btn-soft" type="button" data-open-profile aria-label={t(lang, 'nav.account')}>
+          <button class="btn btn-icon btn-soft header-account" type="button" data-open-profile aria-label={t(lang, 'nav.account')}>
             <span class="avatar">
               {user.photo_url ? <img src={user.photo_url} alt="" width="36" height="36" loading="lazy" /> : initial}
             </span>
           </button>
         ) : (
-          <button class="btn btn-primary btn-sm" type="button" data-open-auth>
+          <button class="btn btn-primary btn-sm header-account" type="button" data-open-auth>
             <Icon name="lock" anim="pulse" />
             <span class="btn-auth-label">{t(lang, 'nav.login')}</span>
           </button>
         )
       }
-      <button class="btn btn-icon btn-ghost menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label={t(lang, 'nav.menu')}>
-        <Icon name="menu" />
+      <button class="btn btn-ghost menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-haspopup="true" aria-label={t(lang, 'nav.menu')}>
+        <Icon name="menu" class="menu-icon-open" />
+        <Icon name="close" class="menu-icon-close" />
+        <span class="menu-label menu-label-open">{t(lang, 'nav.menu')}</span>
+        <span class="menu-label menu-label-close">{t(lang, 'common.close')}</span>
       </button>
     </div>
   </div>
@@ -73,26 +188,74 @@ const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase(
 
 <script>
   const header = document.getElementById('site-header');
-  const onScroll = () => header?.classList.toggle('is-stuck', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  const mainNav = document.getElementById('main-nav');
+  let lastY = Math.max(0, window.scrollY);
+  let ticking = false;
+
+  function updateHeader() {
+    const y = Math.max(0, window.scrollY);
+    header?.classList.toggle('is-stuck', y > 8);
+    if (header) {
+      const dialogOpen = Boolean(document.querySelector('dialog[open]'));
+      if (dialogOpen || mainNav?.classList.contains('is-open') || y < 120) {
+        header.classList.remove('is-hidden');
+      } else if (y > lastY + 6) {
+        header.classList.add('is-hidden');
+      } else if (y < lastY - 6) {
+        header.classList.remove('is-hidden');
+      }
+    }
+    lastY = y;
+    ticking = false;
+  }
+
+  function requestHeaderUpdate() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(updateHeader);
+  }
+
+  updateHeader();
+  window.addEventListener('scroll', requestHeaderUpdate, { passive: true });
+  header?.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
   const menuButton = document.getElementById('menu-toggle');
   const menu = document.getElementById('main-nav');
+
+  function setMenu(open: boolean) {
+    menu?.classList.toggle('is-open', open);
+    menuButton?.setAttribute('aria-expanded', String(open));
+    header?.classList.toggle('nav-open', open);
+    if (open) header?.classList.remove('is-hidden');
+  }
+
   menuButton?.addEventListener('click', () => {
-    const open = menu?.classList.toggle('is-open') ?? false;
-    menuButton.setAttribute('aria-expanded', String(open));
+    setMenu(!(menu?.classList.contains('is-open') ?? false));
   });
   menu?.querySelectorAll('a').forEach((link) =>
-    link.addEventListener('click', () => {
-      menu.classList.remove('is-open');
-      menuButton?.setAttribute('aria-expanded', 'false');
-    }),
+    link.addEventListener('click', () => setMenu(false)),
   );
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu?.classList.contains('is-open')) {
+      setMenu(false);
+      menuButton?.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target as Node;
+    if (
+      menu?.classList.contains('is-open') &&
+      !menu.contains(target) &&
+      !menuButton?.contains(target)
+    ) {
+      setMenu(false);
+    }
+  });
 
   const themeButton = document.getElementById('theme-toggle');
   function applyTheme(theme: 'dark' | 'light') {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('is-light', theme === 'light');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f6f2e8' : '#09090b');
     document.dispatchEvent(new CustomEvent('etdo:theme', { detail: theme }));
   }
@@ -114,10 +277,12 @@ const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase(
     const target = event.target as HTMLElement;
     if (target.closest('[data-open-auth]')) {
       event.preventDefault();
+      setMenu(false);
       (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
     }
     if (target.closest('[data-open-profile]')) {
       event.preventDefault();
+      setMenu(false);
       (document.getElementById('profile-modal') as HTMLDialogElement | null)?.showModal();
     }
   });
