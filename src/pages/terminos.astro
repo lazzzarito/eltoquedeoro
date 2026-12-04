@@ -31,19 +31,30 @@ const lang = 'es';
 
 <BaseLayout title="Términos · El Toque de Oro" description="Condiciones de uso de El Toque de Oro." lang={lang}>
   <article class="section">
-    <div class="container-narrow prose">
-      <h1>Términos de uso</h1>
-      <p>Última actualización: diciembre de 2026.</p>
-      {sections.map((section) => (
-        <>
-          <h2>{section.title}</h2>
-          <p>{section.body}</p>
-        </>
-      ))}
-      <h2>Contacto</h2>
-      <p>
-        Dudas o reportes: <a href="mailto:hola@eltoquedeoro.com">hola@eltoquedeoro.com</a>.
-      </p>
+    <div class="container legal-layout">
+      <aside class="legal-aside" aria-label="En esta página">
+        <p class="eyebrow">Legal</p>
+        <nav>
+          {sections.map((section, index) => (
+            <a href={`#s${index + 1}`}>{section.title}</a>
+          ))}
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </aside>
+      <div class="prose legal-prose">
+        <h1>Términos de uso</h1>
+        <p>Última actualización: diciembre de 2026.</p>
+        {sections.map((section, index) => (
+          <>
+            <h2 id={`s${index + 1}`}>{section.title}</h2>
+            <p>{section.body}</p>
+          </>
+        ))}
+        <h2 id="contacto">Contacto</h2>
+        <p>
+          Dudas o reportes: <a href="mailto:hola@eltoquedeoro.com">hola@eltoquedeoro.com</a> o el <a href="/contacto">formulario de contacto</a>.
+        </p>
+      </div>
     </div>
   </article>
 </BaseLayout>

@@ -9,6 +9,10 @@ export default defineConfig({
   output: 'server',
   trailingSlash: 'never',
   adapter: node({ mode: 'standalone' }),
+  markdown: {
+    // Shiki emite estilos inline que la CSP estricta bloquea.
+    syntaxHighlight: false,
+  },
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',
@@ -22,7 +26,7 @@ export default defineConfig({
       directives: [
         "default-src 'self'",
         "img-src 'self' data: blob: https:",
-        "font-src 'self'",
+        "font-src 'self' data:",
         "connect-src 'self'",
         "media-src 'none'",
         "object-src 'none'",

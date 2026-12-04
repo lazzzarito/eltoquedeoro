@@ -8,6 +8,7 @@ const PAGES = [
   { es: '/blog', en: '/en/blog', changefreq: 'daily', priority: '0.7' },
   { es: '/privacidad', en: '/en/privacidad', changefreq: 'yearly', priority: '0.3' },
   { es: '/terminos', en: '/en/terminos', changefreq: 'yearly', priority: '0.3' },
+  { es: '/contacto', en: '/en/contacto', changefreq: 'yearly', priority: '0.4' },
 ];
 
 function escapeXml(value) {

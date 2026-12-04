@@ -160,9 +160,9 @@
     font-size: 12px;
     font-weight: 700;
     line-height: 1;
-    min-height: 30px;
-    min-width: 32px;
-    padding: 7px 9px;
+    min-height: 36px;
+    min-width: 36px;
+    padding: 8px 10px;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     touch-action: manipulation;
@@ -658,8 +658,8 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 26px;
-    padding: 4px 8px;
+    min-height: 32px;
+    padding: 5px 9px;
     border: 1px solid var(--etdo-border);
     border-radius: 6px;
     background: var(--etdo-surface);
@@ -748,8 +748,8 @@
 
 .etdo-chart[data-size="xs"] .etdo-seg button,
 .etdo-chart[data-size="sm"] .etdo-seg button {
-    min-height: 34px;
-    padding: 8px 10px;
+    min-height: 40px;
+    padding: 9px 11px;
 }
 
 .etdo-chart[data-size="xs"] .etdo-toggle,
@@ -800,7 +800,7 @@
 }
 
 .etdo-chart[data-size="xs"] .etdo-chip {
-    min-height: 34px;
+    min-height: 38px;
     flex: 0 0 auto;
 }
 

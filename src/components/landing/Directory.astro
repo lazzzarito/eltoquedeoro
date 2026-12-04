@@ -11,28 +11,46 @@ const tabs = [
   {
     id: 'buyers',
     icon: 'users',
+    anim: 'pulse' as const,
     title: t(lang, 'directory.buyers'),
     text: t(lang, 'directory.buyersText'),
+    points: [
+      t(lang, 'directory.buyersPoint1'),
+      t(lang, 'directory.buyersPoint2'),
+      t(lang, 'directory.buyersPoint3'),
+    ],
   },
   {
     id: 'sellers',
     icon: 'coin',
+    anim: 'float' as const,
     title: t(lang, 'directory.sellers'),
     text: t(lang, 'directory.sellersText'),
+    points: [
+      t(lang, 'directory.sellersPoint1'),
+      t(lang, 'directory.sellersPoint2'),
+      t(lang, 'directory.sellersPoint3'),
+    ],
   },
   {
     id: 'tips',
     icon: 'shield',
+    anim: 'draw' as const,
     title: t(lang, 'directory.tips'),
     text: t(lang, 'directory.tipsText'),
+    points: [
+      t(lang, 'directory.tipsPoint1'),
+      t(lang, 'directory.tipsPoint2'),
+      t(lang, 'directory.tipsPoint3'),
+    ],
   },
 ];
 ---
 
-<section class="section" id="directorio">
+<section class="section section--band" id="directorio">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">{t(lang, 'directory.title')}</span>
+      <span class="eyebrow">{t(lang, 'directory.eyebrow')}</span>
       <h2>{t(lang, 'directory.title')}</h2>
       <p>{t(lang, 'directory.subtitle')}</p>
     </div>
@@ -63,28 +81,18 @@ const tabs = [
           hidden={index !== 0}
           data-dir-panel={tab.id}
         >
-          <div class="card info-card">
-            <Icon name={tab.icon} anim={index === 0 ? 'pulse' : index === 1 ? 'float' : 'draw'} />
+          <article class="card directory-feature">
+            <Icon name={tab.icon} anim={tab.anim} />
             <h3>{tab.title}</h3>
             <p>{tab.text}</p>
-          </div>
-          <div class="card info-card">
-            <Icon name="map-pin" anim="bounce" />
-            <h3>{lang === 'en' ? 'Havana and provinces' : 'La Habana y provincias'}</h3>
-            <p>
-              {lang === 'en'
-                ? 'Local references across the island. Always confirm the address before travelling.'
-                : 'Referencias locales en toda la isla. Confirma la dirección antes de trasladarte.'}
-            </p>
-          </div>
-          <div class="card info-card">
-            <Icon name="whatsapp" anim="pulse" />
-            <h3>{lang === 'en' ? 'Direct contact' : 'Contacto directo'}</h3>
-            <p>
-              {lang === 'en'
-                ? 'We do not intermediate. You talk to the person, not to a platform.'
-                : 'No intermediamos. Hablas con la persona, no con una plataforma.'}
-            </p>
+          </article>
+          <div class="card checklist">
+            <h3>{t(lang, 'directory.checklist')}</h3>
+            <ul>
+              {tab.points.map((point) => (
+                <li><Icon name="check" size={14} />{point}</li>
+              ))}
+            </ul>
           </div>
         </div>
       ))}

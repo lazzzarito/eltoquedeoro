@@ -19,6 +19,7 @@ import {
 } from '../../lib/prices.js';
 import { getIntlGold, getIntlSamples } from '../../lib/intl-gold.js';
 import { getNotificationPrefs } from '../../lib/notifications.js';
+import { listActiveListings } from '../../lib/listings.js';
 import { t } from '../../lib/i18n.js';
 import { config } from '../../lib/config.js';
 
@@ -30,6 +31,7 @@ const history = await getPublishedHistory();
 const change = change24h(history);
 const changes = changes24hByKarat(history);
 const posts = await getPosts(lang);
+const latestListings = await listActiveListings({ limit: 10, sort: 'recent' });
 let intl = null;
 try {
   intl = await getIntlGold();
@@ -96,7 +98,7 @@ const jsonLd = {
   <Calculator lang={lang} price={price} />
   <Context lang={lang} intl={intl} cubaChange={change} history={history} intlSamples={intlSamples} />
   <BlogSection lang={lang} posts={posts} />
-  <MarketBand lang={lang} />
+  <MarketBand lang={lang} listings={latestListings} />
   <Directory lang={lang} />
   <FAQ lang={lang} />
   <Notifications lang={lang} user={Astro.locals.user} prefs={prefs} />

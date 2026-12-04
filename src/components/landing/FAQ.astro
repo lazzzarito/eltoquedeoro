@@ -9,16 +9,17 @@ const { lang } = Astro.props;
 const faqs = [1, 2, 3, 4, 5];
 ---
 
-<section class="section" id="preguntas">
-  <div class="container-narrow">
-    <div class="section-head">
-      <span class="eyebrow">{t(lang, 'faq.title')}</span>
+<section class="section section--band" id="preguntas">
+  <div class="container faq-layout">
+    <div class="section-head section-head--flush">
+      <span class="eyebrow">{t(lang, 'faq.eyebrow')}</span>
       <h2>{t(lang, 'faq.title')}</h2>
+      <p>{t(lang, 'faq.subtitle')}</p>
     </div>
 
     <div class="faq">
       {faqs.map((n) => (
-        <details>
+        <details name="faq" open={n === 1}>
           <summary>
             {t(lang, `faq.q${n}`)}
             <Icon name="plus" size={18} />
@@ -29,3 +30,17 @@ const faqs = [1, 2, 3, 4, 5];
     </div>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.faq').forEach((group) => {
+    const items = Array.from(group.querySelectorAll<HTMLDetailsElement>('details'));
+    items.forEach((item) => {
+      item.addEventListener('toggle', () => {
+        if (!item.open) return;
+        items.forEach((other) => {
+          if (other !== item) other.open = false;
+        });
+      });
+    });
+  });
+</script>

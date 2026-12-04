@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactPage from '../components/ContactPage.astro';
+
+export const prerender = false;
+
+const lang = 'es';
+---
+
+<BaseLayout
+  title="Contacto — El Toque de Oro"
+  description="Dudas, sugerencias o correcciones sobre el precio del oro en Cuba. Escríbenos y te respondemos."
+  lang={lang}
+>
+  <ContactPage lang={lang} />
+</BaseLayout>
