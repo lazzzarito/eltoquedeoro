@@ -2,6 +2,7 @@
 title: 'Selling gold in Cuba: 7 steps to avoid losing money'
 description: 'A practical guide to selling a gold piece in Cuba: weigh it, verify the karat, compare offers, handle WhatsApp safely and avoid scams.'
 date: 2026-11-12
+image: /blog/vender-oro-cuba.jpg
 lang: en
 author: El Toque de Oro
 tags: ['selling', 'tips', 'safety']

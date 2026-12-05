@@ -2,6 +2,7 @@
 title: "Gold price in Cuba: how it is set and how to read it"
 description: "Where the informal gold price in Cuba comes from, why it changes several times a day, and how to read the karat table without confusing it with the international price."
 date: 2026-11-28
+image: /blog/precio-oro-cuba.jpg
 lang: en
 author: El Toque de Oro
 tags: ['price', 'informal market', 'CUP']

@@ -2,6 +2,7 @@
 title: 'Cómo calcular el precio del oro por quilates (fórmula y ejemplos)'
 description: 'Aprende a convertir el precio del oro de 24 quilates al valor de 22K, 18K, 14K y 10K con una regla simple. Incluye ejemplos en USD y CUP.'
 date: 2026-11-20
+image: /blog/calcular-precio-quilates.jpg
 lang: es
 author: El Toque de Oro
 tags: ['quilates', 'calculadora', 'guía']

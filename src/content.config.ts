@@ -11,6 +11,7 @@ const blog = defineCollection({
     updated: z.coerce.date().optional(),
     lang: z.enum(['es', 'en']),
     author: z.string().default('El Toque de Oro'),
+    image: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),

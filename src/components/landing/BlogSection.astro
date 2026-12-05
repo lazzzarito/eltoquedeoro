@@ -45,6 +45,17 @@ const shown = posts.slice(0, 10);
                   <span aria-hidden="true">·</span>
                   <span>{post.readingTime} {t(lang, 'blog.minutes')}</span>
                 </div>
+                {post.data.image && (
+                  <img
+                    class="post-thumb"
+                    src={post.data.image}
+                    alt=""
+                    width="1200"
+                    height="675"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 <h3>{post.data.title}</h3>
                 <p>{post.data.description}</p>
                 <span class="small gold-text" style="font-weight:700;display:inline-flex;align-items:center;gap:6px">

@@ -372,6 +372,28 @@ const hasTicker = tickerKarats.length > 0 || Boolean(rate);
   menu?.querySelectorAll('a').forEach((link) =>
     link.addEventListener('click', () => setMenu(false)),
   );
+
+  // Abrir también al pasar el puntero en equipos con ratón.
+  const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  function scheduleMenu(open: boolean) {
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      if (open) {
+        setMenu(true);
+      } else if (!menu?.matches(':hover') && !menuButton?.matches(':hover')) {
+        setMenu(false);
+      }
+    }, open ? 110 : 240);
+  }
+  [menuButton, menu].forEach((element) => {
+    element?.addEventListener('pointerenter', () => {
+      if (hoverCapable.matches) scheduleMenu(true);
+    });
+    element?.addEventListener('pointerleave', () => {
+      if (hoverCapable.matches) scheduleMenu(false);
+    });
+  });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu?.classList.contains('is-open')) {
       setMenu(false);
