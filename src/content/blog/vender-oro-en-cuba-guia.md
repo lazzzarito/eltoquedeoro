@@ -2,6 +2,7 @@
 title: 'Vender oro en Cuba: 7 pasos para no perder dinero'
 description: 'Guía práctica para vender una pieza de oro en Cuba: pesar, verificar el quilate, comparar ofertas, cuidar el WhatsApp y evitar estafas.'
 date: 2026-11-12
+image: /blog/vender-oro-cuba.jpg
 lang: es
 author: El Toque de Oro
 tags: ['vender', 'consejos', 'seguridad']

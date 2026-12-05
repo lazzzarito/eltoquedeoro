@@ -37,7 +37,7 @@
             noCompare: 'Sin datos para comparar',
             noCompareText: 'No hay precios publicados para los quilates seleccionados en este rango.',
             noData: 'Sin datos', compareTitle: 'Comparar', source: 'Fuente',
-            exportPng: 'Descargar PNG', ranges: {
+            exportPng: 'Descargar PNG', fullscreen: 'Pantalla completa', exitFullscreen: 'Salir de pantalla completa', ranges: {
                 D: 'Diario', S: 'Semanal', M: 'Mensual', A: 'Anual', ALL: 'Todo el histórico'
             }, rangeLabels: { D: '1D', S: '1S', M: '1M', A: '1A', ALL: 'Todo' }
         },
@@ -53,7 +53,7 @@
             noCompare: 'Nothing to compare',
             noCompareText: 'No published prices for the selected karats in this range.',
             noData: 'No data', compareTitle: 'Compare', source: 'Source',
-            exportPng: 'Download PNG', ranges: {
+            exportPng: 'Download PNG', fullscreen: 'Full screen', exitFullscreen: 'Exit full screen', ranges: {
                 D: 'Daily', S: 'Weekly', M: 'Monthly', A: 'Yearly', ALL: 'All time'
             }, rangeLabels: { D: '1D', S: '1W', M: '1M', A: '1Y', ALL: 'All' }
         }
@@ -433,6 +433,9 @@
                         '<button type="button" data-type="candles" aria-pressed="true">' + this.copy.candles + '</button>' +
                         '<button type="button" data-type="line" aria-pressed="false">' + this.copy.line + '</button>' +
                     '</div>' +
+                    '<button type="button" class="etdo-icon-btn" data-action="fullscreen" aria-pressed="false" title="' + this.copy.fullscreen + '" aria-label="' + this.copy.fullscreen + '">' +
+                        svgIcon('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>') +
+                    '</button>' +
                 '</div>' +
             '</div>' +
             '<div class="etdo-compare-panel" data-el="compare-panel" hidden>' +
@@ -531,6 +534,10 @@
                 self.exportPng();
                 return;
             }
+            if (target.getAttribute('data-action') === 'fullscreen') {
+                self.toggleFullscreen();
+                return;
+            }
             if (target.hasAttribute('data-currency')) {
                 s.currency = normalizeCurrency(target.getAttribute('data-currency'));
                 self.savePrefs();
@@ -615,6 +622,13 @@
                 }
             });
         }
+
+        this.onKeydown = function (event) {
+            if (event.key === 'Escape' && self.isFullscreen()) {
+                self.exitFullscreen();
+            }
+        };
+        document.addEventListener('keydown', this.onKeydown);
     };
 
     /* ------------------------- tamaño responsive ------------------------- */
@@ -627,14 +641,76 @@
         this.state.size = size;
         this.root.setAttribute('data-size', size);
         var base = this.state.height || 440;
-        var height = size === 'xs' ? Math.max(250, Math.round(base * 0.62)) :
-            size === 'sm' ? Math.max(280, Math.round(base * 0.72)) :
-            size === 'md' ? Math.max(320, Math.round(base * 0.84)) : base;
-        if (this.el.canvas) this.el.canvas.style.height = height + 'px';
+        var height;
+        if (this.isFullscreen()) {
+            this.el.canvas.style.height = '';
+            height = Math.max(180, this.el.canvas.clientHeight || 320);
+        } else {
+            height = size === 'xs' ? Math.max(250, Math.round(base * 0.62)) :
+                size === 'sm' ? Math.max(280, Math.round(base * 0.72)) :
+                size === 'md' ? Math.max(320, Math.round(base * 0.84)) : base;
+            if (this.el.canvas) this.el.canvas.style.height = height + 'px';
+        }
         if (this.state.chart && this.el.canvas) {
             this.state.chart.applyOptions({ width: this.el.canvas.clientWidth, height: height });
         }
         this.postHeight();
+    };
+
+    EtdoChartInstance.prototype.isFullscreen = function () {
+        return this.root.classList.contains('is-fullscreen');
+    };
+
+    EtdoChartInstance.prototype.syncFullscreenButton = function () {
+        var button = this.root.querySelector('[data-action="fullscreen"]');
+        if (!button) return;
+        var active = this.isFullscreen();
+        var label = active ? this.copy.exitFullscreen : this.copy.fullscreen;
+        button.setAttribute('aria-pressed', String(active));
+        button.setAttribute('title', label);
+        button.setAttribute('aria-label', label);
+    };
+
+    EtdoChartInstance.prototype.enterFullscreen = function () {
+        if (this.isFullscreen()) return;
+        var doc = document;
+        this._fsPlaceholder = doc.createElement('div');
+        this._fsPlaceholder.className = 'etdo-fs-placeholder';
+        this.root.parentNode.insertBefore(this._fsPlaceholder, this.root);
+        doc.body.appendChild(this.root);
+        this.root.classList.add('is-fullscreen');
+        doc.body.classList.add('etdo-fs-open');
+        this.syncFullscreenButton();
+        var self = this;
+        var resize = function () {
+            self.layout();
+            if (self.state.chart) {
+                try { self.state.chart.timeScale().fitContent(); } catch (e) { /* ignore */ }
+            }
+        };
+        if (global.requestAnimationFrame) global.requestAnimationFrame(resize);
+        else setTimeout(resize, 16);
+    };
+
+    EtdoChartInstance.prototype.exitFullscreen = function () {
+        if (!this.isFullscreen()) return;
+        this.root.classList.remove('is-fullscreen');
+        document.body.classList.remove('etdo-fs-open');
+        if (this._fsPlaceholder && this._fsPlaceholder.parentNode) {
+            this._fsPlaceholder.parentNode.insertBefore(this.root, this._fsPlaceholder);
+            this._fsPlaceholder.remove();
+        }
+        this._fsPlaceholder = null;
+        this.syncFullscreenButton();
+        var self = this;
+        var resize = function () { self.layout(); };
+        if (global.requestAnimationFrame) global.requestAnimationFrame(resize);
+        else setTimeout(resize, 16);
+    };
+
+    EtdoChartInstance.prototype.toggleFullscreen = function () {
+        if (this.isFullscreen()) this.exitFullscreen();
+        else this.enterFullscreen();
     };
 
     EtdoChartInstance.prototype.observeResize = function () {
@@ -851,6 +927,7 @@
         if (options.type != null) { s.type = normalizeType(options.type) || s.type; s.typeTouched = true; }
         if (options.compare != null) { s.compare = parseCompare(options.compare); s.compareActive = s.compare.length > 0; }
         if (options.height != null) s.height = parseInt(options.height, 10) || 440;
+        if (options.theme != null) { s.theme = normalizeTheme(options.theme); this.applyTheme(); }
         this.syncControls();
         this.layout();
         this.render({ fit: true });
@@ -1346,11 +1423,13 @@
     };
 
     EtdoChartInstance.prototype.destroy = function () {
+        if (this.isFullscreen()) this.exitFullscreen();
         this.state.destroyed = true;
         if (this.state.pollTimer) clearInterval(this.state.pollTimer);
         if (this.state.ro) this.state.ro.disconnect();
         if (this.onWindowResize) global.removeEventListener('resize', this.onWindowResize);
         if (this.onVisibility) document.removeEventListener('visibilitychange', this.onVisibility);
+        if (this.onKeydown) document.removeEventListener('keydown', this.onKeydown);
         if (this.state.chart) {
             try { this.state.chart.remove(); } catch (e) { /* ignore */ }
         }

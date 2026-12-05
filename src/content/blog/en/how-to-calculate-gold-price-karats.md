@@ -2,6 +2,7 @@
 title: "How to calculate the gold price by karat (formula and examples)"
 description: "Convert the 24-karat gold price into the value of 22K, 18K, 14K and 10K with one simple ratio. Includes USD and CUP examples."
 date: 2026-11-20
+image: /blog/calcular-precio-quilates.jpg
 lang: en
 author: El Toque de Oro
 tags: ['karat', 'calculator', 'guide']

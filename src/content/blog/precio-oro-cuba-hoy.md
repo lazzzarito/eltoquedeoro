@@ -2,6 +2,7 @@
 title: 'Precio del oro en Cuba hoy: cómo se forma y cómo leerlo'
 description: 'De dónde sale el precio informal del oro en Cuba, por qué cambia varias veces al día y cómo interpretar la tabla por quilates sin confundirla con el precio internacional.'
 date: 2026-11-28
+image: /blog/precio-oro-cuba.jpg
 lang: es
 author: El Toque de Oro
 tags: ['precio', 'mercado informal', 'CUP']
