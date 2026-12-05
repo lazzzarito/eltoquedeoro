@@ -1,14 +1,15 @@
 import { KARATS } from './constants.js';
 
+/* Familia cromática del oro: de champán pálido a oro profundo. */
 export const KARAT_COLORS = {
-  8: '#f472b6',
-  9: '#a78bfa',
-  10: '#f97316',
-  12: '#14b8a6',
-  14: '#4ea8de',
-  18: '#2ecc71',
-  22: '#e6b63a',
-  24: '#ff8f3f',
+  8: '#cbbfa4',
+  9: '#d0bd92',
+  10: '#d4ba82',
+  12: '#d7b671',
+  14: '#d9b161',
+  18: '#d9aa50',
+  22: '#d6a33f',
+  24: '#d4ad45',
 };
 
 const nfCache = new Map();

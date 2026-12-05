@@ -8,19 +8,85 @@ interface Props {
   lang: 'es' | 'en';
   price: any;
   change: number | null;
+  history?: any[];
 }
-const { lang, price, change } = Astro.props;
+const { lang, price, change, history = [] } = Astro.props;
 const rate = Number(price?.rate) || null;
-const cup = rate && price?.prices?.['24'] ? Number(price.prices['24']) * rate : null;
+const value24 = Number(price?.prices?.['24']);
+const cup = rate && Number.isFinite(value24) ? value24 * rate : null;
 const up = Number(change) >= 0;
+const updated = price?.effective_at ? formatHavanaWall(price.effective_at, lang) : null;
+
+const sparkValues = (Array.isArray(history) ? history : [])
+  .slice(-28)
+  .map((row) => Number(row?.prices?.['24']))
+  .filter((value) => Number.isFinite(value));
+
+let spark: { line: string; area: string; up: boolean } | null = null;
+if (sparkValues.length > 1) {
+  const min = Math.min(...sparkValues);
+  const max = Math.max(...sparkValues);
+  const span = max - min || 1;
+  const width = 220;
+  const height = 56;
+  const pad = 3;
+  const points = sparkValues.map((value, index) => {
+    const x = pad + (index / (sparkValues.length - 1)) * (width - pad * 2);
+    const y = height - pad - ((value - min) / span) * (height - pad * 2);
+    return [Number(x.toFixed(1)), Number(y.toFixed(1))] as const;
+  });
+  const line = points
+    .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x} ${y}`)
+    .join(' ');
+  spark = {
+    line,
+    area: `${line} L${width - pad} ${height} L${pad} ${height} Z`,
+    up: sparkValues[sparkValues.length - 1] >= sparkValues[0],
+  };
+}
 ---
 
 <section class="hero" id="precio">
-  <div class="hero-coins" aria-hidden="true">
-    <Icon name="coin" />
-    <Icon name="sparkle" />
-    <Icon name="coin" />
+  <div class="hero-bg" aria-hidden="true">
+    <svg class="hero-market" viewBox="0 0 1440 680" preserveAspectRatio="none" focusable="false">
+      <defs>
+        <linearGradient id="hero-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="hero-stop-a" />
+          <stop offset="1" class="hero-stop-b" />
+        </linearGradient>
+      </defs>
+      <g class="hero-grid-lines">
+        <path d="M0 170H1440M0 340H1440M0 510H1440" />
+        <path d="M240 0V680M480 0V680M720 0V680M960 0V680M1200 0V680" />
+      </g>
+      <path
+        class="hero-area"
+        d="M0 592 L72 566 L144 582 L216 540 L288 556 L360 512 L432 530 L504 488 L576 500 L648 462 L720 478 L792 430 L864 448 L936 402 L1008 420 L1080 374 L1152 392 L1224 346 L1296 362 L1368 318 L1440 334 L1440 680 L0 680 Z"
+      />
+      <path
+        class="hero-line"
+        pathLength="1"
+        d="M0 592 L72 566 L144 582 L216 540 L288 556 L360 512 L432 530 L504 488 L576 500 L648 462 L720 478 L792 430 L864 448 L936 402 L1008 420 L1080 374 L1152 392 L1224 346 L1296 362 L1368 318 L1440 334"
+      />
+      <path
+        class="hero-line hero-line--soft"
+        pathLength="1"
+        d="M0 640 L96 618 L192 626 L288 596 L384 608 L480 570 L576 586 L672 548 L768 562 L864 522 L960 540 L1056 500 L1152 518 L1248 478 L1344 494 L1440 454"
+      />
+      <g class="hero-bars">
+        <rect x="144" y="536" width="3" height="62" rx="1.5" />
+        <rect x="288" y="500" width="3" height="86" rx="1.5" />
+        <rect x="432" y="516" width="3" height="64" rx="1.5" />
+        <rect x="576" y="474" width="3" height="92" rx="1.5" />
+        <rect x="720" y="446" width="3" height="72" rx="1.5" />
+        <rect x="864" y="414" width="3" height="96" rx="1.5" />
+        <rect x="1008" y="390" width="3" height="70" rx="1.5" />
+        <rect x="1152" y="358" width="3" height="98" rx="1.5" />
+        <rect x="1296" y="326" width="3" height="76" rx="1.5" />
+      </g>
+    </svg>
   </div>
+
   <div class="container hero-inner">
     <div class="hero-copy">
       <span class="eyebrow">{t(lang, 'hero.eyebrow')}</span>
@@ -41,14 +107,17 @@ const up = Number(change) >= 0;
       <p class="hero-source">{t(lang, 'hero.source')}</p>
     </div>
 
-    <aside class="hero-quote" aria-label={t(lang, 'hero.karat24')}>
-      <div class="hero-quote-top">
-        <span class="hero-quote-karat">{t(lang, 'hero.karat24')}</span>
+    <aside class="hero-quote" aria-label={`${t(lang, 'hero.karat24')} · ${t(lang, 'hero.usd')}`}>
+      <div class="hero-quote-head">
+        <span class="hero-quote-karat">
+          <Icon name="star" size={14} />
+          {t(lang, 'hero.karat24')}
+        </span>
         {
-          price && (
+          updated && (
             <span class="pill">
-              <span class="dot-live" aria-hidden="true"></span>
-              {formatHavanaWall(price.effective_at, lang)}
+              <span class="dot-live" aria-hidden="true" />
+              {updated}
             </span>
           )
         }
@@ -57,32 +126,58 @@ const up = Number(change) >= 0;
       {
         price ? (
           <>
-            <div class="price-hero">
-              <span class="price-value num gold-text">
-                {formatUsd(price.prices?.['24'], lang)}
-              </span>
-              <span class="price-unit">
-                {t(lang, 'hero.usd')} / g
-              </span>
-            </div>
-            <div class="price-meta">
-              <span class="pill">
-                <Icon name="coin" size={14} />
-                {formatCup(cup, lang)} {t(lang, 'hero.cup')}/g
-              </span>
-              {
-                change != null && (
-                  <span class:list={['pill', up ? 'up' : 'down']}>
-                    <Icon name={up ? 'trend-up' : 'trend-down'} size={14} anim="bounce" />
-                    {formatPct(change, lang)} · {t(lang, 'hero.change24h')}
+            <div class="hero-quote-main">
+              <div class="price-hero">
+                <span class="price-value num gold-text">{formatUsd(value24, lang)}</span>
+                <span class="price-unit">
+                  {t(lang, 'hero.usd')} <span>/ g</span>
+                </span>
+              </div>
+              <div class="price-meta">
+                {cup != null && (
+                  <span class="pill">
+                    <Icon name="coin" size={14} />
+                    {formatCup(cup, lang)} {t(lang, 'hero.cup')}/g
                   </span>
-                )
-              }
+                )}
+              </div>
+            </div>
+
+            {spark && (
+              <div class:list={['hero-spark', spark.up ? 'is-up' : 'is-down']} aria-hidden="true">
+                <svg viewBox="0 0 220 56" preserveAspectRatio="none" focusable="false">
+                  <path class="hero-spark-area" d={spark.area} />
+                  <path class="hero-spark-line" pathLength="1" d={spark.line} />
+                </svg>
+              </div>
+            )}
+
+            <div class="hero-quote-rows">
+              <div class="hero-quote-row">
+                <span>{t(lang, 'hero.rate')}</span>
+                <strong>
+                  {rate ? `${formatCup(rate, lang)} ${t(lang, 'hero.cup')} / USD` : '—'}
+                </strong>
+              </div>
+              <div class="hero-quote-row">
+                <span>{t(lang, 'hero.change24h')}</span>
+                <strong class:list={[change == null ? '' : up ? 'up' : 'down']}>
+                  {change != null ? formatPct(change, lang) : '—'}
+                </strong>
+              </div>
+            </div>
+
+            <div class="hero-quote-foot">
+              <span>{t(lang, 'hero.quoteNote')}</span>
+              <a href="#grafico">
+                {t(lang, 'hero.viewChart')}
+                <Icon name="arrow-right" size={14} anim="bounce" />
+              </a>
             </div>
           </>
         ) : (
           <div class="price-hero">
-            <span class="price-value num gold-text">-</span>
+            <span class="price-value num gold-text">—</span>
             <span class="price-unit">{t(lang, 'hero.noData')}</span>
           </div>
         )

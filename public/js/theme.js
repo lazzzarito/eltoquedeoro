@@ -15,6 +15,10 @@
     if (!sessionStorage.getItem('etdo-preloaded')) {
       document.documentElement.classList.add('is-loading');
       sessionStorage.setItem('etdo-preloaded', '1');
+      // Red de seguridad: si el script principal falla, no bloqueamos el scroll.
+      window.setTimeout(function () {
+        document.documentElement.classList.remove('is-loading');
+      }, 6000);
     }
   } catch (error) {}
 })();

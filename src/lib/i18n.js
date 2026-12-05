@@ -24,6 +24,8 @@ const es = {
   'nav.lang': 'English',
   'nav.language': 'Cambiar idioma',
   'nav.menu': 'Menú',
+  'nav.admin': 'Panel de administración',
+  'nav.adminHint': 'Precios, anuncios y usuarios',
 
   'meta.home.title': 'Precio del oro en Cuba hoy · El Toque de Oro',
   'meta.home.description':
@@ -71,8 +73,15 @@ const es = {
   'hero.usd': 'USD',
   'hero.cup': 'CUP',
   'hero.change24h': 'Últimas 24 h',
+  'hero.rate': 'Tasa informal',
+  'hero.quoteNote': 'Referencia del mercado informal cubano.',
+  'hero.viewChart': 'Ver histórico',
   'hero.noData': 'Aún no hay precio publicado. Vuelve en un rato.',
   'hero.source': 'Fuente: relevamiento propio del mercado informal cubano.',
+
+  'ticker.label': 'Precios de hoy',
+  'ticker.rate': 'USD informal',
+  'ticker.updated': 'Actualizado',
 
   'chart.eyebrow': 'Cotización',
   'chart.title': 'Histórico del precio',
@@ -371,6 +380,8 @@ const en = {
   'nav.lang': 'Español',
   'nav.language': 'Switch language',
   'nav.menu': 'Menu',
+  'nav.admin': 'Admin panel',
+  'nav.adminHint': 'Prices, listings and users',
 
   'meta.home.title': "Today's gold price in Cuba · El Toque de Oro",
   'meta.home.description':
@@ -417,8 +428,15 @@ const en = {
   'hero.usd': 'USD',
   'hero.cup': 'CUP',
   'hero.change24h': 'Last 24 h',
+  'hero.rate': 'Informal rate',
+  'hero.quoteNote': 'Reference from the Cuban informal market.',
+  'hero.viewChart': 'View history',
   'hero.noData': "No price published yet. Check back soon.",
   'hero.source': 'Source: our own survey of the Cuban informal market.',
+
+  'ticker.label': "Today's prices",
+  'ticker.rate': 'Informal USD',
+  'ticker.updated': 'Updated',
 
   'chart.eyebrow': 'Quote',
   'chart.title': 'Price history',
