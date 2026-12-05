@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { t, localePath, alternatePath } from '../lib/i18n.js';
+import { formatUsd, formatCup } from '../lib/format.js';
 
 interface Props {
   lang: 'es' | 'en';
@@ -8,12 +9,14 @@ interface Props {
   path: string;
   altHref?: string | null;
   showLang?: boolean;
+  price?: any;
 }
 
-const { lang, user, path, altHref = null, showLang = true } = Astro.props;
+const { lang, user, path, altHref = null, showLang = true, price = null } = Astro.props;
 const home = localePath(lang, '/');
 const alt = altHref || alternatePath(lang, path);
 const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
+const isAdmin = user?.role === 'admin';
 
 const megaGroups = [
   {
@@ -42,6 +45,9 @@ const megaGroups = [
       { label: t(lang, 'footer.privacy'), href: localePath(lang, '/privacidad'), icon: 'shield' },
       { label: t(lang, 'footer.terms'), href: localePath(lang, '/terminos'), icon: 'list' },
       { label: t(lang, 'footer.contact'), href: localePath(lang, '/contacto'), icon: 'mail' },
+      ...(isAdmin
+        ? [{ label: t(lang, 'nav.admin'), href: '/admin', icon: 'lock' }]
+        : []),
     ],
   },
 ];
@@ -51,6 +57,13 @@ const socials = [
   { label: 'GitHub', href: 'https://github.com/lazzzarito/eltoquedeoro', icon: 'github' },
   { label: lang === 'en' ? 'Email' : 'Correo', href: 'mailto:hola@eltoquedeoro.com', icon: 'mail' },
 ];
+
+const rate = Number(price?.rate) || null;
+const tickerKarats = [24, 22, 18, 14].map((karat) => {
+  const value = Number(price?.prices?.[String(karat)]);
+  return Number.isFinite(value) ? { karat, value } : null;
+}).filter(Boolean) as Array<{ karat: number; value: number }>;
+const hasTicker = tickerKarats.length > 0 || Boolean(rate);
 ---
 
 <header class="site-header" id="site-header">
@@ -64,6 +77,50 @@ const socials = [
         <small>{lang === 'en' ? 'Gold price in Cuba' : 'Precio del oro en Cuba'}</small>
       </span>
     </a>
+
+    {
+      hasTicker && (
+        <div class="header-ticker" data-ticker aria-label={t(lang, 'ticker.label')}>
+          <span class="ticker-tag">{t(lang, 'ticker.label')}</span>
+          <div class="ticker-viewport">
+            <div class="ticker-track">
+              <div class="ticker-group">
+                {tickerKarats.map((item) => (
+                  <span class="ticker-item">
+                    <b>{item.karat}K</b>
+                    <span>{formatUsd(item.value, lang)}</span>
+                    <small>USD/g</small>
+                  </span>
+                ))}
+                {rate && (
+                  <span class="ticker-item ticker-item--rate">
+                    <b>{t(lang, 'ticker.rate')}</b>
+                    <span>{formatCup(rate, lang)}</span>
+                    <small>CUP</small>
+                  </span>
+                )}
+              </div>
+              <div class="ticker-group" aria-hidden="true">
+                {tickerKarats.map((item) => (
+                  <span class="ticker-item">
+                    <b>{item.karat}K</b>
+                    <span>{formatUsd(item.value, lang)}</span>
+                    <small>USD/g</small>
+                  </span>
+                ))}
+                {rate && (
+                  <span class="ticker-item ticker-item--rate">
+                    <b>{t(lang, 'ticker.rate')}</b>
+                    <span>{formatCup(rate, lang)}</span>
+                    <small>CUP</small>
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
 
     <nav class="main-nav" id="main-nav" aria-label={lang === 'en' ? 'Site menu' : 'Menú del sitio'}>
       <div class="mega">
@@ -114,6 +171,16 @@ const socials = [
                 </button>
               )
             }
+            <button class="mega-account-btn mega-theme" type="button" data-theme-toggle>
+              <span class="mega-icon">
+                <Icon name="moon" class="theme-icon-dark" size={17} />
+                <Icon name="sun" class="theme-icon-light" size={17} />
+              </span>
+              <span class="mega-account-copy">
+                <strong>{t(lang, 'nav.theme')}</strong>
+                <small>{lang === 'en' ? 'Light or dark' : 'Claro u oscuro'}</small>
+              </span>
+            </button>
             {
               showLang && (
                 <a class="mega-account-btn" href={alt} hreflang={lang === 'es' ? 'en' : 'es'}>
@@ -123,6 +190,19 @@ const socials = [
                   <span class="mega-account-copy">
                     <strong>{t(lang, 'nav.lang')}</strong>
                     <small>{t(lang, 'nav.language')}</small>
+                  </span>
+                </a>
+              )
+            }
+            {
+              isAdmin && (
+                <a class="mega-account-btn mega-admin-link" href="/admin">
+                  <span class="mega-icon">
+                    <Icon name="shield" size={17} />
+                  </span>
+                  <span class="mega-account-copy">
+                    <strong>{t(lang, 'nav.admin')}</strong>
+                    <small>{t(lang, 'nav.adminHint')}</small>
                   </span>
                 </a>
               )
@@ -153,12 +233,20 @@ const socials = [
     </nav>
 
     <div class="header-actions">
+      {
+        isAdmin && (
+          <a class="btn btn-ghost btn-sm header-admin" href="/admin">
+            <Icon name="shield" size={16} />
+            <span>{t(lang, 'nav.admin')}</span>
+          </a>
+        )
+      }
       {showLang && (
         <a class="lang-link header-lang" href={alt} hreflang={lang === 'es' ? 'en' : 'es'} aria-label={t(lang, 'nav.lang')}>
           {lang === 'es' ? 'EN' : 'ES'}
         </a>
       )}
-      <button class="btn btn-icon btn-ghost" type="button" id="theme-toggle" aria-label={t(lang, 'nav.theme')} title={t(lang, 'nav.theme')}>
+      <button class="btn btn-icon btn-ghost header-theme" type="button" data-theme-toggle aria-label={t(lang, 'nav.theme')} title={t(lang, 'nav.theme')}>
         <Icon name="moon" class="theme-icon-dark" anim="float" />
         <Icon name="sun" class="theme-icon-light" />
       </button>
@@ -186,6 +274,52 @@ const socials = [
   </div>
 </header>
 
+{
+  hasTicker && (
+    <div class="top-ticker" id="top-ticker" aria-hidden="true">
+      <div class="container top-ticker-inner">
+        <span class="ticker-tag">{t(lang, 'ticker.label')}</span>
+        <div class="ticker-viewport">
+          <div class="ticker-track">
+            <div class="ticker-group">
+              {tickerKarats.map((item) => (
+                <span class="ticker-item">
+                  <b>{item.karat}K</b>
+                  <span>{formatUsd(item.value, lang)}</span>
+                  <small>USD/g</small>
+                </span>
+              ))}
+              {rate && (
+                <span class="ticker-item ticker-item--rate">
+                  <b>{t(lang, 'ticker.rate')}</b>
+                  <span>{formatCup(rate, lang)}</span>
+                  <small>CUP</small>
+                </span>
+              )}
+            </div>
+            <div class="ticker-group">
+              {tickerKarats.map((item) => (
+                <span class="ticker-item">
+                  <b>{item.karat}K</b>
+                  <span>{formatUsd(item.value, lang)}</span>
+                  <small>USD/g</small>
+                </span>
+              ))}
+              {rate && (
+                <span class="ticker-item ticker-item--rate">
+                  <b>{t(lang, 'ticker.rate')}</b>
+                  <span>{formatCup(rate, lang)}</span>
+                  <small>CUP</small>
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 <script>
   const header = document.getElementById('site-header');
   const mainNav = document.getElementById('main-nav');
@@ -204,6 +338,8 @@ const socials = [
       } else if (y < lastY - 6) {
         header.classList.remove('is-hidden');
       }
+      // Al bajar, el ticker queda como barra superior fija; al subir vuelve al header.
+      document.body.classList.toggle('ticker-pinned', header.classList.contains('is-hidden'));
     }
     lastY = y;
     ticking = false;
@@ -227,6 +363,7 @@ const socials = [
     menuButton?.setAttribute('aria-expanded', String(open));
     header?.classList.toggle('nav-open', open);
     if (open) header?.classList.remove('is-hidden');
+    document.body.classList.remove('ticker-pinned');
   }
 
   menuButton?.addEventListener('click', () => {
@@ -252,21 +389,22 @@ const socials = [
     }
   });
 
-  const themeButton = document.getElementById('theme-toggle');
   function applyTheme(theme: 'dark' | 'light') {
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.classList.toggle('is-light', theme === 'light');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f6f2e8' : '#09090b');
     document.dispatchEvent(new CustomEvent('etdo:theme', { detail: theme }));
   }
-  themeButton?.addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    try {
-      localStorage.setItem('etdo-theme', next);
-    } catch {
-      /* almacenamiento bloqueado */
-    }
-    applyTheme(next);
+  document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      try {
+        localStorage.setItem('etdo-theme', next);
+      } catch {
+        /* almacenamiento bloqueado */
+      }
+      applyTheme(next);
+    });
   });
   document.documentElement.classList.toggle(
     'is-light',

@@ -7,7 +7,7 @@
 .etdo-chart {
     --etdo-radius: 12px;
     --etdo-gap: 10px;
-    --etdo-font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --etdo-font: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --etdo-gold: #e6b63a;
     --etdo-up: #2ecc71;
     --etdo-down: #ff6b6b;

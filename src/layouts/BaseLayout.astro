@@ -9,6 +9,7 @@ import AuthModal from '../components/AuthModal.astro';
 import Icon from '../components/Icon.astro';
 import { config } from '../lib/config.js';
 import { alternatePath, getLangFromUrl } from '../lib/i18n.js';
+import { getLatestPublished } from '../lib/prices.js';
 
 interface Props {
   title: string;
@@ -51,6 +52,15 @@ const manifest = admin ? '/admin/manifest.webmanifest' : '/manifest.webmanifest'
 const sw = admin ? '/admin/sw.js' : '/sw.js';
 const themeColor = '#09090b';
 const jsonLdHtml = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
+
+let tickerPrice = null;
+if (!bare) {
+  try {
+    tickerPrice = await getLatestPublished();
+  } catch {
+    tickerPrice = null;
+  }
+}
 ---
 
 <!doctype html>
@@ -102,12 +112,10 @@ const jsonLdHtml = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
       </div>
     )}
     <div class="ambient" aria-hidden="true">
-      <div class="ambient-orb ambient-orb--a"></div>
-      <div class="ambient-orb ambient-orb--b"></div>
       <div class="ambient-grid"></div>
     </div>
     <a class="skip-link" href="#main">{lang === 'en' ? 'Skip to content' : 'Saltar al contenido'}</a>
-    {!bare && <Header lang={lang} user={user} path={canonicalPath} altHref={alt} showLang={!noindex} />}
+    {!bare && <Header lang={lang} user={user} path={canonicalPath} altHref={alt} showLang={!noindex} price={tickerPrice} />}
     <main id="main">
       <slot />
     </main>
@@ -127,18 +135,83 @@ const jsonLdHtml = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script is:inline src="/js/pwa.js"></script>
     <script>
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        if (document.querySelector('.hero')) {
+          let heroPlayed = false;
+          const playHero = () => {
+            if (heroPlayed) return;
+            heroPlayed = true;
+            gsap.from('.hero-copy > *', {
+              y: 18,
+              opacity: 0,
+              duration: 0.7,
+              stagger: 0.07,
+              ease: 'power2.out',
+              delay: 0.05,
+            });
+            gsap.from('.hero-quote', {
+              y: 26,
+              opacity: 0,
+              duration: 0.85,
+              ease: 'power2.out',
+              delay: 0.16,
+            });
+          };
+
+          if (document.documentElement.classList.contains('is-loading')) {
+            window.addEventListener('etdo:ready', playHero, { once: true });
+            window.setTimeout(playHero, 4200);
+          } else {
+            playHero();
+          }
+
+          gsap.to('.hero-market', {
+            yPercent: 7,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        }
+
+        const revealTargets = gsap.utils.toArray<HTMLElement>(
+          '.section .section-head, .section .market-band, .section .notif-card, .section .strip, .section .context-card, .section .post-card, .section .faq details, .section .calculator, .section .price-table-wrap, .section .directory-feature, .legal',
+        );
+        revealTargets.forEach((element) => {
+          gsap.from(element, {
+            y: 20,
+            opacity: 0,
+            duration: 0.55,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+          });
+        });
+      }
+
       const root = document.documentElement;
       const preloader = document.getElementById('preloader');
+      let preloaderDone = false;
       function dismissPreloader() {
         root.classList.remove('is-loading');
         preloader?.classList.add('is-done');
+        if (!preloaderDone) {
+          preloaderDone = true;
+          window.dispatchEvent(new CustomEvent('etdo:ready'));
+        }
       }
-      if (preloader) {
-        if (document.readyState === 'complete') dismissPreloader();
-        else window.addEventListener('load', dismissPreloader, { once: true });
-        window.addEventListener('pageshow', dismissPreloader);
-        window.setTimeout(dismissPreloader, 4000);
-      }
+      if (document.readyState === 'complete') dismissPreloader();
+      else window.addEventListener('load', dismissPreloader, { once: true });
+      window.addEventListener('pageshow', dismissPreloader);
+      window.setTimeout(dismissPreloader, 4000);
 
       const toTop = document.getElementById('to-top');
       if (toTop) {
