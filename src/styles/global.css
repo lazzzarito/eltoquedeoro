@@ -1899,7 +1899,8 @@ body.ticker-pinned .site-header .ticker-track {
 .post-thumb {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1956,6 +1957,23 @@ body.ticker-pinned .site-header .ticker-track {
   flex: 0 0 clamp(240px, 30vw, 320px);
   min-width: 0;
   scroll-snap-align: start;
+}
+
+/* En la portada, las tarjetas del blog reparten el ancho del contenedor. */
+#blog .strip-item {
+  flex: 0 0 calc((100% - 28px) / 3);
+}
+
+@media (max-width: 900px) {
+  #blog .strip-item {
+    flex-basis: calc((100% - 14px) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  #blog .strip-item {
+    flex-basis: min(86%, 360px);
+  }
 }
 
 .strip-controls {
