@@ -1,0 +1,318 @@
+---
+import Icon from '../Icon.astro';
+import { t, localePath } from '../../lib/i18n.js';
+import { formatUsd } from '../../lib/format.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  price?: any;
+}
+const { lang, price } = Astro.props;
+
+const base = Number(price?.prices?.['24']) || 74.2;
+const round = (value: number) => Math.round(value * 100) / 100;
+
+const asks = [
+  { price: round(base * 1.018), grams: 8.5, depth: 34 },
+  { price: round(base * 1.012), grams: 16, depth: 58 },
+  { price: round(base * 1.006), grams: 24.5, depth: 82 },
+];
+const bids = [
+  { price: round(base * 0.994), grams: 21, depth: 76 },
+  { price: round(base * 0.988), grams: 13.5, depth: 52 },
+  { price: round(base * 0.982), grams: 9, depth: 30 },
+];
+
+const points = [
+  { icon: 'chart', title: t(lang, 'exchange.point1Title'), text: t(lang, 'exchange.point1Text') },
+  { icon: 'list', title: t(lang, 'exchange.point2Title'), text: t(lang, 'exchange.point2Text') },
+  { icon: 'shield', title: t(lang, 'exchange.point3Title'), text: t(lang, 'exchange.point3Text') },
+];
+---
+
+<section class="section exchange-section" id="bolsa">
+  <div class="container exchange-grid">
+    <div class="exchange-copy">
+      <span class="eyebrow">{t(lang, 'exchange.eyebrow')}</span>
+      <h2>{t(lang, 'exchange.title')}</h2>
+      <p class="lede">{t(lang, 'exchange.lead')}</p>
+
+      <ul class="exchange-points">
+        {
+          points.map((point) => (
+            <li class="exchange-point">
+              <span class="exchange-point-icon">
+                <Icon name={point.icon} size={18} />
+              </span>
+              <div>
+                <strong>{point.title}</strong>
+                <p>{point.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="exchange-actions">
+        <a class="btn btn-primary" href="#notificaciones">
+          <Icon name="bell" anim="pulse" />
+          {t(lang, 'exchange.cta')}
+        </a>
+        <a class="btn btn-ghost" href={localePath(lang, '/mercado')}>
+          {t(lang, 'exchange.secondary')}
+          <Icon name="arrow-right" />
+        </a>
+      </div>
+      <p class="small muted exchange-note">{t(lang, 'exchange.note')}</p>
+    </div>
+
+    <div class="card card-pad exchange-preview" aria-label={t(lang, 'exchange.book')}>
+      <div class="exchange-quote">
+        <div>
+          <span class="exchange-label"><Icon name="coin" size={15} /> {t(lang, 'exchange.bookPrice')}</span>
+          <strong class="num exchange-price">${formatUsd(base, lang)}</strong>
+        </div>
+        <span class="pill small">{t(lang, 'exchange.preview')}</span>
+      </div>
+
+      <div class="order-book">
+        <div class="book-group">
+          <div class="book-head">
+            <span class="is-ask">{t(lang, 'exchange.sell')}</span>
+            <span>{t(lang, 'exchange.price')}</span>
+            <span>{t(lang, 'exchange.grams')}</span>
+          </div>
+          {
+            asks.map((row) => (
+              <div class="book-row is-ask" style={`--depth:${row.depth}%`}>
+                <span class="num">{formatUsd(row.price, lang)}</span>
+                <span class="num book-grams">{row.grams} g</span>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="book-mid">
+          <span class="small muted">{t(lang, 'exchange.cross')}</span>
+          <strong class="num">${formatUsd(base, lang)}</strong>
+          <span class="small muted">USD/g</span>
+        </div>
+
+        <div class="book-group">
+          <div class="book-head">
+            <span class="is-bid">{t(lang, 'exchange.buy')}</span>
+            <span>{t(lang, 'exchange.price')}</span>
+            <span>{t(lang, 'exchange.grams')}</span>
+          </div>
+          {
+            bids.map((row) => (
+              <div class="book-row is-bid" style={`--depth:${row.depth}%`}>
+                <span class="num">{formatUsd(row.price, lang)}</span>
+                <span class="num book-grams">{row.grams} g</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <p class="small muted exchange-sample">{t(lang, 'exchange.sample')}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .exchange-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 64px);
+  }
+
+  .exchange-copy h2 {
+    max-width: 18ch;
+  }
+
+  .exchange-copy .lede {
+    max-width: 54ch;
+  }
+
+  .exchange-points {
+    display: grid;
+    gap: 16px;
+    margin: 26px 0 28px;
+  }
+
+  .exchange-point {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 13px;
+    align-items: start;
+  }
+
+  .exchange-point-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--gold);
+  }
+
+  .exchange-point strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 3px;
+  }
+
+  .exchange-point p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 52ch;
+  }
+
+  .exchange-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .exchange-note {
+    margin-top: 16px;
+    max-width: 52ch;
+  }
+
+  .exchange-preview {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+
+  .exchange-quote {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .exchange-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  .exchange-price {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.4vw, 2.6rem);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .order-book {
+    display: grid;
+    gap: 10px;
+  }
+
+  .book-group {
+    display: grid;
+    gap: 4px;
+  }
+
+  .book-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    padding: 0 10px 4px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  .book-head .is-ask {
+    color: var(--down);
+  }
+
+  .book-head .is-bid {
+    color: var(--up);
+  }
+
+  .book-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 0.86rem;
+  }
+
+  .book-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--depth, 40%);
+    background: currentColor;
+    opacity: 0.12;
+  }
+
+  .book-row .num {
+    position: relative;
+  }
+
+  .book-row.is-ask {
+    color: var(--down);
+  }
+
+  .book-row.is-bid {
+    color: var(--up);
+  }
+
+  .book-grams {
+    color: var(--muted);
+  }
+
+  .book-mid {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border-block: 1px dashed var(--border);
+  }
+
+  .book-mid strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+  }
+
+  .exchange-sample {
+    padding-top: 2px;
+  }
+
+  @media (max-width: 920px) {
+    .exchange-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .exchange-copy h2 {
+      max-width: none;
+    }
+
+    .exchange-preview {
+      max-width: 520px;
+    }
+  }
+</style>

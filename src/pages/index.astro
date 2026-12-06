@@ -7,6 +7,7 @@ import Calculator from '../components/landing/Calculator.astro';
 import Context from '../components/landing/Context.astro';
 import BlogSection from '../components/landing/BlogSection.astro';
 import MarketBand from '../components/landing/MarketBand.astro';
+import Exchange from '../components/landing/Exchange.astro';
 import Directory from '../components/landing/Directory.astro';
 import Notifications from '../components/landing/Notifications.astro';
 import FAQ from '../components/landing/FAQ.astro';
@@ -100,6 +101,7 @@ const jsonLd = {
   <Context lang={lang} intl={intl} cubaChange={change} history={history} intlSamples={intlSamples} />
   <BlogSection lang={lang} posts={posts} />
   <MarketBand lang={lang} listings={latestListings} />
+  <Exchange lang={lang} price={price} />
   <Directory lang={lang} />
   <FAQ lang={lang} />
   <Notifications lang={lang} user={Astro.locals.user} prefs={prefs} />

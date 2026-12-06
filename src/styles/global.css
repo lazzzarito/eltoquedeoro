@@ -929,6 +929,15 @@ body.ticker-pinned .site-header .ticker-track {
   color: var(--gold);
 }
 
+button.mega-link {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .mega-icon {
   width: 32px;
   height: 32px;
@@ -1711,11 +1720,14 @@ body.ticker-pinned .site-header .ticker-track {
 }
 
 .price-table .karat-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   font-weight: 700;
   color: var(--k-color, var(--gold));
+}
+
+.karat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .karat-dot {

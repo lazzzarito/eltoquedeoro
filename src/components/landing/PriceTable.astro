@@ -38,9 +38,11 @@ const rows = priceRows(price, lang);
               return (
                 <tr>
                   <th scope="row" class="karat-cell" style={`--k-color:${row.color}`}>
-                    <span class="karat-dot" aria-hidden="true"></span>
-                    {row.karat}K
-                    {row.karat === 24 && <Icon name="star" size={13} class="gold-text" />}
+                    <span class="karat-label">
+                      <span class="karat-dot" aria-hidden="true"></span>
+                      {row.karat}K
+                      {row.karat === 24 && <Icon name="star" size={13} class="gold-text" />}
+                    </span>
                   </th>
                   <td class="num">{row.usd == null ? '—' : formatUsd(row.usd, lang)}</td>
                   <td class="num">{row.cup == null ? '—' : formatCup(row.cup, lang)}</td>
