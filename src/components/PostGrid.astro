@@ -34,7 +34,6 @@ const { lang, posts = [] } = Astro.props;
             />
           )}
           <h2 style="font-size:1.15rem;line-height:1.25;letter-spacing:-.02em">{post.data.title}</h2>
-          <p>{post.data.description}</p>
           <span class="small gold-text" style="font-weight:700;display:inline-flex;align-items:center;gap:6px">
             {t(lang, 'blog.readMore')}
             <Icon name="arrow-right" size={15} anim="bounce" />

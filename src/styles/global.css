@@ -640,8 +640,8 @@ summary:hover > .icon {
   z-index: 40;
   height: var(--header);
   border-bottom: 1px solid transparent;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(1.15);
+  background: transparent;
+  backdrop-filter: none;
   transition: transform 0.38s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease);
   will-change: transform;
 }
@@ -653,6 +653,8 @@ summary:hover > .icon {
 .site-header.is-stuck,
 .site-header.nav-open {
   border-bottom-color: var(--border);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
 }
 
 .site-header.nav-open {
@@ -777,6 +779,8 @@ body.ticker-pinned .site-header .ticker-track {
 }
 
 .top-ticker-inner {
+  width: 100%;
+  padding-inline: clamp(12px, 2vw, 20px);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1887,6 +1891,19 @@ body.ticker-pinned .site-header .ticker-track {
   transition: transform 0.3s var(--ease), border-color 0.3s;
 }
 
+.post-card::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 62%;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(8, 7, 5, 0.6), rgba(8, 7, 5, 0));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+
 .post-card::after {
   content: '';
   position: absolute;
@@ -1894,10 +1911,10 @@ body.ticker-pinned .site-header .ticker-track {
   z-index: -1;
   background: linear-gradient(
     180deg,
-    rgba(10, 8, 5, 0.15) 0%,
-    rgba(10, 8, 5, 0.05) 34%,
-    rgba(10, 8, 5, 0.58) 64%,
-    rgba(10, 8, 5, 0.94) 100%
+    rgba(10, 8, 5, 0.1) 0%,
+    rgba(10, 8, 5, 0.18) 30%,
+    rgba(10, 8, 5, 0.72) 55%,
+    rgba(10, 8, 5, 0.96) 100%
   );
 }
 
@@ -1915,14 +1932,9 @@ body.ticker-pinned .site-header .ticker-track {
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
 }
 
-.post-card p {
+.post-card .post-meta {
   color: rgba(255, 255, 255, 0.82);
-  font-size: 0.92rem;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
 .post-card > .small {

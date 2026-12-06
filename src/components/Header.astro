@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import { t, localePath, alternatePath } from '../lib/i18n.js';
 import { formatUsd, formatCup } from '../lib/format.js';
+import { KARATS } from '../lib/constants.js';
 
 interface Props {
   lang: 'es' | 'en';
@@ -59,7 +60,7 @@ const socials = [
 ];
 
 const rate = Number(price?.rate) || null;
-const tickerKarats = [24, 22, 18, 14].map((karat) => {
+const tickerKarats = KARATS.slice().reverse().map((karat) => {
   const value = Number(price?.prices?.[String(karat)]);
   return Number.isFinite(value) ? { karat, value } : null;
 }).filter(Boolean) as Array<{ karat: number; value: number }>;
@@ -71,9 +72,6 @@ const hasTicker = tickerKarats.length > 0 || Boolean(rate);
     <a class="brand" href={home} aria-label="El Toque de Oro">
       <span class="brand-mark">
         <img src="/toque.webp" alt="" width="40" height="40" decoding="async" fetchpriority="high" />
-      </span>
-      <span class="brand-copy">
-        El Toque de Oro
       </span>
     </a>
 
@@ -276,7 +274,7 @@ const hasTicker = tickerKarats.length > 0 || Boolean(rate);
 {
   hasTicker && (
     <div class="top-ticker" id="top-ticker" aria-hidden="true">
-      <div class="container top-ticker-inner">
+      <div class="top-ticker-inner">
         <span class="ticker-tag">{t(lang, 'ticker.label')}</span>
         <div class="ticker-viewport">
           <div class="ticker-track">
