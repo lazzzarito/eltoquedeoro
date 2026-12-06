@@ -9,12 +9,16 @@
     document.documentElement.setAttribute('data-theme', 'dark');
   }
 
-  // El preloader se muestra una vez por sesión. Va aquí, en un archivo externo,
-  // para que la CSP estricta no bloquee el script y no haya destello de página.
+  // El preloader se muestra al entrar por primera vez en la sesión y también
+  // al recargar. Va aquí, en un archivo externo, para que la CSP estricta no
+  // bloquee el script y no haya destello de página.
   try {
-    if (!sessionStorage.getItem('etdo-preloaded')) {
+    var navEntry = performance.getEntriesByType('navigation')[0];
+    var isReload = navEntry && navEntry.type === 'reload';
+    if (!sessionStorage.getItem('etdo-preloaded') || isReload) {
       document.documentElement.classList.add('is-loading');
       sessionStorage.setItem('etdo-preloaded', '1');
+      window.__etdoPreloaderStart = performance.now();
       // Red de seguridad: si el script principal falla, no bloqueamos el scroll.
       window.setTimeout(function () {
         document.documentElement.classList.remove('is-loading');

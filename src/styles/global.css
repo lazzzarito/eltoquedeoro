@@ -824,13 +824,13 @@ body.ticker-pinned .site-header .ticker-track {
 }
 
 .brand-mark {
-  width: 50px;
+  width: 40px;
   height: 40px;
   flex: none;
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--gold-soft);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
 }
@@ -839,7 +839,7 @@ body.ticker-pinned .site-header .ticker-track {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   transition: transform 0.45s var(--ease);
 }
 
@@ -848,9 +848,9 @@ body.ticker-pinned .site-header .ticker-track {
 }
 
 .site-footer .brand-mark {
-  width: 55px;
+  width: 44px;
   height: 44px;
-  border-radius: 11px;
+  border-radius: 50%;
 }
 
 .brand small {
@@ -1230,7 +1230,7 @@ button.mega-link {
   }
 
   .brand-mark {
-    width: 42px;
+    width: 34px;
     height: 34px;
   }
 
@@ -2668,7 +2668,9 @@ html.is-loading .preloader {
 .preloader-logo {
   width: clamp(118px, 34vw, 170px);
   height: auto;
-  border-radius: 16px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
   filter: drop-shadow(0 20px 36px rgba(230, 182, 58, 0.22));
   animation: preloader-pulse 1.7s ease-in-out infinite;
 }

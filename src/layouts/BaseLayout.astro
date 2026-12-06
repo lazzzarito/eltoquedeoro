@@ -106,7 +106,7 @@ if (!bare) {
     {!bare && (
       <div class="preloader" id="preloader" aria-hidden="true">
         <div class="preloader-inner">
-          <img class="preloader-logo" src="/logo-lockup.webp" width="150" height="120" alt="" decoding="async" fetchpriority="high" />
+          <img class="preloader-logo" src="/logo-bg.webp" width="150" height="150" alt="" decoding="async" fetchpriority="high" />
           <span class="preloader-bar"><span></span></span>
         </div>
       </div>
@@ -199,8 +199,15 @@ if (!bare) {
 
       const root = document.documentElement;
       const preloader = document.getElementById('preloader');
+      const preloaderStart =
+        Number((window as unknown as { __etdoPreloaderStart?: number }).__etdoPreloaderStart) || 0;
       let preloaderDone = false;
       function dismissPreloader() {
+        const elapsed = preloaderStart ? performance.now() - preloaderStart : Infinity;
+        if (elapsed < 720) {
+          window.setTimeout(dismissPreloader, Math.ceil(720 - elapsed) + 20);
+          return;
+        }
         root.classList.remove('is-loading');
         preloader?.classList.add('is-done');
         if (!preloaderDone) {

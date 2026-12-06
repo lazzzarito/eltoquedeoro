@@ -9,7 +9,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL)
-      .then((cache) => cache.addAll([OFFLINE_URL, '/icons/icon-192.png', '/toque.webp', '/logo-lockup.webp']))
+      .then((cache) => cache.addAll([OFFLINE_URL, '/icons/icon-192.png', '/toque.webp', '/logo-bg.webp']))
       .then(() => self.skipWaiting()),
   );
 });
