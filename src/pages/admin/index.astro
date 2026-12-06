@@ -35,7 +35,6 @@ const stats = {
   {
     !user ? (
       <div class="error-page container">
-        <span class="eyebrow">Acceso privado</span>
         <h1 class="code">401</h1>
         <p class="muted">Necesitas una cuenta de administrador.</p>
         <p class="muted small">Entra con tu correo de administrador para continuar.</p>
@@ -46,7 +45,6 @@ const stats = {
       </div>
     ) : !isAdmin ? (
       <div class="error-page container">
-        <span class="eyebrow">Acceso privado</span>
         <h1 class="code">403</h1>
         <p class="muted">Esta cuenta no tiene permisos de administración.</p>
         <p class="muted small">{user.email}</p>
