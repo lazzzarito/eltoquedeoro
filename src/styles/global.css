@@ -863,6 +863,8 @@ body.ticker-pinned .site-header .ticker-track {
   z-index: 39;
   max-height: calc(100svh - var(--header));
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: 0 0 20px;
   background: var(--bg-soft);
   border-bottom: 1px solid var(--border);
@@ -881,6 +883,10 @@ body.ticker-pinned .site-header .ticker-track {
   transform: translateY(0);
   pointer-events: auto;
   transition: opacity 0.24s var(--ease), transform 0.24s var(--ease), visibility 0s;
+}
+
+.main-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .mega {
@@ -2040,6 +2046,7 @@ button.mega-link {
 
 .strip-controls {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 14px;
