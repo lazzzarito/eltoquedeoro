@@ -2052,6 +2052,10 @@ button.mega-link {
   margin-top: 14px;
 }
 
+.strip-all {
+  margin-right: auto;
+}
+
 .strip-btn {
   width: 42px;
   height: 42px;
