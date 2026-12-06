@@ -34,3 +34,5 @@ data/
 
 #Others
 El Toque de Oro.code-workspace
+# Master logo kept locally; public/logo-bg.webp is the tracked source
+/logo_bg.webp

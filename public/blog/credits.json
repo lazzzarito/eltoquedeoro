@@ -1,0 +1,1282 @@
+[
+  {
+    "file": "/blog/cultura-01.webp",
+    "title": "Road Street",
+    "creator": "Negative Space",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/WYR8HIVM8J"
+  },
+  {
+    "file": "/blog/cultura-02.webp",
+    "title": "Street City",
+    "creator": "donterase",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/3QFONGMHT1"
+  },
+  {
+    "file": "/blog/cultura-03.webp",
+    "title": "Yellow vintage car Havana (Unsplash)",
+    "creator": "Wolf Schram wolfbroadcast",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Yellow_vintage_car_Havana_(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-04.webp",
+    "title": "Vintage car driving in Centro Havana (Unsplash)",
+    "creator": "Eva Blue evablue",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Vintage_car_driving_in_Centro_Havana_(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-05.webp",
+    "title": "The Cuban Wave (Unsplash)",
+    "creator": "George Barker barkergb",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Cuban_Wave_(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-06.webp",
+    "title": "Havana, Cuba (Unsplash N20LjgOVWAA)",
+    "creator": "michele spinnato michelespinnato",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Havana,_Cuba_(Unsplash_N20LjgOVWAA).jpg"
+  },
+  {
+    "file": "/blog/cultura-07.webp",
+    "title": "Havana, Cuba (Unsplash Nll7q6ctAG8)",
+    "creator": "SCOTT FLEMING scottfleming",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Havana,_Cuba_(Unsplash_Nll7q6ctAG8).jpg"
+  },
+  {
+    "file": "/blog/cultura-08.webp",
+    "title": "Havana, Cuba (Unsplash 7doA6NtpVSc)",
+    "creator": "Conor Luddy madebyluddy",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Havana,_Cuba_(Unsplash_7doA6NtpVSc).jpg"
+  },
+  {
+    "file": "/blog/cultura-09.webp",
+    "title": "Havana, Cuba (Unsplash oiHMpOha7QI)",
+    "creator": "Linhao Zhang lintaho",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Havana,_Cuba_(Unsplash_oiHMpOha7QI).jpg"
+  },
+  {
+    "file": "/blog/cultura-10.webp",
+    "title": "Castillo de San Carlos de la Cabaña, Havana, Cuba (Unsplash)",
+    "creator": "Edward Bowden edwardbowden",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Castillo_de_San_Carlos_de_la_Caba%C3%B1a,_Havana,_Cuba_(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-11.webp",
+    "title": "Cuban Flag (Unsplash)",
+    "creator": "jonathan buttle-smith jbs",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Cuban_Flag_(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-12.webp",
+    "title": "Vintage car Santiago de Cuba. (Unsplash)",
+    "creator": "Hikersbay Hikersbay hikersbay",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Vintage_car_Santiago_de_Cuba._(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-13.webp",
+    "title": "Vintage car parked in front of old buildings (Unsplash)",
+    "creator": "Darius Soodmand dsoodmand",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Vintage_car_parked_in_front_of_old_buildings_(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-14.webp",
+    "title": "Cuban cigar (Unsplash)",
+    "creator": "hannah cauhepe hannahcauhepe",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Cuban_cigar_(Unsplash).jpg"
+  },
+  {
+    "file": "/blog/cultura-15.webp",
+    "title": "Havana Avenida 26",
+    "creator": "Jan Pešula",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Havana_Avenida_26.jpg"
+  },
+  {
+    "file": "/blog/cultura-16.webp",
+    "title": "Havana residential houses",
+    "creator": "Jan Pešula",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Havana_residential_houses.jpg"
+  },
+  {
+    "file": "/blog/familia-01.webp",
+    "title": "Hands Baby",
+    "creator": "Liane Metzler",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/8J6SO4AGN0"
+  },
+  {
+    "file": "/blog/familia-02.webp",
+    "title": "Baby Hands",
+    "creator": "Bady Qb",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/AUXJX50V26"
+  },
+  {
+    "file": "/blog/familia-03.webp",
+    "title": "Baby Holdinghands",
+    "creator": "Michal Jarmoluk",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/QRVD8NNHOU"
+  },
+  {
+    "file": "/blog/familia-04.webp",
+    "title": "Wedding Marriage",
+    "creator": "Nathan Walker",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/T5ZR7KSJZQ"
+  },
+  {
+    "file": "/blog/familia-05.webp",
+    "title": "Wedding Bride",
+    "creator": "Jeremy Wong",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/KBSWTHYXXH"
+  },
+  {
+    "file": "/blog/familia-06.webp",
+    "title": "Wedding Bride",
+    "creator": "Freestocks.org",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/GI154PSYGF"
+  },
+  {
+    "file": "/blog/familia-07.webp",
+    "title": "Marriage Wedding",
+    "creator": "Eric Alves",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/JB4CPU0LCU"
+  },
+  {
+    "file": "/blog/familia-08.webp",
+    "title": "Wedding Couple",
+    "creator": "Jeremy Wong",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/YJHZWANTEG"
+  },
+  {
+    "file": "/blog/familia-09.webp",
+    "title": "Holdinghand Gold",
+    "creator": "Caroline Veronez",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/0JCM374VAN"
+  },
+  {
+    "file": "/blog/familia-10.webp",
+    "title": "Heart Hands",
+    "creator": "Mayur Gala",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/3DD567FCA3"
+  },
+  {
+    "file": "/blog/joyas-01.webp",
+    "title": "Gold Engagement",
+    "creator": "Melinda Pack",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/WLOODLVWES"
+  },
+  {
+    "file": "/blog/joyas-02.webp",
+    "title": "Gold Watch",
+    "creator": "Ryan McGuire",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/55B759036B"
+  },
+  {
+    "file": "/blog/joyas-03.webp",
+    "title": "Gold Watch",
+    "creator": "Mitchel Lensink",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/WIF2X48TBC"
+  },
+  {
+    "file": "/blog/joyas-04.webp",
+    "title": "Shiny Gold",
+    "creator": "Birch Landing Home",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/TQQWZH7SPP"
+  },
+  {
+    "file": "/blog/joyas-05.webp",
+    "title": "Hand Jewelry",
+    "creator": "Kristin Hardwick",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/VHIX76K7EH"
+  },
+  {
+    "file": "/blog/joyas-06.webp",
+    "title": "Earrings Jewelry",
+    "creator": "Petar Petkovski",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/VHYI45MIFN"
+  },
+  {
+    "file": "/blog/joyas-07.webp",
+    "title": "Hands Rings",
+    "creator": "Brooke Cagle",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/6UB9F6E2HT"
+  },
+  {
+    "file": "/blog/joyas-08.webp",
+    "title": "Wedding Rings",
+    "creator": "Rickopan",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/KH7YRRTVTS"
+  },
+  {
+    "file": "/blog/joyas-09.webp",
+    "title": "Wedding Rings",
+    "creator": "Birch Landing Home",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/C1ZAW5IMSC"
+  },
+  {
+    "file": "/blog/joyas-10.webp",
+    "title": "Pearls Jewels",
+    "creator": "Daria Nepriakhina",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/DFD730528A"
+  },
+  {
+    "file": "/blog/joyas-11.webp",
+    "title": "Diamond Ring",
+    "creator": "Anne Edgar",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/V6XSRDWN2G"
+  },
+  {
+    "file": "/blog/joyas-12.webp",
+    "title": "Crown Tiara",
+    "creator": "Kristin Hardwick",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/K1FZDLH906"
+  },
+  {
+    "file": "/blog/joyas-13.webp",
+    "title": "Woman Adult",
+    "creator": "Christian Mackie",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/UIOVMDUXOM"
+  },
+  {
+    "file": "/blog/joyas-14.webp",
+    "title": "Hands Ring",
+    "creator": "Drew Hays",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/S5UT5T2IE3"
+  },
+  {
+    "file": "/blog/joyas-15.webp",
+    "title": "Necklace Chain",
+    "creator": "Snufkin",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/B3FWPBJURM"
+  },
+  {
+    "file": "/blog/joyas-16.webp",
+    "title": "Sell Necklace",
+    "creator": "Roman Kraft",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/I0WT02XXYU"
+  },
+  {
+    "file": "/blog/joyas-17.webp",
+    "title": "Bracelet Forest",
+    "creator": "Jonas Svidras",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/RNURXWM3MN"
+  },
+  {
+    "file": "/blog/joyas-18.webp",
+    "title": "Bracelet Accessory",
+    "creator": "Jessica Monte",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/M689PZ98VY"
+  },
+  {
+    "file": "/blog/joyas-19.webp",
+    "title": "Rings",
+    "creator": "Jay Mantri",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/7A4B032253"
+  },
+  {
+    "file": "/blog/joyas-20.webp",
+    "title": "Silver Watch",
+    "creator": "Jens Kreuter",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/4F9UDG0I8Q"
+  },
+  {
+    "file": "/blog/joyas-21.webp",
+    "title": "Valentine'Sday Ring",
+    "creator": "Ylanite Koppens",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/2FLTMVWAVE"
+  },
+  {
+    "file": "/blog/joyas-22.webp",
+    "title": "Pinkrose Silver",
+    "creator": "Jess Watters",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/AB55BXZIXF"
+  },
+  {
+    "file": "/blog/joyas-23.webp",
+    "title": "Diamond Rose",
+    "creator": "Bango Renders",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/YHQSSBCLU9"
+  },
+  {
+    "file": "/blog/joyas-24.webp",
+    "title": "Watch Fashion",
+    "creator": "Frank Park",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/4O94P417GK"
+  },
+  {
+    "file": "/blog/joyas-25.webp",
+    "title": "Watch Clock",
+    "creator": "Ricky Kharawala",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/ANMTHDGHGJ"
+  },
+  {
+    "file": "/blog/joyas-26.webp",
+    "title": "Watch Hands",
+    "creator": "Paulina Lohunko",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/U4EOB3QN5X"
+  },
+  {
+    "file": "/blog/joyas-27.webp",
+    "title": "Apple Watch",
+    "creator": "One Idea LLC",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/6EMBFCXU0J"
+  },
+  {
+    "file": "/blog/joyas-28.webp",
+    "title": "Vintage Clock",
+    "creator": "Jiyeon Park",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/EIW9MO2ZFG"
+  },
+  {
+    "file": "/blog/joyas-29.webp",
+    "title": "Diamond Gems",
+    "creator": "Beauty and Fashion",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/7HKWIHL9FL"
+  },
+  {
+    "file": "/blog/joyas-30.webp",
+    "title": "Gold Pattern",
+    "creator": "Leeroy",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/CA7B4D0A9A"
+  },
+  {
+    "file": "/blog/joyas-31.webp",
+    "title": "Abstract Gold",
+    "creator": "Birch Landing Home",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/PXW2JVFCW8"
+  },
+  {
+    "file": "/blog/joyas-32.webp",
+    "title": "Silver Gold",
+    "creator": "Birch Landing Home",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/UYXUME7MJV"
+  },
+  {
+    "file": "/blog/joyas-33.webp",
+    "title": "Gold Statue",
+    "creator": "Samuel Zeller",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/G9OLUPELXA"
+  },
+  {
+    "file": "/blog/joyas-34.webp",
+    "title": "Gold necklace with emerald and variscite beads MET DP208005",
+    "creator": "Wikimedia Commons",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_necklace_with_emerald_and_variscite_beads_MET_DP208005.jpg"
+  },
+  {
+    "file": "/blog/joyas-35.webp",
+    "title": "Necklace, chain MET SF2213969",
+    "creator": "Wikimedia Commons",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Necklace,_chain_MET_SF2213969.jpg"
+  },
+  {
+    "file": "/blog/joyas-36.webp",
+    "title": "Gold nameplate necklaces",
+    "creator": "Sallyboy's Knowledge",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_nameplate_necklaces.jpg"
+  },
+  {
+    "file": "/blog/joyas-37.webp",
+    "title": "Gold bracelet MET DT333008edited3",
+    "creator": "Wikimedia Commons",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_bracelet_MET_DT333008edited3.jpg"
+  },
+  {
+    "file": "/blog/joyas-38.webp",
+    "title": "Gold Bracelet MET DP374190",
+    "creator": "Wikimedia Commons",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_Bracelet_MET_DP374190.jpg"
+  },
+  {
+    "file": "/blog/joyas-39.webp",
+    "title": "Gold ring-shaped pendant",
+    "creator": "Unknown authorUnknown author",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_ring-shaped_pendant.jpg"
+  },
+  {
+    "file": "/blog/joyas-40.webp",
+    "title": "Gold ring MET DP109248",
+    "creator": "Wikimedia Commons",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_ring_MET_DP109248.jpg"
+  },
+  {
+    "file": "/blog/joyas-41.webp",
+    "title": "The Longest Pearl Necklace in the World",
+    "creator": "Miyuki Meinaka",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Longest_Pearl_Necklace_in_the_World.jpg"
+  },
+  {
+    "file": "/blog/mercado-01.webp",
+    "title": "Shop Store",
+    "creator": "Mike Petrucci",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/I93PW8NE0F"
+  },
+  {
+    "file": "/blog/mercado-02.webp",
+    "title": "Closed Store",
+    "creator": "Ryan McGuire",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/29654DFF30"
+  },
+  {
+    "file": "/blog/mercado-03.webp",
+    "title": "Stores Shops",
+    "creator": "Leeroy",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/D7C444D653"
+  },
+  {
+    "file": "/blog/mercado-04.webp",
+    "title": "Antiques Shops",
+    "creator": "Skitter Photo",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/E64E613130"
+  },
+  {
+    "file": "/blog/mercado-05.webp",
+    "title": "Window Shopping",
+    "creator": "Bruce Mars",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/E1WZHWID6J"
+  },
+  {
+    "file": "/blog/mercado-06.webp",
+    "title": "Market Store",
+    "creator": "Jerry Kiesewetter",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/DO8KTRN3OF"
+  },
+  {
+    "file": "/blog/mercado-07.webp",
+    "title": "Market Bazaar",
+    "creator": "Juan ignacio Tapia",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/LLDXIGFHXM"
+  },
+  {
+    "file": "/blog/mercado-08.webp",
+    "title": "Books Market",
+    "creator": "Suzy Hazelwood",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/UVRPTGPNJ2"
+  },
+  {
+    "file": "/blog/mercado-09.webp",
+    "title": "Woman Shop",
+    "creator": "Burst",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/E1KVAKFMUK"
+  },
+  {
+    "file": "/blog/mercado-10.webp",
+    "title": "Woman Shopping",
+    "creator": "Burst",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/JN0TSD4UG5"
+  },
+  {
+    "file": "/blog/mercado-11.webp",
+    "title": "Streets Roads",
+    "creator": "Daryan Shamkhali",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/SQ0FRS7SG6"
+  },
+  {
+    "file": "/blog/mercado-12.webp",
+    "title": "Sunset Street",
+    "creator": "Loudge",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/61B123B403"
+  },
+  {
+    "file": "/blog/mercado-13.webp",
+    "title": "Street Alley",
+    "creator": "donterase",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/I5NUBCSVEP"
+  },
+  {
+    "file": "/blog/mercado-14.webp",
+    "title": "Streets Roads",
+    "creator": "Kaique Rocha",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/26B1WJAZ0Q"
+  },
+  {
+    "file": "/blog/mercado-15.webp",
+    "title": "Money Currency",
+    "creator": "Skitter Photo",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/WTER880LH2"
+  },
+  {
+    "file": "/blog/mercado-16.webp",
+    "title": "Bills Money",
+    "creator": "Shopify",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/11HX337XXR"
+  },
+  {
+    "file": "/blog/mercado-17.webp",
+    "title": "Euro Coin",
+    "creator": "Michal Jarmoluk",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/GVK5G8BT96"
+  },
+  {
+    "file": "/blog/mercado-18.webp",
+    "title": "Money Euros",
+    "creator": "Martin Vorel",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/WX191DV28C"
+  },
+  {
+    "file": "/blog/mercado-19.webp",
+    "title": "Money Bills",
+    "creator": "Thomas Breher",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/QB5O1HU0QX"
+  },
+  {
+    "file": "/blog/mercado-20.webp",
+    "title": "Money Bills",
+    "creator": "Michal Jarmoluk",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/NLOEI7VJP0"
+  },
+  {
+    "file": "/blog/mercado-21.webp",
+    "title": "Creditcard Money",
+    "creator": "Michal Jarmoluk",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/71MH9ATF4S"
+  },
+  {
+    "file": "/blog/mercado-22.webp",
+    "title": "Clothes Store",
+    "creator": "Pavlo Luchkovski",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/Q2WKRAM2O4"
+  },
+  {
+    "file": "/blog/mercado-23.webp",
+    "title": "Flower Shop",
+    "creator": "Studio 7042",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/IV7EK6TSJS"
+  },
+  {
+    "file": "/blog/mercado-24.webp",
+    "title": "Coffee Shop",
+    "creator": "Jordan Sanchez",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/CYWVWT28TI"
+  },
+  {
+    "file": "/blog/mercado-25.webp",
+    "title": "Book Shop",
+    "creator": "Tuur Tisseghem",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/XDBV4DKSFN"
+  },
+  {
+    "file": "/blog/mercado-26.webp",
+    "title": "Restaurant Store",
+    "creator": "vedanti",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/JQECRTOLPK"
+  },
+  {
+    "file": "/blog/mercado-27.webp",
+    "title": "Books Store",
+    "creator": "Daria Nepriakhina",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/99J7L9CG3P"
+  },
+  {
+    "file": "/blog/mercado-28.webp",
+    "title": "Business agreement handshake at coffee shop",
+    "creator": "rawpixel.com",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Business_agreement_handshake_at_coffee_shop.jpg"
+  },
+  {
+    "file": "/blog/mercado-29.webp",
+    "title": "HANDSHAKE 2016-07-18 (28351919246)",
+    "creator": "EU2016 SK",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:HANDSHAKE_2016-07-18_(28351919246).jpg"
+  },
+  {
+    "file": "/blog/precio-01.webp",
+    "title": "Money Coins",
+    "creator": "Negative Space",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/SDM03P88BO"
+  },
+  {
+    "file": "/blog/precio-02.webp",
+    "title": "Money Coins",
+    "creator": "Negative Space",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/E5RETXVN7R"
+  },
+  {
+    "file": "/blog/precio-03.webp",
+    "title": "Money Coins",
+    "creator": "Steve Buissinne",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/3OEXFDXO6K"
+  },
+  {
+    "file": "/blog/precio-04.webp",
+    "title": "Coins Money",
+    "creator": "Negative Space",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/K21A2RMCI8"
+  },
+  {
+    "file": "/blog/precio-05.webp",
+    "title": "Coins Money",
+    "creator": "Karol Dach",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/VPSD8JT149"
+  },
+  {
+    "file": "/blog/precio-06.webp",
+    "title": "Coins Currency",
+    "creator": "Tim Sullivan",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/TA8GHY1REH"
+  },
+  {
+    "file": "/blog/precio-07.webp",
+    "title": "Coins Cash",
+    "creator": "Shopify",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/O4QDR35HT8"
+  },
+  {
+    "file": "/blog/precio-08.webp",
+    "title": "Money Currency",
+    "creator": "Andrew Pons",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/ITA18FXIBL"
+  },
+  {
+    "file": "/blog/precio-09.webp",
+    "title": "Bills Cash",
+    "creator": "Shopify",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/RG4XMMLSNU"
+  },
+  {
+    "file": "/blog/precio-10.webp",
+    "title": "Dollar Money",
+    "creator": "NeONBRAND",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/HHH84SKFXQ"
+  },
+  {
+    "file": "/blog/precio-11.webp",
+    "title": "Dollar Note",
+    "creator": "Jens Mahnke",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/FMLWVT6KAG"
+  },
+  {
+    "file": "/blog/precio-12.webp",
+    "title": "Piggy Bank",
+    "creator": "Artsy Crafty",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/ZLEVSWFWZC"
+  },
+  {
+    "file": "/blog/precio-13.webp",
+    "title": "Bank Finance",
+    "creator": "Artsy Crafty",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/OLL4BSGLBE"
+  },
+  {
+    "file": "/blog/precio-14.webp",
+    "title": "Stocks Graph",
+    "creator": "50Fish",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/MEDIALY3UV"
+  },
+  {
+    "file": "/blog/precio-15.webp",
+    "title": "Business Working",
+    "creator": "Marc Chouinard",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/PHE63L27S6"
+  },
+  {
+    "file": "/blog/precio-16.webp",
+    "title": "Market Graph",
+    "creator": "energepic.com",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/5T50IEAQHE"
+  },
+  {
+    "file": "/blog/precio-17.webp",
+    "title": "Calculator Numbers",
+    "creator": "Martin Vorel",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/JY874BSKKC"
+  },
+  {
+    "file": "/blog/precio-18.webp",
+    "title": "Calculator Numbers",
+    "creator": "Martin Vorel",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/VVXW9WBTB8"
+  },
+  {
+    "file": "/blog/precio-19.webp",
+    "title": "Calculator Pencil",
+    "creator": "Iryna Tysiak",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/OQ5FRQT0ZR"
+  },
+  {
+    "file": "/blog/precio-20.webp",
+    "title": "Calculator Math",
+    "creator": "Michal Jarmoluk",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/4O9OAU2YJL"
+  },
+  {
+    "file": "/blog/precio-21.webp",
+    "title": "Accounting Finance",
+    "creator": "Wilfred Iven",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/JONMP7TPGK"
+  },
+  {
+    "file": "/blog/precio-22.webp",
+    "title": "Vintage Industrial",
+    "creator": "Ylanite Koppens",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/QGAS6N8M7Y"
+  },
+  {
+    "file": "/blog/precio-23.webp",
+    "title": "Gold Ingots on white background",
+    "creator": "Szaaman",
+    "license": "Public domain",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_Ingots_on_white_background.jpg"
+  },
+  {
+    "file": "/blog/precio-24.webp",
+    "title": "Gold bullion bars",
+    "creator": "Stevebidmead",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_bullion_bars.jpg"
+  },
+  {
+    "file": "/blog/precio-25.webp",
+    "title": "Chip gold bullion bar",
+    "creator": "Kjmonkey",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Chip_gold_bullion_bar.jpg"
+  },
+  {
+    "file": "/blog/precio-26.webp",
+    "title": "Gold bullion 1",
+    "creator": "Szaaman",
+    "license": "Public domain",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Gold_bullion_1.jpg"
+  },
+  {
+    "file": "/blog/precio-27.webp",
+    "title": "Two 20kr gold coins",
+    "creator": "Anonimski",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Two_20kr_gold_coins.png"
+  },
+  {
+    "file": "/blog/precio-28.webp",
+    "title": "24 k gold replica on display at Museums Victoria",
+    "creator": "Jinesh P.S",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:24_k_gold_replica_on_display_at_Museums_Victoria.jpg"
+  },
+  {
+    "file": "/blog/precio-29.webp",
+    "title": "A nugget of gold",
+    "creator": "Samuel Sidney",
+    "license": "Public domain",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:A_nugget_of_gold.png"
+  },
+  {
+    "file": "/blog/precio-30.webp",
+    "title": "Cetate open-pit gold mine",
+    "creator": "István Mihály",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Cetate_open-pit_gold_mine.jpg"
+  },
+  {
+    "file": "/blog/precio-31.webp",
+    "title": "Miner underground at Pumsaint gold mine (1294028)",
+    "creator": "Percy Benzie Abery",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Miner_underground_at_Pumsaint_gold_mine_(1294028).jpg"
+  },
+  {
+    "file": "/blog/seguridad-01.webp",
+    "title": "Safe Vault",
+    "creator": "Leeroy",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/60C35E7502"
+  },
+  {
+    "file": "/blog/seguridad-02.webp",
+    "title": "Chain Links",
+    "creator": "Leeroy",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/AD76394B17"
+  },
+  {
+    "file": "/blog/seguridad-03.webp",
+    "title": "Business Document",
+    "creator": "Daria Nepriakhina",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/AB4F938C85"
+  },
+  {
+    "file": "/blog/seguridad-04.webp",
+    "title": "Pencils Pens",
+    "creator": "Martin Vorel",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/QUDRF9ALH7"
+  },
+  {
+    "file": "/blog/seguridad-05.webp",
+    "title": "Office Work",
+    "creator": "Ch%E2u%20Th%F4ng%20Phan",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/UP9J4EZYNJ"
+  },
+  {
+    "file": "/blog/seguridad-06.webp",
+    "title": "Office Work",
+    "creator": "Ch%E2u%20Th%F4ng%20Phan",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/MTW9DBQA95"
+  },
+  {
+    "file": "/blog/seguridad-07.webp",
+    "title": "Business Man",
+    "creator": "Direct Media",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/PPCJBQW2PL"
+  },
+  {
+    "file": "/blog/seguridad-08.webp",
+    "title": "Fountain Pen",
+    "creator": "Vintage RS",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/CJETOU0HKX"
+  },
+  {
+    "file": "/blog/seguridad-09.webp",
+    "title": "Calendar Diary",
+    "creator": "Jess Watters",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/3FOSIEZDTW"
+  },
+  {
+    "file": "/blog/seguridad-10.webp",
+    "title": "Chains Links",
+    "creator": "Freestocks.org",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/L4CZ9VTR4O"
+  },
+  {
+    "file": "/blog/taller-01.webp",
+    "title": "Tools Workshop",
+    "creator": "Barn Images",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/KD30XPQR0A"
+  },
+  {
+    "file": "/blog/taller-02.webp",
+    "title": "Workshop Industrialdesign",
+    "creator": "Levi Price",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/43JYGRS06H"
+  },
+  {
+    "file": "/blog/taller-03.webp",
+    "title": "Floorplan Workshop",
+    "creator": "JESHOOTS.com",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/N3BPNPN0FY"
+  },
+  {
+    "file": "/blog/taller-04.webp",
+    "title": "Workshop Shed",
+    "creator": "Ariana Prestes",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/49FA273DDD"
+  },
+  {
+    "file": "/blog/taller-05.webp",
+    "title": "Carpenter Workshop",
+    "creator": "James Frid",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/YPM6VH3FCW"
+  },
+  {
+    "file": "/blog/taller-06.webp",
+    "title": "Workshop Wrench",
+    "creator": "The World is a Stage",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/O8DVPXYOIY"
+  },
+  {
+    "file": "/blog/taller-07.webp",
+    "title": "Wrench Sockets",
+    "creator": "Jaroslaw%20Puszczy%u0144ski",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/M07SV6AMBD"
+  },
+  {
+    "file": "/blog/taller-08.webp",
+    "title": "Tools Hammer",
+    "creator": "energepic.com",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/12ZHB0V43M"
+  },
+  {
+    "file": "/blog/taller-09.webp",
+    "title": "Wrench Tools",
+    "creator": "Krzysztof%20Puszczy%u0144ski",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/F91K0WLE2D"
+  },
+  {
+    "file": "/blog/taller-10.webp",
+    "title": "Tools Level",
+    "creator": "Leeroy",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/0AD8F7B5B6"
+  },
+  {
+    "file": "/blog/taller-11.webp",
+    "title": "Tools Supplies",
+    "creator": "Ales Krivec",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/0E83D47E18"
+  },
+  {
+    "file": "/blog/taller-12.webp",
+    "title": "Tools Materials",
+    "creator": "Ales Krivec",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/DB12E2B128"
+  },
+  {
+    "file": "/blog/taller-13.webp",
+    "title": "Crafts Hobby",
+    "creator": "Quino Al",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/UO4VC2M9HP"
+  },
+  {
+    "file": "/blog/taller-14.webp",
+    "title": "Ceramics Pottery",
+    "creator": "Barn Images",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/SWDR6XR7YS"
+  },
+  {
+    "file": "/blog/taller-15.webp",
+    "title": "Traditional watch repairer at work in Goa",
+    "creator": "SerChevalerie",
+    "license": "CC0",
+    "source": "commons",
+    "page": "https://commons.wikimedia.org/wiki/File:Traditional_watch_repairer_at_work_in_Goa.jpg"
+  },
+  {
+    "file": "/blog/tecnologia-01.webp",
+    "title": "Objects Watch",
+    "creator": "Tomasz Bazylinski",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/TM8ZAYA2ZI"
+  },
+  {
+    "file": "/blog/tecnologia-02.webp",
+    "title": "Hands Writing",
+    "creator": "Alejandro Escamilla",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/FE65E51CF9"
+  },
+  {
+    "file": "/blog/tecnologia-03.webp",
+    "title": "Ipad Tablet",
+    "creator": "Marc Chouinard",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/4SGERWWL1U"
+  },
+  {
+    "file": "/blog/tecnologia-04.webp",
+    "title": "Ipad Tablet",
+    "creator": "Wilfred Iven",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/SKGNYY6PK9"
+  },
+  {
+    "file": "/blog/tecnologia-05.webp",
+    "title": "Red Iphone",
+    "creator": "JESHOOTS.com",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/FEHGOK8FNN"
+  },
+  {
+    "file": "/blog/tecnologia-06.webp",
+    "title": "Watch Sunglasses",
+    "creator": "Patryk Dziejma",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/L7K9CWSORY"
+  },
+  {
+    "file": "/blog/tecnologia-07.webp",
+    "title": "Newspaper Magazine",
+    "creator": "Patryk Dziejma",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/FT18I6U09O"
+  },
+  {
+    "file": "/blog/tecnologia-08.webp",
+    "title": "Ecommerce Shopping",
+    "creator": "Negative Space",
+    "license": "cc0",
+    "source": "stocksnap",
+    "page": "https://stocksnap.io/photo/RZWM4T2UAD"
+  }
+]

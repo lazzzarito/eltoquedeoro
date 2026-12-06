@@ -1,7 +1,7 @@
 // Contenido de demostración para el blog. Textos originales, sin plantillas
 // repetidas: cada artículo tiene su propio enfoque y ejemplos.
 
-const img = (n) => `/blog/oro-${String(n).padStart(2, '0')}.svg`;
+import { photosForPost } from '../src/lib/blog-photos.mjs';
 
 function post(slug, title, description, tags, imageNumbers, body, date) {
   return {
@@ -9,7 +9,7 @@ function post(slug, title, description, tags, imageNumbers, body, date) {
     title,
     description,
     tags,
-    images: imageNumbers.map(img),
+    images: photosForPost(tags, imageNumbers.length),
     body: body.trim(),
     date,
     lang: 'es',

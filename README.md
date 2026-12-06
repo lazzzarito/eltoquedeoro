@@ -54,10 +54,19 @@ npm run build     # compila el servidor en dist/
 npm start         # arranca el servidor compilado
 npm run db:migrate
 npm run seed:demo # datos de ejemplo: precios, blog, cuentas y anuncios
+npm run icons     # regenera los iconos PWA desde public/logo-bg.webp
+npm run photos:blog # vuelve a descargar y preparar las fotos del blog
 ```
 
 `seed:demo` restablece la tabla de precios y los anuncios de demostración. En
 producción exige `SEED_DEMO_CONFIRM=1`.
+
+Las fotos del blog viven en `public/blog/` (WebP 1000×667). Son imágenes reales
+CC0 o de dominio público; el crédito y la fuente de cada archivo están en
+`public/blog/credits.json`. `scripts/blog-photo-sources.json` guarda el listado
+de origen y `scripts/fetch-blog-photos.mjs` regenera las imágenes y el manifiesto
+`src/lib/blog-photos.mjs` que asigna una foto distinta a cada artículo según sus
+etiquetas.
 
 ## Variables de entorno
 
@@ -260,10 +269,13 @@ src/
   middleware.js      Sesión y cabeceras de seguridad
 public/
   js/                Gráfico, tema y PWA
-  icons/             Iconos de las dos PWAs
+  icons/             Iconos de las dos PWAs (desde logo-bg.webp)
+  blog/              Fotos reales del blog y credits.json
+  logo-bg.webp       Logo cuadrado con fondo naranja (origen de los iconos)
+  logo-lockup.webp   Recorte del logo para header, footer y preloader
   sw.js
   admin/sw.js
-scripts/             Migración e iconos
+scripts/             Migración, datos, iconos y fotos
 tests/               Pruebas de Node
 legacy/              Implementación anterior, solo referencia
 ```

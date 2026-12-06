@@ -5,12 +5,10 @@
 //
 // Crea cuentas de ejemplo (algunas verificadas), más de 50 anuncios, restablece
 // la tabla de precios al cambio informal de 980 CUP por USD y carga el blog en
-// la base de datos. También genera las ilustraciones SVG de los artículos.
+// la base de datos.
 //
 // En producción exige SEED_DEMO_CONFIRM=1 para evitar ejecuciones accidentales.
 
-import fs from 'node:fs';
-import path from 'node:path';
 import { q, resetDbForTests } from '../src/lib/db/index.js';
 import { config } from '../src/lib/config.js';
 import { KARATS, PROVINCES } from '../src/lib/constants.js';
@@ -456,159 +454,11 @@ async function seedPosts() {
   return { inserted, updated };
 }
 
-/* --------------------------- ilustraciones SVG --------------------------- */
-
-function motif(kind, gold) {
-  switch (kind) {
-    case 'bars':
-      return `
-        <g transform="rotate(-8 600 360)">
-          <rect x="470" y="420" width="260" height="74" rx="12" fill="${gold}" opacity=".9"/>
-          <rect x="506" y="344" width="230" height="68" rx="11" fill="${gold}" opacity=".78"/>
-          <rect x="544" y="274" width="196" height="62" rx="10" fill="${gold}" opacity=".62"/>
-        </g>`;
-    case 'ring':
-      return `
-        <circle cx="600" cy="350" r="152" fill="none" stroke="${gold}" stroke-width="34"/>
-        <path d="M600 120 L548 196 L600 246 L652 196 Z" fill="${gold}" opacity=".85"/>
-        <circle cx="600" cy="350" r="176" fill="none" stroke="${gold}" stroke-width="2" opacity=".3"/>`;
-    case 'chain':
-      return `
-        <g fill="none" stroke="${gold}" stroke-width="17" stroke-linecap="round">
-          <ellipse cx="430" cy="350" rx="92" ry="58" transform="rotate(-18 430 350)"/>
-          <ellipse cx="600" cy="330" rx="92" ry="58"/>
-          <ellipse cx="770" cy="350" rx="92" ry="58" transform="rotate(18 770 350)"/>
-        </g>`;
-    case 'scale':
-      return `
-        <g stroke="${gold}" stroke-width="14" stroke-linecap="round" fill="none">
-          <path d="M600 200 V486"/>
-          <path d="M444 246 H756"/>
-          <path d="M600 486 H520 M600 486 H680"/>
-          <path d="M444 246 L392 352 H496 Z" fill="${gold}" fill-opacity=".22"/>
-          <path d="M756 246 L704 352 H808 Z" fill="${gold}" fill-opacity=".22"/>
-        </g>`;
-    case 'coin':
-      return `
-        <circle cx="600" cy="348" r="150" fill="none" stroke="${gold}" stroke-width="18"/>
-        <circle cx="600" cy="348" r="112" fill="none" stroke="${gold}" stroke-width="3" opacity=".55"/>
-        <path d="M600 278 L626 330 L684 338 L642 378 L652 436 L600 408 L548 436 L558 378 L516 338 L574 330 Z" fill="${gold}" opacity=".85"/>`;
-    case 'mine':
-      return `
-        <g stroke="${gold}" stroke-width="16" stroke-linecap="round" fill="none">
-          <path d="M452 520 L706 214"/>
-          <path d="M616 168 C664 150 726 166 754 218 C706 204 666 218 640 248"/>
-          <path d="M500 470 L470 540 M540 424 L510 494"/>
-        </g>`;
-    case 'furnace':
-      return `
-        <path d="M600 150 C650 230 696 268 696 344 C696 418 654 472 600 500 C546 472 504 418 504 344 C504 300 522 274 548 240 C552 300 574 318 584 328 C606 292 606 240 600 150 Z" fill="${gold}" opacity=".82"/>
-        <rect x="404" y="500" width="392" height="58" rx="18" fill="${gold}" opacity=".3"/>`;
-    case 'loupe':
-      return `
-        <circle cx="554" cy="330" r="126" fill="none" stroke="${gold}" stroke-width="22"/>
-        <path d="M646 422 L760 536" stroke="${gold}" stroke-width="34" stroke-linecap="round"/>
-        <circle cx="554" cy="330" r="54" fill="${gold}" opacity=".35"/>`;
-    case 'safe':
-      return `
-        <rect x="428" y="218" width="344" height="316" rx="26" fill="none" stroke="${gold}" stroke-width="20"/>
-        <circle cx="600" cy="376" r="92" fill="none" stroke="${gold}" stroke-width="14"/>
-        <path d="M600 284 V376 L658 414" stroke="${gold}" stroke-width="12" stroke-linecap="round"/>
-        <path d="M468 470 H732" stroke="${gold}" stroke-width="8" opacity=".45"/>`;
-    case 'hands':
-      return `
-        <g fill="${gold}" opacity=".8">
-          <path d="M394 470 C420 382 468 330 520 308 C540 300 558 312 552 332 C548 346 530 356 512 366 C548 350 576 350 588 364 C598 376 586 392 566 400 C588 398 604 406 604 420 C604 438 580 446 554 450 C572 456 578 468 568 480 C552 500 510 504 476 500 Z"/>
-          <path d="M806 470 C780 382 732 330 680 308 C660 300 642 312 648 332 C652 346 670 356 688 366 C652 350 624 350 612 364 C602 376 614 392 634 400 C612 398 596 406 596 420 C596 438 620 446 646 450 C628 456 622 468 632 480 C648 500 690 504 724 500 Z"/>
-        </g>`;
-    case 'chart':
-      return `
-        <g stroke="${gold}" stroke-width="12" stroke-linecap="round">
-          <path d="M420 500 V236 M420 500 H790" opacity=".45"/>
-          <path d="M462 452 V360 M534 452 V312 M606 452 V346 M678 452 V268 M750 452 V212" stroke-width="42" opacity=".72"/>
-          <path d="M456 372 L542 320 L624 340 L710 262 L766 218" stroke-width="10" fill="none"/>
-        </g>`;
-    case 'certificate':
-      return `
-        <rect x="432" y="188" width="336" height="360" rx="18" fill="none" stroke="${gold}" stroke-width="14"/>
-        <path d="M488 272 H712 M488 326 H712 M488 380 H640" stroke="${gold}" stroke-width="10" stroke-linecap="round" opacity=".55"/>
-        <circle cx="680" cy="472" r="52" fill="${gold}" opacity=".78"/>
-        <path d="M660 544 L680 502 L700 544" fill="${gold}" opacity=".6"/>`;
-    default:
-      return `<circle cx="600" cy="350" r="140" fill="${gold}" opacity=".7"/>`;
-  }
-}
-
-function blogSvg(index) {
-  const kinds = [
-    'bars',
-    'ring',
-    'chain',
-    'scale',
-    'coin',
-    'mine',
-    'furnace',
-    'loupe',
-    'safe',
-    'hands',
-    'chart',
-    'certificate',
-  ];
-  const kind = kinds[(index - 1) % kinds.length];
-  const id = String(index).padStart(2, '0');
-  const gold = '#e9c46a';
-  const rotate = ((index * 37) % 40) - 20;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Ilustración de oro y mercado">
-  <defs>
-    <linearGradient id="bg${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#101014"/>
-      <stop offset=".55" stop-color="#17130d"/>
-      <stop offset="1" stop-color="#0a0a0c"/>
-    </linearGradient>
-    <radialGradient id="glow${id}" cx=".5" cy=".42" r=".6">
-      <stop offset="0" stop-color="#e9c46a" stop-opacity=".22"/>
-      <stop offset=".65" stop-color="#e9c46a" stop-opacity=".05"/>
-      <stop offset="1" stop-color="#e9c46a" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="gold${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f7e3a1"/>
-      <stop offset=".45" stop-color="#e9c46a"/>
-      <stop offset="1" stop-color="#a97a1e"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="675" fill="url(#bg${id})"/>
-  <rect width="1200" height="675" fill="url(#glow${id})"/>
-  <g opacity=".16" stroke="${gold}" fill="none">
-    <circle cx="1050" cy="120" r="180"/>
-    <circle cx="120" cy="600" r="230"/>
-    <path d="M0 560 C180 500 320 620 500 560 S820 500 1200 580"/>
-  </g>
-  <g transform="rotate(${rotate} 600 350)" opacity=".92">
-    ${motif(kind, `url(#gold${id})`)}
-  </g>
-  <text x="64" y="608" fill="#f3e9d2" font-family="Georgia, 'Times New Roman', serif" font-size="40" letter-spacing="2">El Toque de Oro</text>
-  <text x="66" y="642" fill="#a99a7a" font-family="Arial, Helvetica, sans-serif" font-size="19" letter-spacing="5">MERCADO DEL ORO EN CUBA</text>
-</svg>
-`;
-}
-
-function writeBlogImages() {
-  const dir = path.resolve(process.cwd(), 'public', 'blog');
-  fs.mkdirSync(dir, { recursive: true });
-  for (let i = 1; i <= 12; i += 1) {
-    const name = `oro-${String(i).padStart(2, '0')}.svg`;
-    fs.writeFileSync(path.join(dir, name), blogSvg(i), 'utf8');
-  }
-  return dir;
-}
-
 async function main() {
   const userIds = await seedUsers();
   const seeds = await resetPrices();
   const listingCount = await resetListings(userIds, seeds);
   const posts = await seedPosts();
-  const imageDir = writeBlogImages();
 
   const totalPosts = Number(
     (await q.get("SELECT COUNT(*) AS n FROM posts WHERE status = 'published'"))?.n || 0,
@@ -627,7 +477,6 @@ async function main() {
   console.log(
     `- Blog: ${posts.inserted} nuevos, ${posts.updated} actualizados (total publicado: ${totalPosts})`,
   );
-  console.log(`- Ilustraciones: ${imageDir}`);
   console.log(`- Base de datos: ${config.dbDriver === 'mysql' ? 'MySQL' : config.dataDir}`);
 }
 
