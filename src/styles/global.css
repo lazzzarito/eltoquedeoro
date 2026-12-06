@@ -1690,7 +1690,6 @@ body.ticker-pinned .site-header .ticker-track {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-2);
-  background: var(--surface-2);
   font-weight: 700;
 }
 
@@ -1716,6 +1715,7 @@ body.ticker-pinned .site-header .ticker-track {
   align-items: center;
   gap: 10px;
   font-weight: 700;
+  color: var(--k-color, var(--gold));
 }
 
 .karat-dot {
@@ -2505,6 +2505,34 @@ body.ticker-pinned .site-header .ticker-track {
 
 .footer-grid a:hover {
   color: var(--gold);
+}
+
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.footer-social a:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface-2);
 }
 
 .footer-bottom {

@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { t, localePath } from '../lib/i18n.js';
 
 interface Props {
@@ -6,6 +7,12 @@ interface Props {
 }
 const { lang } = Astro.props;
 const year = new Date().getFullYear();
+
+const socials = [
+  { label: 'Facebook', href: 'https://www.facebook.com/eltoquedeorocom', icon: 'facebook' },
+  { label: 'Instagram', href: 'https://www.instagram.com/eltoquedeorocom', icon: 'instagram' },
+  { label: 'WhatsApp', href: 'mailto:hola@eltoquedeoro.com', icon: 'whatsapp' },
+];
 ---
 
 <footer class="site-footer">
@@ -19,6 +26,22 @@ const year = new Date().getFullYear();
           <span>El Toque de Oro<small>{lang === 'en' ? 'Gold price in Cuba' : 'Precio del oro en Cuba'}</small></span>
         </a>
         <p class="muted small" style="margin-top:14px;max-width:32ch">{t(lang, 'footer.tagline')}</p>
+        <div class="footer-social">
+          {
+            socials.map((social) => (
+              <a
+                href={social.href}
+                aria-label={social.label}
+                title={social.label}
+                target={social.href.startsWith('http') ? '_blank' : undefined}
+                rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                <Icon name={social.icon} size={17} />
+                <span>{social.label}</span>
+              </a>
+            ))
+          }
+        </div>
       </div>
       <div>
         <h3>{lang === 'en' ? 'Gold' : 'Oro'}</h3>
@@ -42,7 +65,6 @@ const year = new Date().getFullYear();
           <li><a href={localePath(lang, '/privacidad')}>{t(lang, 'footer.privacy')}</a></li>
           <li><a href={localePath(lang, '/terminos')}>{t(lang, 'footer.terms')}</a></li>
           <li><a href={localePath(lang, '/contacto')}>{t(lang, 'footer.contact')}</a></li>
-          <li><a href="/admin">{lang === 'en' ? 'Admin' : 'Administración'}</a></li>
         </ul>
       </div>
     </div>
