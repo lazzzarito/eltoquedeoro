@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { t } from '../lib/i18n.js';
+import { PROVINCES, provinceLabel } from '../lib/constants.js';
 
 interface Props {
   lang: 'es' | 'en';
@@ -8,21 +9,59 @@ interface Props {
 }
 const { lang, user } = Astro.props;
 const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
+const provinceOptions = PROVINCES.map((province) => ({
+  value: province,
+  label: provinceLabel(province, lang),
+}));
 const copy = {
   sending: t(lang, 'auth.sending'),
-  send: t(lang, 'auth.send'),
+  sendCode: t(lang, 'auth.sendCode'),
   verifying: t(lang, 'auth.verifying'),
   verify: t(lang, 'auth.verify'),
+  loggingIn: t(lang, 'auth.loggingIn'),
+  loginAction: t(lang, 'auth.loginAction'),
+  registering: t(lang, 'auth.registering'),
+  registerAction: t(lang, 'auth.registerAction'),
+  forgotAction: t(lang, 'auth.forgotAction'),
+  resetAction: t(lang, 'auth.resetAction'),
   resend: t(lang, 'auth.resend'),
   resendIn: t(lang, 'auth.resendIn'),
   devCode: t(lang, 'auth.devCode'),
-  codeSubtitle: t(lang, 'auth.codeSubtitle'),
-  title: t(lang, 'auth.title'),
-  subtitle: t(lang, 'auth.subtitle'),
+  codeHelp: t(lang, 'auth.codeHelp'),
+  codeTitle: {
+    login: t(lang, 'auth.codeTitle.login'),
+    register: t(lang, 'auth.codeTitle.register'),
+  },
+  codeSubtitle: {
+    login: t(lang, 'auth.codeSubtitle.login'),
+    register: t(lang, 'auth.codeSubtitle.register'),
+  },
+  loginTitle: t(lang, 'auth.loginTitle'),
+  loginSubtitle: t(lang, 'auth.loginSubtitle'),
+  registerTitle: t(lang, 'auth.registerTitle'),
+  registerSubtitle: t(lang, 'auth.registerSubtitle'),
+  forgotTitle: t(lang, 'auth.forgotTitle'),
+  forgotSubtitle: t(lang, 'auth.forgotSubtitle'),
+  resetTitle: t(lang, 'auth.resetTitle'),
+  resetSubtitle: t(lang, 'auth.resetSubtitle'),
   saved: t(lang, 'auth.saved'),
+  showPassword: t(lang, 'auth.showPassword'),
+  hidePassword: t(lang, 'auth.hidePassword'),
+  pushEnabled: t(lang, 'auth.pushEnabled'),
+  pushUnsupported: t(lang, 'auth.pushUnsupported'),
   errorGeneric: t(lang, 'auth.error.generic'),
+  passwordMismatch: t(lang, 'auth.error.password_mismatch'),
   errors: {
     invalid_email: t(lang, 'auth.error.invalid_email'),
+    invalid_credentials: t(lang, 'auth.error.invalid_credentials'),
+    email_unverified: t(lang, 'auth.error.email_unverified'),
+    email_taken: t(lang, 'auth.error.email_taken'),
+    invalid_name: t(lang, 'auth.error.invalid_name'),
+    invalid_whatsapp: t(lang, 'auth.error.invalid_whatsapp'),
+    invalid_province: t(lang, 'auth.error.invalid_province'),
+    password_too_short: t(lang, 'auth.error.password_too_short'),
+    password_too_long: t(lang, 'auth.error.password_too_long'),
+    invalid_photo: t(lang, 'auth.error.invalid_photo'),
     rate_limited: t(lang, 'auth.error.rate_limited'),
     code_invalid: t(lang, 'auth.error.code_invalid'),
     code_expired: t(lang, 'auth.error.code_expired'),
@@ -35,18 +74,123 @@ const copy = {
 const copyJson = JSON.stringify(copy);
 ---
 
-<dialog id="auth-modal" class="modal" data-copy={copyJson} data-lang={lang} aria-labelledby="auth-modal-title">
+<dialog id="auth-modal" class="modal auth-modal" data-copy={copyJson} data-lang={lang} aria-labelledby="auth-modal-title">
   <div class="modal-head">
     <div>
-      <h2 id="auth-modal-title" data-auth-title>{t(lang, 'auth.title')}</h2>
-      <p data-auth-subtitle>{t(lang, 'auth.subtitle')}</p>
+      <h2 id="auth-modal-title" data-auth-title>{t(lang, 'auth.loginTitle')}</h2>
+      <p data-auth-subtitle>{t(lang, 'auth.loginSubtitle')}</p>
     </div>
     <button class="btn btn-icon btn-ghost modal-close" type="button" data-close aria-label={t(lang, 'common.close')}>
       <Icon name="x" />
     </button>
   </div>
   <div class="modal-body">
-    <form class="auth-step" data-step="email" novalidate>
+    <div class="auth-tabs" data-tabs role="tablist" aria-label={t(lang, 'auth.tabsLabel')}>
+      <button class="auth-tab" type="button" role="tab" data-tab="login" aria-selected="true">
+        {t(lang, 'auth.tab.login')}
+      </button>
+      <button class="auth-tab" type="button" role="tab" data-tab="register" aria-selected="false">
+        {t(lang, 'auth.tab.register')}
+      </button>
+    </div>
+
+    <form class="auth-step" data-step="login" novalidate>
+      <label class="field">
+        <span>{t(lang, 'auth.emailLabel')}</span>
+        <input class="input" type="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required />
+      </label>
+      <div class="field">
+        <span>{t(lang, 'auth.passwordLabel')}</span>
+        <div class="auth-password">
+          <input class="input" type="password" name="password" autocomplete="current-password" required />
+          <button class="auth-reveal" type="button" data-reveal aria-label={t(lang, 'auth.showPassword')} aria-pressed="false">
+            <Icon name="eye" size={18} />
+          </button>
+        </div>
+      </div>
+      <p class="auth-error" data-error role="alert"></p>
+      <button class="btn btn-primary" type="submit" data-submit>
+        <Icon name="lock" anim="pulse" />
+        <span data-label>{t(lang, 'auth.loginAction')}</span>
+      </button>
+      <div class="auth-links">
+        <button class="auth-link" type="button" data-forgot>{t(lang, 'auth.forgot')}</button>
+      </div>
+      <p class="auth-switch">
+        {t(lang, 'auth.switchToRegister')}{' '}
+        <button class="auth-link" type="button" data-goto-register>{t(lang, 'auth.tab.register')}</button>
+      </p>
+    </form>
+
+    <form class="auth-step" data-step="register" hidden novalidate>
+      <label class="field">
+        <span>{t(lang, 'auth.name')}</span>
+        <input class="input" type="text" name="name" maxlength="80" autocomplete="name" placeholder={t(lang, 'auth.namePlaceholder')} required />
+      </label>
+      <label class="field">
+        <span>{t(lang, 'auth.emailLabel')}</span>
+        <input class="input" type="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required />
+      </label>
+      <label class="field">
+        <span>{t(lang, 'auth.whatsapp')}</span>
+        <input class="input" type="tel" name="whatsapp" maxlength="32" inputmode="tel" placeholder="+53 5 123 4567" autocomplete="tel" required />
+      </label>
+      <label class="field">
+        <span>{t(lang, 'auth.provinceLabel')}</span>
+        <select class="select" name="province" required>
+          <option value="">{t(lang, 'auth.provincePlaceholder')}</option>
+          {provinceOptions.map((province) => <option value={province.value}>{province.label}</option>)}
+        </select>
+      </label>
+      <div class="field">
+        <span>{t(lang, 'auth.passwordLabel')}</span>
+        <div class="auth-password">
+          <input class="input" type="password" name="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+          <button class="auth-reveal" type="button" data-reveal aria-label={t(lang, 'auth.showPassword')} aria-pressed="false">
+            <Icon name="eye" size={18} />
+          </button>
+        </div>
+        <p class="auth-help">{t(lang, 'auth.passwordHint')}</p>
+      </div>
+      <div class="field">
+        <span>{t(lang, 'auth.confirmLabel')}</span>
+        <div class="auth-password">
+          <input class="input" type="password" name="confirm" autocomplete="new-password" maxlength="128" required />
+          <button class="auth-reveal" type="button" data-reveal aria-label={t(lang, 'auth.showPassword')} aria-pressed="false">
+            <Icon name="eye" size={18} />
+          </button>
+        </div>
+      </div>
+      <p class="auth-error" data-error role="alert"></p>
+      <button class="btn btn-primary" type="submit" data-submit>
+        <Icon name="user" anim="float" />
+        <span data-label>{t(lang, 'auth.registerAction')}</span>
+      </button>
+      <p class="auth-switch">
+        {t(lang, 'auth.switchToLogin')}{' '}
+        <button class="auth-link" type="button" data-goto-login>{t(lang, 'auth.tab.login')}</button>
+      </p>
+    </form>
+
+    <form class="auth-step" data-step="code" hidden novalidate>
+      <label class="field">
+        <span>{t(lang, 'auth.codeLabel')}</span>
+        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z0-9]{6,8}" required aria-describedby="auth-code-help" />
+      </label>
+      <p class="small muted" id="auth-code-help">{t(lang, 'auth.codeHelp')}</p>
+      <p class="auth-dev" data-dev hidden></p>
+      <p class="auth-error" data-error role="alert"></p>
+      <button class="btn btn-primary" type="submit" data-submit>
+        <Icon name="check" anim="draw" />
+        <span data-label>{t(lang, 'auth.verify')}</span>
+      </button>
+      <div class="auth-links">
+        <button class="btn btn-ghost btn-sm" type="button" data-resend>{t(lang, 'auth.resend')}</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-change>{t(lang, 'auth.changeEmail')}</button>
+      </div>
+    </form>
+
+    <form class="auth-step" data-step="forgot" hidden novalidate>
       <label class="field">
         <span>{t(lang, 'auth.emailLabel')}</span>
         <input class="input" type="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required />
@@ -54,27 +198,42 @@ const copyJson = JSON.stringify(copy);
       <p class="auth-error" data-error role="alert"></p>
       <button class="btn btn-primary" type="submit" data-submit>
         <Icon name="send" anim="float" />
-        <span data-label>{t(lang, 'auth.send')}</span>
+        <span data-label>{t(lang, 'auth.forgotAction')}</span>
       </button>
+      <button class="auth-link auth-back" type="button" data-back>{t(lang, 'auth.backToLogin')}</button>
     </form>
 
-    <form class="auth-step" data-step="code" hidden novalidate>
-      <p class="muted small" data-code-subtitle></p>
+    <form class="auth-step" data-step="reset" hidden novalidate>
       <label class="field">
         <span>{t(lang, 'auth.codeLabel')}</span>
-        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z0-9]{6,8}" required aria-describedby="auth-code-help" />
+        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z0-9]{6,8}" required />
       </label>
-      <p class="small muted" id="auth-code-help">{lang === 'en' ? '6 characters: letters and numbers.' : '6 caracteres: letras y números.'}</p>
       <p class="auth-dev" data-dev hidden></p>
+      <div class="field">
+        <span>{t(lang, 'auth.passwordLabel')}</span>
+        <div class="auth-password">
+          <input class="input" type="password" name="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+          <button class="auth-reveal" type="button" data-reveal aria-label={t(lang, 'auth.showPassword')} aria-pressed="false">
+            <Icon name="eye" size={18} />
+          </button>
+        </div>
+        <p class="auth-help">{t(lang, 'auth.passwordHint')}</p>
+      </div>
+      <div class="field">
+        <span>{t(lang, 'auth.confirmLabel')}</span>
+        <div class="auth-password">
+          <input class="input" type="password" name="confirm" autocomplete="new-password" maxlength="128" required />
+          <button class="auth-reveal" type="button" data-reveal aria-label={t(lang, 'auth.showPassword')} aria-pressed="false">
+            <Icon name="eye" size={18} />
+          </button>
+        </div>
+      </div>
       <p class="auth-error" data-error role="alert"></p>
       <button class="btn btn-primary" type="submit" data-submit>
         <Icon name="lock" anim="pulse" />
-        <span data-label>{t(lang, 'auth.verify')}</span>
+        <span data-label>{t(lang, 'auth.resetAction')}</span>
       </button>
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-ghost btn-sm" type="button" data-resend>{t(lang, 'auth.resend')}</button>
-        <button class="btn btn-ghost btn-sm" type="button" data-change>{t(lang, 'auth.changeEmail')}</button>
-      </div>
+      <button class="auth-link auth-back" type="button" data-back>{t(lang, 'auth.backToLogin')}</button>
     </form>
   </div>
 </dialog>
@@ -110,6 +269,17 @@ const copyJson = JSON.stringify(copy);
           <label class="field">
             <span>{t(lang, 'auth.whatsapp')}</span>
             <input class="input" name="whatsapp" maxlength="32" value={user.whatsapp || ''} inputmode="tel" placeholder="+53 5 123 4567" autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span>{t(lang, 'auth.provinceLabel')}</span>
+            <select class="select" name="province">
+              <option value="">{t(lang, 'auth.provincePlaceholder')}</option>
+              {provinceOptions.map((province) => (
+                <option value={province.value} selected={user.province === province.value}>
+                  {province.label}
+                </option>
+              ))}
+            </select>
           </label>
           <label class="field">
             <span>{t(lang, 'auth.photo')}</span>
@@ -169,15 +339,30 @@ const copyJson = JSON.stringify(copy);
   if (!dialog) throw new Error('auth modal missing');
 
   const copy = JSON.parse(dialog.dataset.copy || '{}');
-  const emailStep = dialog.querySelector<HTMLFormElement>('[data-step="email"]')!;
-  const codeStep = dialog.querySelector<HTMLFormElement>('[data-step="code"]')!;
-  const emailInput = emailStep.querySelector<HTMLInputElement>('input[name="email"]')!;
-  const codeInput = codeStep.querySelector<HTMLInputElement>('input[name="code"]')!;
-  const codeSubtitle = codeStep.querySelector<HTMLElement>('[data-code-subtitle]')!;
-  const devBox = codeStep.querySelector<HTMLElement>('[data-dev]')!;
   const title = dialog.querySelector<HTMLElement>('[data-auth-title]')!;
   const subtitle = dialog.querySelector<HTMLElement>('[data-auth-subtitle]')!;
+  const tabs = dialog.querySelector<HTMLElement>('[data-tabs]')!;
+  const steps: Record<string, HTMLFormElement> = {};
+  dialog.querySelectorAll<HTMLFormElement>('[data-step]').forEach((form) => {
+    steps[form.dataset.step || ''] = form;
+  });
+
+  const loginStep = steps.login;
+  const registerStep = steps.register;
+  const codeStep = steps.code;
+  const forgotStep = steps.forgot;
+  const resetStep = steps.reset;
+
+  const loginEmail = loginStep.querySelector<HTMLInputElement>('input[name="email"]')!;
+  const registerEmail = registerStep.querySelector<HTMLInputElement>('input[name="email"]')!;
+  const forgotEmail = forgotStep.querySelector<HTMLInputElement>('input[name="email"]')!;
+  const codeInput = codeStep.querySelector<HTMLInputElement>('input[name="code"]')!;
+  const resetCode = resetStep.querySelector<HTMLInputElement>('input[name="code"]')!;
+  const devBox = codeStep.querySelector<HTMLElement>('[data-dev]')!;
+  const resetDevBox = resetStep.querySelector<HTMLElement>('[data-dev]')!;
+
   let activeEmail = '';
+  let activePurpose: 'login' | 'register' = 'login';
   let resendUntil = 0;
   let timer: number | undefined;
 
@@ -190,29 +375,71 @@ const copyJson = JSON.stringify(copy);
     if (node) node.textContent = message;
   }
 
+  function clearErrors() {
+    dialog!.querySelectorAll<HTMLElement>('[data-error]').forEach((node) => {
+      node.textContent = '';
+    });
+  }
+
   function busy(button: HTMLButtonElement, on: boolean, text: string) {
     button.disabled = on;
     const label = button.querySelector<HTMLElement>('[data-label]');
     if (label) label.textContent = text;
   }
 
-  function showEmail() {
-    emailStep.hidden = false;
-    codeStep.hidden = true;
-    title.textContent = copy.title;
-    subtitle.textContent = copy.subtitle;
+  function heading(titleText: string, subtitleText: string) {
+    title.textContent = titleText;
+    subtitle.textContent = subtitleText;
+  }
+
+  function show(name: string) {
+    Object.entries(steps).forEach(([key, form]) => {
+      form.hidden = key !== name;
+    });
+    tabs.hidden = !(name === 'login' || name === 'register');
+    tabs.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((tab) => {
+      tab.setAttribute('aria-selected', String(tab.dataset.tab === name));
+    });
     window.clearInterval(timer);
+    clearErrors();
+  }
+
+  function showLogin() {
+    show('login');
+    heading(copy.loginTitle, copy.loginSubtitle);
+    if (activeEmail && !loginEmail.value) loginEmail.value = activeEmail;
+    loginStep.querySelector<HTMLInputElement>('input[name="password"]')!.value = '';
+  }
+
+  function showRegister() {
+    show('register');
+    heading(copy.registerTitle, copy.registerSubtitle);
+    if (activeEmail && !registerEmail.value) registerEmail.value = activeEmail;
   }
 
   function showCode() {
-    emailStep.hidden = true;
-    codeStep.hidden = false;
-    title.textContent = window.location.pathname.startsWith('/en') ? 'Check your email' : 'Revisa tu correo';
-    subtitle.textContent = copy.codeSubtitle.replace('{email}', activeEmail);
-    codeSubtitle.textContent = copy.codeSubtitle.replace('{email}', activeEmail);
+    show('code');
+    heading(
+      copy.codeTitle[activePurpose] || copy.codeTitle.login,
+      (copy.codeSubtitle[activePurpose] || copy.codeSubtitle.login).replace('{email}', activeEmail),
+    );
     codeInput.value = '';
     codeInput.focus();
     startResendTimer();
+  }
+
+  function showForgot() {
+    show('forgot');
+    heading(copy.forgotTitle, copy.forgotSubtitle);
+    if (!forgotEmail.value) forgotEmail.value = loginEmail.value.trim() || activeEmail;
+    forgotEmail.focus();
+  }
+
+  function showReset() {
+    show('reset');
+    heading(copy.resetTitle, copy.resetSubtitle.replace('{email}', activeEmail));
+    resetCode.value = '';
+    resetCode.focus();
   }
 
   function startResendTimer() {
@@ -232,6 +459,34 @@ const copyJson = JSON.stringify(copy);
     }, 250);
   }
 
+  function showDev(code?: string | null) {
+    devBox.hidden = !code;
+    if (code) devBox.textContent = copy.devCode.replace('{code}', code);
+  }
+
+  function showResetDev(code?: string | null) {
+    resetDevBox.hidden = !code;
+    if (code) resetDevBox.textContent = copy.devCode.replace('{code}', code);
+  }
+
+  function looksLikeEmail(value: string) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  }
+
+  function revealPassword(button: HTMLElement) {
+    const wrapper = button.closest('.auth-password');
+    const input = wrapper?.querySelector<HTMLInputElement>('input');
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', show ? copy.hidePassword : copy.showPassword);
+  }
+
+  dialog.querySelectorAll<HTMLElement>('[data-reveal]').forEach((button) => {
+    button.addEventListener('click', () => revealPassword(button));
+  });
+
   dialog.querySelectorAll('[data-close]').forEach((button) =>
     button.addEventListener('click', () => dialog.close()),
   );
@@ -239,48 +494,144 @@ const copyJson = JSON.stringify(copy);
     button.addEventListener('click', () => profile.close()),
   );
 
-  emailStep.addEventListener('submit', async (event) => {
+  dialog.addEventListener('close', () => {
+    window.clearInterval(timer);
+    showLogin();
+  });
+
+  tabs.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.tab === 'register') showRegister();
+      else showLogin();
+    });
+  });
+
+  loginStep.querySelector('[data-goto-register]')?.addEventListener('click', () => {
+    activeEmail = loginEmail.value.trim();
+    showRegister();
+  });
+  registerStep.querySelector('[data-goto-login]')?.addEventListener('click', () => {
+    activeEmail = registerEmail.value.trim();
+    showLogin();
+  });
+  loginStep.querySelector('[data-forgot]')?.addEventListener('click', showForgot);
+  forgotStep.querySelector('[data-back]')?.addEventListener('click', showLogin);
+  resetStep.querySelector('[data-back]')?.addEventListener('click', showLogin);
+
+  loginStep.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const button = emailStep.querySelector<HTMLButtonElement>('[data-submit]')!;
-    const email = emailInput.value.trim();
-    if (!email || !email.includes('@')) {
-      setError(emailStep, copy.errors.invalid_email);
+    const button = loginStep.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const email = loginEmail.value.trim();
+    const password = loginStep.querySelector<HTMLInputElement>('input[name="password"]')!.value;
+    if (!looksLikeEmail(email)) {
+      setError(loginStep, copy.errors.invalid_email);
       return;
     }
-    setError(emailStep, '');
-    busy(button, true, copy.sending);
+    if (!password) {
+      setError(loginStep, copy.errors.invalid_credentials);
+      return;
+    }
+    setError(loginStep, '');
+    busy(button, true, copy.loggingIn);
     try {
-      const response = await fetch('/api/auth/request-otp', {
+      const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, lang: dialog.dataset.lang }),
+        body: JSON.stringify({ email, password, lang: dialog.dataset.lang }),
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(emailStep, errorFor(data.error));
+        setError(loginStep, errorFor(data.error));
         return;
       }
       activeEmail = email;
-      devBox.hidden = !data.devCode;
-      if (data.devCode) devBox.textContent = copy.devCode.replace('{code}', data.devCode);
+      activePurpose = data.needsVerification ? 'register' : 'login';
+      showDev(data.devCode);
       showCode();
     } catch {
-      setError(emailStep, copy.errorGeneric);
+      setError(loginStep, copy.errorGeneric);
     } finally {
-      busy(button, false, copy.send);
+      busy(button, false, copy.loginAction);
+    }
+  });
+
+  registerStep.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = registerStep.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const email = registerEmail.value.trim();
+    const name = registerStep.querySelector<HTMLInputElement>('input[name="name"]')!.value.trim();
+    const whatsapp = registerStep.querySelector<HTMLInputElement>('input[name="whatsapp"]')!.value.trim();
+    const province = registerStep.querySelector<HTMLSelectElement>('select[name="province"]')!.value;
+    const password = registerStep.querySelector<HTMLInputElement>('input[name="password"]')!.value;
+    const confirm = registerStep.querySelector<HTMLInputElement>('input[name="confirm"]')!.value;
+
+    if (name.length < 2) {
+      setError(registerStep, copy.errors.invalid_name);
+      return;
+    }
+    if (!looksLikeEmail(email)) {
+      setError(registerStep, copy.errors.invalid_email);
+      return;
+    }
+    if (!/^\+?[0-9][0-9 ()-]{6,30}$/.test(whatsapp)) {
+      setError(registerStep, copy.errors.invalid_whatsapp);
+      return;
+    }
+    if (!province) {
+      setError(registerStep, copy.errors.invalid_province);
+      return;
+    }
+    if (password.length < 10) {
+      setError(registerStep, copy.errors.password_too_short);
+      return;
+    }
+    if (password !== confirm) {
+      setError(registerStep, copy.passwordMismatch);
+      return;
+    }
+
+    setError(registerStep, '');
+    busy(button, true, copy.registering);
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name, whatsapp, province, password, lang: dialog.dataset.lang }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(registerStep, errorFor(data.error));
+        return;
+      }
+      activeEmail = email;
+      activePurpose = 'register';
+      showDev(data.devCode);
+      showCode();
+    } catch {
+      setError(registerStep, copy.errorGeneric);
+    } finally {
+      busy(button, false, copy.registerAction);
     }
   });
 
   codeStep.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = codeStep.querySelector<HTMLButtonElement>('[data-submit]')!;
+    if (!codeInput.value.trim()) {
+      setError(codeStep, copy.errors.code_invalid);
+      return;
+    }
     setError(codeStep, '');
     busy(button, true, copy.verifying);
     try {
       const response = await fetch('/api/auth/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: activeEmail, code: codeInput.value }),
+        body: JSON.stringify({
+          email: activeEmail,
+          code: codeInput.value,
+          purpose: activePurpose,
+        }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -297,35 +648,119 @@ const copyJson = JSON.stringify(copy);
 
   codeStep.querySelector('[data-resend]')?.addEventListener('click', async () => {
     if (Date.now() < resendUntil) return;
-    const response = await fetch('/api/auth/request-otp', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: activeEmail, lang: dialog.dataset.lang }),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      setError(codeStep, errorFor(data.error));
-      return;
+    const button = codeStep.querySelector<HTMLButtonElement>('[data-resend]')!;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/auth/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: activeEmail,
+          purpose: activePurpose,
+          lang: dialog.dataset.lang,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(codeStep, errorFor(data.error));
+        return;
+      }
+      showDev(data.devCode);
+      startResendTimer();
+    } catch {
+      setError(codeStep, copy.errorGeneric);
     }
-    if (data.devCode) {
-      devBox.hidden = false;
-      devBox.textContent = copy.devCode.replace('{code}', data.devCode);
-    }
-    startResendTimer();
   });
 
   codeStep.querySelector('[data-change]')?.addEventListener('click', () => {
-    showEmail();
-    emailInput.focus();
+    if (activePurpose === 'register') showRegister();
+    else showLogin();
   });
 
-  document.addEventListener('etdo:auth-code', (event) => {
-    const detail = (event as CustomEvent<{ email: string; devCode?: string | null }>).detail;
-    if (!detail?.email) return;
-    activeEmail = detail.email;
-    devBox.hidden = !detail.devCode;
-    if (detail.devCode) devBox.textContent = copy.devCode.replace('{code}', detail.devCode);
-    showCode();
+  forgotStep.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = forgotStep.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const email = forgotEmail.value.trim();
+    if (!looksLikeEmail(email)) {
+      setError(forgotStep, copy.errors.invalid_email);
+      return;
+    }
+    setError(forgotStep, '');
+    busy(button, true, copy.sending);
+    try {
+      const response = await fetch('/api/auth/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, purpose: 'reset', lang: dialog.dataset.lang }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(forgotStep, errorFor(data.error));
+        return;
+      }
+      // Respuesta genérica: no revelamos si el correo tiene cuenta.
+      activeEmail = email;
+      showReset();
+      showResetDev(data.devCode);
+    } catch {
+      setError(forgotStep, copy.errorGeneric);
+    } finally {
+      busy(button, false, copy.forgotAction);
+    }
+  });
+
+  resetStep.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = resetStep.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const password = resetStep.querySelector<HTMLInputElement>('input[name="password"]')!.value;
+    const confirm = resetStep.querySelector<HTMLInputElement>('input[name="confirm"]')!.value;
+    if (!resetCode.value.trim()) {
+      setError(resetStep, copy.errors.code_invalid);
+      return;
+    }
+    if (password.length < 10) {
+      setError(resetStep, copy.errors.password_too_short);
+      return;
+    }
+    if (password !== confirm) {
+      setError(resetStep, copy.passwordMismatch);
+      return;
+    }
+    setError(resetStep, '');
+    busy(button, true, copy.resetAction);
+    try {
+      const response = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: activeEmail,
+          code: resetCode.value,
+          password,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(resetStep, errorFor(data.error));
+        return;
+      }
+      window.location.reload();
+    } catch {
+      setError(resetStep, copy.errorGeneric);
+    } finally {
+      busy(button, false, copy.resetAction);
+    }
+  });
+
+  document.addEventListener('etdo:open-auth', (event) => {
+    const detail = (event as CustomEvent<{ tab?: string; email?: string }>).detail || {};
+    if (detail.email) activeEmail = detail.email;
+    if (detail.tab === 'register') {
+      if (detail.email) registerEmail.value = detail.email;
+      showRegister();
+    } else {
+      if (detail.email) loginEmail.value = detail.email;
+      showLogin();
+    }
   });
 
   if (profile) {
@@ -347,6 +782,7 @@ const copyJson = JSON.stringify(copy);
       const payload = {
         name: String(formData.get('name') || ''),
         whatsapp: String(formData.get('whatsapp') || ''),
+        province: String(formData.get('province') || ''),
         photoUrl: String(formData.get('photo') || ''),
       };
       const [profileResponse, prefsResponse] = await Promise.all([
@@ -380,8 +816,9 @@ const copyJson = JSON.stringify(copy);
     });
 
     const pushButton = document.getElementById('push-enable') as HTMLButtonElement;
-    pushButton?.addEventListener('click', async () => {      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        document.dispatchEvent(new CustomEvent('etdo:toast', { detail: 'Push no disponible.' }));
+    pushButton?.addEventListener('click', async () => {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        document.dispatchEvent(new CustomEvent('etdo:toast', { detail: copy.pushUnsupported }));
         return;
       }
       try {
@@ -401,7 +838,7 @@ const copyJson = JSON.stringify(copy);
           body: JSON.stringify({ subscription }),
         });
         pushButton.disabled = true;
-        pushButton.textContent = 'Push activado';
+        pushButton.textContent = copy.pushEnabled;
       } catch {
         document.dispatchEvent(new CustomEvent('etdo:toast', { detail: copy.errorGeneric }));
       }

@@ -35,6 +35,28 @@ export function userAgent(request) {
   return request.headers.get('user-agent') || '';
 }
 
+/**
+ * Defensa CSRF para peticiones que cambian estado: exige mismo origen cuando
+ * el navegador lo declara. Los clientes sin cabeceras (curl, pruebas) siguen
+ * pasando, pero un formulario o fetch cross-site no.
+ */
+export function isSameOrigin(request) {
+  const fetchSite = request.headers.get('sec-fetch-site');
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') return false;
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    const originHost = new URL(origin).host;
+    const host =
+      request.headers.get('x-forwarded-host') ||
+      request.headers.get('host') ||
+      new URL(request.url).host;
+    return originHost === host;
+  } catch {
+    return false;
+  }
+}
+
 export async function readJson(request, maxBytes = 32 * 1024) {
   const length = Number(request.headers.get('content-length') || 0);
   if (length > maxBytes) throw Object.assign(new Error('payload_too_large'), { status: 413 });

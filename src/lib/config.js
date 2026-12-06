@@ -53,6 +53,19 @@ export const config = {
     slideAfterMinutes: 60,
   },
 
+  password: {
+    minLength: num(env.PASSWORD_MIN_LENGTH, 10),
+    maxLength: 128,
+  },
+
+  auth: {
+    // Intentos de contraseña por correo y por IP dentro de la ventana.
+    loginWindowMinutes: num(env.LOGIN_WINDOW_MINUTES, 15),
+    maxLoginPerEmail: num(env.LOGIN_MAX_PER_EMAIL, 8),
+    maxLoginPerIp: num(env.LOGIN_MAX_PER_IP, 30),
+    maxRegisterPerIp: num(env.REGISTER_MAX_PER_IP, 5),
+  },
+
   otp: {
     length: 6,
     ttlMinutes: num(env.OTP_TTL_MINUTES, 10),

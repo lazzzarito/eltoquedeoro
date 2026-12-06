@@ -8,6 +8,8 @@ declare namespace App {
       name: string | null;
       whatsapp: string | null;
       photo_url: string | null;
+      province: string | null;
+      email_verified_at?: string | null;
       role: 'user' | 'admin';
       status: string;
     } | null;

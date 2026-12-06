@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { getSessionUser } from './lib/auth.js';
 import { assertServerSecrets, config } from './lib/config.js';
+import { isSameOrigin } from './lib/http.js';
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -12,6 +13,17 @@ const SECURITY_HEADERS = {
 
 export const onRequest = defineMiddleware(async (context, next) => {
   assertServerSecrets();
+
+  if (
+    context.url.pathname.startsWith('/api/') &&
+    ['POST', 'PUT', 'PATCH', 'DELETE'].includes(context.request.method) &&
+    !isSameOrigin(context.request)
+  ) {
+    return new Response(JSON.stringify({ ok: false, error: 'forbidden' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
 
   const session = await getSessionUser(context.cookies);
   context.locals.user = session?.user || null;

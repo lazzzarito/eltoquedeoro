@@ -23,6 +23,30 @@ async function runSqliteMigrations(db) {
   if (!columns.includes('currency')) {
     db.exec("ALTER TABLE listings ADD COLUMN currency TEXT NOT NULL DEFAULT 'CUP'");
   }
+
+  const userColumns = new Set(
+    db
+      .prepare('PRAGMA table_info(users)')
+      .all()
+      .map((column) => column.name),
+  );
+  const hadEmailVerified = userColumns.has('email_verified_at');
+  const userMigrations = [
+    ['province', 'TEXT'],
+    ['password_hash', 'TEXT'],
+    ['email_verified_at', 'TEXT'],
+    ['password_updated_at', 'TEXT'],
+  ];
+  for (const [name, type] of userMigrations) {
+    if (!userColumns.has(name)) {
+      db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+    }
+  }
+  // Las cuentas anteriores entraban con un código de correo, así que ya estaban
+  // verificadas. Solo se rellena al añadir la columna, nunca a cuentas nuevas.
+  if (!hadEmailVerified) {
+    db.exec('UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL');
+  }
 }
 
 async function runMysqlMigrations(pool) {
@@ -37,6 +61,30 @@ async function runMysqlMigrations(pool) {
   }
   if (!columns.has('currency')) {
     await pool.query("ALTER TABLE listings ADD COLUMN currency VARCHAR(3) NOT NULL DEFAULT 'CUP'");
+  }
+
+  const [userRows] = await pool.query(
+    `SELECT COLUMN_NAME AS name
+       FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'`,
+  );
+  const userColumns = new Set(userRows.map((row) => row.name));
+  const hadEmailVerified = userColumns.has('email_verified_at');
+  const userMigrations = [
+    ['province', 'VARCHAR(80)'],
+    ['password_hash', 'VARCHAR(255)'],
+    ['email_verified_at', 'VARCHAR(32)'],
+    ['password_updated_at', 'VARCHAR(32)'],
+  ];
+  for (const [name, type] of userMigrations) {
+    if (!userColumns.has(name)) {
+      await pool.query(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+    }
+  }
+  if (!hadEmailVerified) {
+    await pool.query(
+      'UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL',
+    );
   }
 }
 

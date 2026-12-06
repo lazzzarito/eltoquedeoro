@@ -16,6 +16,7 @@ export async function PATCH({ request, locals }) {
   const result = await updateProfile(auth.user.id, {
     name: body.name,
     whatsapp: body.whatsapp,
+    province: body.province,
     photoUrl: body.photoUrl,
   });
   if (!result.ok) return fail(400, result.error);

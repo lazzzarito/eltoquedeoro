@@ -2,7 +2,7 @@ import { q, isUniqueError } from './db/index.js';
 import { config } from './config.js';
 import { hmac, randomInt, safeEqual } from './crypto.js';
 import { addMinutes, isPast, nowIso } from './time.js';
-import { normalizeEmail, isValidEmail, findOrCreateUser, touchLogin } from './auth.js';
+import { normalizeEmail, isValidEmail, findUserForAuth } from './auth.js';
 import { rateLimit } from './rate-limit.js';
 import { queueOtpMail } from './mail.js';
 
@@ -10,6 +10,8 @@ import { queueOtpMail } from './mail.js';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const DIGITS = '23456789';
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+
+export const OTP_PURPOSES = ['login', 'register', 'reset'];
 
 export function generateOtpCode() {
   const chars = [];
@@ -34,12 +36,41 @@ export function hashOtpCode(code) {
   return hmac(`otp:${normalizeOtpCode(code)}`);
 }
 
+function normalizePurpose(purpose) {
+  const value = String(purpose || 'login').trim().toLowerCase();
+  return OTP_PURPOSES.includes(value) ? value : 'login';
+}
+
 /**
- * Crea un OTP nuevo. No revela si el correo existe: el usuario se crea recién
- * al verificar. Devuelve el código solo cuando el modo desarrollo lo permite.
+ * Devuelve si un correo puede recibir un código para ese propósito. Nunca
+ * revela al cliente si la cuenta existe: los propósitos sensibles responden
+ * igual aunque no se envíe nada.
  */
-export async function requestOtp({ email, ip, userAgent, lang = 'es' }) {
+async function canReceiveCode(email, purpose) {
+  const user = await findUserForAuth(email);
+  if (purpose === 'register') {
+    return Boolean(
+      user && (user.status === 'pending' || (user.status === 'active' && !user.email_verified_at)),
+    );
+  }
+  if (purpose === 'login') {
+    return Boolean(
+      user && user.status === 'active' && user.email_verified_at && user.password_hash,
+    );
+  }
+  if (purpose === 'reset') {
+    return Boolean(user && user.status === 'active');
+  }
+  return false;
+}
+
+/**
+ * Crea un OTP nuevo. No crea usuarios ni inicia sesión. Devuelve el código solo
+ * cuando el modo desarrollo lo permite.
+ */
+export async function requestOtp({ email, purpose = 'login', ip, userAgent, lang = 'es' }) {
   const normalized = normalizeEmail(email);
+  const cleanPurpose = normalizePurpose(purpose);
   if (!isValidEmail(normalized)) {
     return { ok: false, status: 400, error: 'invalid_email' };
   }
@@ -59,13 +90,19 @@ export async function requestOtp({ email, ip, userAgent, lang = 'es' }) {
     }
   }
 
+  // Respuesta genérica para no filtrar qué correos tienen cuenta.
+  if (!(await canReceiveCode(normalized, cleanPurpose))) {
+    return { ok: true, status: 200, sent: false, expiresAt: null };
+  }
+
   const now = nowIso();
   const expiresAt = addMinutes(now, config.otp.ttlMinutes);
 
-  // Un solo código activo por correo. El anterior deja de servir.
+  // Un solo código activo por correo y propósito. El anterior deja de servir.
   await q.run(
-    `UPDATE otp_codes SET consumed_at = ? WHERE email = ? AND consumed_at IS NULL`,
-    [now, normalized],
+    `UPDATE otp_codes SET consumed_at = ?
+      WHERE email = ? AND purpose = ? AND consumed_at IS NULL`,
+    [now, normalized, cleanPurpose],
   );
 
   let code = null;
@@ -74,8 +111,16 @@ export async function requestOtp({ email, ip, userAgent, lang = 'es' }) {
     try {
       await q.run(
         `INSERT INTO otp_codes (email, code_hash, purpose, created_at, expires_at, ip, user_agent)
-         VALUES (?, ?, 'login', ?, ?, ?, ?)`,
-        [normalized, hashOtpCode(candidate), now, expiresAt, ip || null, (userAgent || '').slice(0, 300) || null],
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          normalized,
+          hashOtpCode(candidate),
+          cleanPurpose,
+          now,
+          expiresAt,
+          ip || null,
+          (userAgent || '').slice(0, 300) || null,
+        ],
       );
       code = candidate;
       break;
@@ -89,28 +134,30 @@ export async function requestOtp({ email, ip, userAgent, lang = 'es' }) {
     return { ok: false, status: 500, error: 'otp_generation_failed' };
   }
 
-  await queueOtpMail({ to: normalized, code, lang });
+  await queueOtpMail({ to: normalized, code, lang, purpose: cleanPurpose });
 
   return {
     ok: true,
     status: 200,
+    sent: true,
     expiresAt,
     devCode: config.authDevShowCode ? code : undefined,
   };
 }
 
 /**
- * Verifica y consume un OTP. Tras 5 intentos fallidos el código queda
- * inservible y hay que pedir otro.
+ * Verifica y consume un OTP del propósito indicado. Tras 5 intentos fallidos el
+ * código queda inservible y hay que pedir otro. No toca usuarios ni sesiones.
  */
-export async function verifyOtp({ email, code, ip }) {
+export async function verifyOtp({ email, code, purpose = 'login' }) {
   const normalized = normalizeEmail(email);
+  const cleanPurpose = normalizePurpose(purpose);
   const normalizedCode = normalizeOtpCode(code);
   const row = await q.get(
     `SELECT * FROM otp_codes
-      WHERE email = ?
+      WHERE email = ? AND purpose = ?
       ORDER BY id DESC LIMIT 1`,
-    [normalized],
+    [normalized, cleanPurpose],
   );
 
   if (!row) return { ok: false, status: 400, error: 'code_not_found' };
@@ -118,33 +165,35 @@ export async function verifyOtp({ email, code, ip }) {
   if (isPast(row.expires_at)) {
     return { ok: false, status: 400, error: 'code_expired' };
   }
-  if (Number(row.attempts) >= config.otp.maxAttempts) {
-    await q.run('UPDATE otp_codes SET consumed_at = ? WHERE id = ?', [nowIso(), row.id]);
+  // Reserva el intento de forma atómica: aunque lleguen peticiones en paralelo,
+  // nunca se superan los intentos permitidos para un mismo código.
+  const reserved = await q.run(
+    `UPDATE otp_codes SET attempts = attempts + 1
+      WHERE id = ? AND consumed_at IS NULL AND attempts < ?`,
+    [row.id, config.otp.maxAttempts],
+  );
+  if (reserved.changes !== 1) {
+    await q.run('UPDATE otp_codes SET consumed_at = COALESCE(consumed_at, ?) WHERE id = ?', [
+      nowIso(),
+      row.id,
+    ]);
     return { ok: false, status: 400, error: 'too_many_attempts' };
   }
 
-  const attemptNow = nowIso();
   if (!safeEqual(row.code_hash, hashOtpCode(normalizedCode))) {
-    await q.run('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?', [row.id]);
     return { ok: false, status: 400, error: 'code_invalid' };
   }
 
   // Consumo atómico: si otra petición lo usó primero, esta falla.
   const consumed = await q.run(
-    `UPDATE otp_codes SET consumed_at = ?, attempts = attempts + 1
-      WHERE id = ? AND consumed_at IS NULL`,
-    [attemptNow, row.id],
+    'UPDATE otp_codes SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL',
+    [nowIso(), row.id],
   );
   if (consumed.changes !== 1) {
     return { ok: false, status: 400, error: 'code_used' };
   }
 
-  const user = await findOrCreateUser(normalized, { ip });
-  if (user.status !== 'active') {
-    return { ok: false, status: 403, error: 'user_blocked' };
-  }
-  await touchLogin(user.id, ip);
-  return { ok: true, status: 200, user };
+  return { ok: true, status: 200, email: normalized, purpose: cleanPurpose };
 }
 
 export async function cleanupExpiredOtp() {

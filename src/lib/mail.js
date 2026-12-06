@@ -57,26 +57,63 @@ const OTP_COPY = {
   },
 };
 
-export function otpEmailPayload({ to, code, lang = 'es' }) {
+const OTP_PURPOSE_COPY = {
+  es: {
+    register: {
+      greeting: 'Confirma tu correo',
+      intro:
+        'Usa este código para activar tu cuenta. Caduca en 10 minutos y solo se puede usar una vez.',
+      ignore:
+        'Si no creaste una cuenta, ignora este mensaje: sin el código no se activa nada.',
+    },
+    reset: {
+      greeting: 'Cambia tu contraseña',
+      intro:
+        'Usa este código para establecer una contraseña nueva. Caduca en 10 minutos y solo se puede usar una vez.',
+      ignore:
+        'Si no pediste el cambio, ignora este mensaje. Tu contraseña actual sigue funcionando.',
+    },
+  },
+  en: {
+    register: {
+      greeting: 'Confirm your email',
+      intro:
+        'Use this code to activate your account. It expires in 10 minutes and can only be used once.',
+      ignore: 'If you did not create an account, ignore this message: nothing activates without the code.',
+    },
+    reset: {
+      greeting: 'Change your password',
+      intro:
+        'Use this code to set a new password. It expires in 10 minutes and can only be used once.',
+      ignore: 'If you did not request the change, ignore this message. Your current password still works.',
+    },
+  },
+};
+
+export function otpEmailPayload({ to, code, lang = 'es', purpose = 'login' }) {
   const copy = OTP_COPY[lang] || OTP_COPY.es;
+  const purposeCopy = OTP_PURPOSE_COPY[lang]?.[purpose] || OTP_PURPOSE_COPY.es[purpose];
+  const greeting = purposeCopy?.greeting || copy.greeting;
+  const intro = purposeCopy?.intro || copy.intro;
+  const ignore = purposeCopy?.ignore || copy.ignore;
   const subject = copy.subject(code);
-  const text = `${copy.greeting}\n\n${copy.intro}\n\n${copy.codeLabel}: ${code}\n\n${copy.ignore}\n\nEl Toque de Oro · eltoquedeoro.com`;
+  const text = `${greeting}\n\n${intro}\n\n${copy.codeLabel}: ${code}\n\n${ignore}\n\nEl Toque de Oro · eltoquedeoro.com`;
   const html = `<!doctype html>
 <html lang="${lang}"><body style="margin:0;background:#0d0d10;padding:32px 16px;font-family:Manrope,Arial,sans-serif;color:#ededf0">
   <div style="max-width:480px;margin:0 auto;background:#16161a;border:1px solid #2c2c34;border-radius:18px;padding:32px">
     <p style="margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#e6b63a">El Toque de Oro</p>
-    <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3">${copy.greeting}</h1>
-    <p style="margin:0 0 20px;color:#b8b8c2;line-height:1.6">${copy.intro}</p>
+    <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3">${greeting}</h1>
+    <p style="margin:0 0 20px;color:#b8b8c2;line-height:1.6">${intro}</p>
     <p style="margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8b8b96">${copy.codeLabel}</p>
     <div style="font-family:ui-monospace,Consolas,monospace;font-size:34px;letter-spacing:.22em;font-weight:700;color:#e6b63a;background:#0d0d10;border:1px solid #35353d;border-radius:12px;padding:16px 20px;text-align:center">${code}</div>
-    <p style="margin:20px 0 0;color:#8b8b96;font-size:13px;line-height:1.6">${copy.ignore}</p>
+    <p style="margin:20px 0 0;color:#8b8b96;font-size:13px;line-height:1.6">${ignore}</p>
   </div>
 </body></html>`;
   return { to, subject, text, html };
 }
 
-export async function queueOtpMail({ to, code, lang }) {
-  return queueMail(otpEmailPayload({ to, code, lang }));
+export async function queueOtpMail({ to, code, lang, purpose = 'login' }) {
+  return queueMail(otpEmailPayload({ to, code, lang, purpose }));
 }
 
 const PRICE_COPY = {
