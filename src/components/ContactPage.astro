@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { t, localePath } from '../lib/i18n.js';
+import { siteWhatsappHref } from '../lib/constants.js';
 
 interface Props {
   lang: 'es' | 'en';
@@ -28,6 +29,16 @@ const instagram = 'https://www.instagram.com/eltoquedeorocom';
       <p class="lede">{t(lang, 'contact.lead')}</p>
 
       <div class="contact-channels">
+        <a class="contact-channel" href={siteWhatsappHref(lang === 'en' ? 'Hello, I am writing from the El Toque de Oro website.' : 'Hola, escribo desde el sitio El Toque de Oro.')} target="_blank" rel="noopener noreferrer">
+          <span class="contact-channel-icon">
+            <Icon name="whatsapp" size={18} />
+          </span>
+          <span class="contact-channel-copy">
+            <strong>{t(lang, 'common.whatsapp')}</strong>
+            <small>+53 5470 3466</small>
+          </span>
+          <Icon name="arrow-up-right" size={16} class="contact-channel-arrow" />
+        </a>
         <a class="contact-channel" href={`mailto:${email}`}>
           <span class="contact-channel-icon">
             <Icon name="mail" size={18} />

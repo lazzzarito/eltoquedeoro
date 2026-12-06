@@ -10,6 +10,10 @@ declare namespace App {
       photo_url: string | null;
       province: string | null;
       email_verified_at?: string | null;
+      verified?: number | boolean | null;
+      verified_at?: string | null;
+      verified_until?: string | null;
+      account_category?: string | null;
       role: 'user' | 'admin';
       status: string;
     } | null;

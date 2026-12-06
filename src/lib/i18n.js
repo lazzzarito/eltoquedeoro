@@ -370,10 +370,10 @@ const es = {
   'contact.eyebrow': 'Contacto',
   'contact.title': 'Hablemos.',
   'contact.lead':
-    'Dudas, sugerencias, correcciones de precios o alianzas. Escríbenos y te respondemos por correo.',
+    'Dudas, sugerencias, correcciones de precios o alianzas. Escríbenos y te respondemos.',
   'contact.directTitle': 'Vías directas',
   'contact.directText':
-    'Si prefieres el correo de siempre, escríbenos a hola@eltoquedeoro.com. También nos encuentras en Instagram.',
+    'La vía más rápida es WhatsApp: +53 5470 3466. Si prefieres el correo, también escribimos a hola@eltoquedeoro.com.',
   'contact.formTitle': 'Escríbenos',
   'contact.formText':
     'Cuéntanos qué necesitas. Respondemos normalmente en uno o dos días.',
@@ -797,10 +797,10 @@ const en = {
   'contact.eyebrow': 'Contact',
   'contact.title': "Let's talk.",
   'contact.lead':
-    'Questions, suggestions, price corrections or partnerships. Write to us and we will reply by email.',
+    'Questions, suggestions, price corrections or partnerships. Write to us and we will reply.',
   'contact.directTitle': 'Direct channels',
   'contact.directText':
-    'If you prefer email, write to hola@eltoquedeoro.com. You can also find us on Instagram.',
+    'The fastest way is WhatsApp: +53 5470 3466. If you prefer email, write to hola@eltoquedeoro.com.',
   'contact.formTitle': 'Write to us',
   'contact.formText': 'Tell us what you need. We usually reply within one or two days.',
   'contact.name': 'Your name',

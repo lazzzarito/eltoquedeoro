@@ -1,7 +1,7 @@
 ---
-import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Icon from '../../../components/Icon.astro';
+import PostBody from '../../../components/PostBody.astro';
 import { getPost, getPosts } from '../../../lib/posts.js';
 import { t, localePath } from '../../../lib/i18n.js';
 import { formatDateLong } from '../../../lib/format.js';
@@ -14,7 +14,6 @@ const slug = Astro.params.slug;
 const post = await getPost(lang, slug);
 if (!post) return Astro.redirect('/en/blog', 302);
 
-const { Content } = await render(post.entry);
 const other = await getPosts('es');
 const counterpart = other.find(
   (item) => item.data.date.toISOString().slice(0, 10) === post.data.date.toISOString().slice(0, 10),
@@ -72,7 +71,7 @@ const jsonLd = {
           />
         </figure>
       )}
-      <Content />
+      <PostBody post={post} />
       <div class="post-actions">
         <button class="btn btn-soft btn-sm" type="button" data-share>
           <Icon name="share" />

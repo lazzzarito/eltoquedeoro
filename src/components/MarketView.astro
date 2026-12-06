@@ -3,17 +3,23 @@ import Icon from './Icon.astro';
 import { t, localePath } from '../lib/i18n.js';
 import { formatCup, formatUsd } from '../lib/format.js';
 import { formatHavanaDay } from '../lib/time.js';
-import { KARATS, PROVINCES, provinceLabel } from '../lib/constants.js';
+import {
+  KARATS,
+  PROVINCES,
+  accountCategoryLabel,
+  provinceLabel,
+} from '../lib/constants.js';
 import { whatsappLink } from '../lib/listings.js';
 
 interface Props {
   lang: 'es' | 'en';
   listings: any[];
+  verifiedListings?: any[];
   myListings?: any[];
   user: App.Locals['user'];
   filters: { kind?: string; province?: string; kilates?: string };
 }
-const { lang, listings, myListings = [], user, filters } = Astro.props;
+const { lang, listings, verifiedListings = [], myListings = [], user, filters } = Astro.props;
 
 function prefill(listing: any) {
   return t(lang, 'market.prefill', { grams: listing.grams, karat: listing.kilates });
@@ -54,6 +60,59 @@ const canPublish = Boolean(user) && activeMine < 3;
         )
       }
     </div>
+
+    {
+      verifiedListings.length > 0 && (
+        <div class="strip verified-strip" data-strip>
+          <div class="strip-head">
+            <span>
+              <Icon name="verified" size={15} />
+              {lang === 'en' ? 'Verified accounts' : 'Cuentas verificadas'}
+            </span>
+            <span class="small muted">
+              {lang === 'en' ? 'Only accounts approved by the site' : 'Solo cuentas aprobadas por el sitio'}
+            </span>
+          </div>
+          <div
+            class="strip-track"
+            data-strip-track
+            tabindex="0"
+            role="region"
+            aria-label={lang === 'en' ? 'Verified listings' : 'Anuncios verificados'}
+          >
+            {verifiedListings.map((listing) => (
+              <a
+                class="card market-mini strip-item"
+                href={`#listing-${listing.id}`}
+                aria-label={`${t(lang, 'market.viewListing')}: ${listing.kilates}K, ${provinceLabel(listing.province, lang)}`}
+              >
+                <span class="market-mini-verified">
+                  <Icon name="verified" size={13} />
+                  {accountCategoryLabel(listing.user_category, lang)}
+                </span>
+                <span class:list={['tag-kind', listing.kind === 'vendo' ? 'tag-vendo' : 'tag-compro']}>
+                  <Icon name={listing.kind === 'vendo' ? 'trend-up' : 'trend-down'} size={13} />
+                  {t(lang, `market.kind.${listing.kind}`)}
+                </span>
+                <span class="market-mini-price">{listingPrice(listing)}</span>
+                <span class="market-mini-meta">
+                  {listing.grams} g · {listing.kilates}K · {provinceLabel(listing.province, lang)}
+                </span>
+                <span class="market-mini-meta">{listing.user_name || ''}</span>
+              </a>
+            ))}
+          </div>
+          <div class="strip-controls">
+            <button class="strip-btn" type="button" data-strip-prev aria-label={t(lang, 'market.stripPrev')}>
+              <Icon name="arrow-left" size={18} />
+            </button>
+            <button class="strip-btn" type="button" data-strip-next aria-label={t(lang, 'market.stripNext')}>
+              <Icon name="arrow-right" size={18} />
+            </button>
+          </div>
+        </div>
+      )
+    }
 
     <form class="filters" method="get" action={localePath(lang, '/mercado')}>
       <label class="field">
@@ -113,6 +172,12 @@ const canPublish = Boolean(user) && activeMine < 3;
               <div class="listing-details">
                 <span class="pill">{listing.kilates}K</span>
                 <span class="pill">{listing.grams} g</span>
+                {listing.user_verified && (
+                  <span class="pill gold-text" title={lang === 'en' ? 'Verified account' : 'Cuenta verificada'}>
+                    <Icon name="verified" size={12} />
+                    {accountCategoryLabel(listing.user_category, lang) || (lang === 'en' ? 'Verified' : 'Verificada')}
+                  </span>
+                )}
                 {listing.featured && (
                   <span class="pill gold-text">
                     <Icon name="star" size={12} />

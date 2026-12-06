@@ -2,16 +2,29 @@
 import Icon from './Icon.astro';
 import { formatUsd, formatCup } from '../lib/format.js';
 import { formatHavanaWall, formatHavanaDay } from '../lib/time.js';
-import { provinceLabel } from '../lib/constants.js';
+import {
+  ACCOUNT_CATEGORIES,
+  accountCategoryLabel,
+  provinceLabel,
+} from '../lib/constants.js';
 
 interface Props {
   prices: any[];
   listings: any[];
   reports: any[];
+  users: any[];
+  posts: any[];
   latest: any;
-  stats: { published: number; scheduled: number; activeListings: number; openReports: number };
+  stats: {
+    published: number;
+    scheduled: number;
+    activeListings: number;
+    openReports: number;
+    verifiedUsers: number;
+    posts: number;
+  };
 }
-const { prices, listings, reports, latest, stats } = Astro.props;
+const { prices, listings, reports, users, posts, latest, stats } = Astro.props;
 const base24 = Number(latest?.prices?.['24']) || 0;
 const cupRate = Number(latest?.rate) || 0;
 const karats = [24, 22, 18, 14, 12, 10, 9, 8];
@@ -33,6 +46,8 @@ function listingPrice(listing: any) {
     <a href="#generador" class="is-active">Generador</a>
     <a href="#historial">Historial</a>
     <a href="#anuncios">Anuncios</a>
+    <a href="#usuarios">Cuentas</a>
+    <a href="#blog">Blog</a>
     <a href="#reportes">Reportes</a>
     <a href="/admin/manifest.webmanifest">PWA admin</a>
   </aside>
@@ -54,6 +69,14 @@ function listingPrice(listing: any) {
       <div class="card admin-stat">
         <span class="small muted">Reportes abiertos</span>
         <strong class="num">{stats.openReports}</strong>
+      </div>
+      <div class="card admin-stat">
+        <span class="small muted">Cuentas verificadas</span>
+        <strong class="num">{stats.verifiedUsers}</strong>
+      </div>
+      <div class="card admin-stat">
+        <span class="small muted">Artículos</span>
+        <strong class="num">{stats.posts}</strong>
       </div>
     </div>
 
@@ -206,6 +229,181 @@ function listingPrice(listing: any) {
                     Retirar
                   </button>
                 )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card admin-panel" id="usuarios">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Cuentas y verificación</h2>
+          <p class="small muted">El sello dorado se activa a mano desde aquí. La verificación vence sola y se puede renovar. Los administradores no se verifican como cuentas del mercado.</p>
+        </div>
+        <span class="pill">{users.length} cuentas</span>
+      </div>
+      <div class="admin-list">
+        {
+          users.map((account) => (
+            <div class="admin-row" data-user-row={account.id}>
+              <div>
+                <strong>
+                  {account.name || 'Sin nombre'}
+                  {account.verified ? <Icon name="verified" size={15} class="gold-text" /> : null}
+                  {account.role === 'admin' && <span class="pill">Admin</span>}
+                </strong>
+                <div class="small muted">
+                  {account.email} · {account.province ? provinceLabel(account.province, 'es') : 'Sin provincia'} ·{' '}
+                  {account.listing_count} anuncio(s)
+                </div>
+                <div class="small muted">
+                  {account.verified
+                    ? `Verificada${account.verified_until ? ` hasta ${formatHavanaDay(account.verified_until, 'es')}` : ''}`
+                    : 'Sin verificar'}
+                  {account.account_category ? ` · ${accountCategoryLabel(account.account_category, 'es')}` : ''}
+                </div>
+              </div>
+              {account.role !== 'admin' && (
+                <div class="table-actions admin-user-actions">
+                  <select class="select select-sm" data-user-category={account.id} aria-label="Categoría de la cuenta">
+                    <option value="">Sin categoría</option>
+                    {ACCOUNT_CATEGORIES.map((category) => (
+                      <option value={category} selected={account.account_category === category}>
+                        {accountCategoryLabel(category, 'es')}
+                      </option>
+                    ))}
+                  </select>
+                  <select class="select select-sm" data-user-months={account.id} aria-label="Duración de la verificación">
+                    <option value="12">12 meses</option>
+                    <option value="6">6 meses</option>
+                    <option value="3">3 meses</option>
+                    <option value="1">1 mes</option>
+                  </select>
+                  <button
+                    class="btn btn-sm"
+                    class:list={[account.verified ? 'btn-ghost' : 'btn-primary']}
+                    type="button"
+                    data-user-verify={account.id}
+                    data-verified={account.verified ? '1' : '0'}
+                  >
+                    <Icon name={account.verified ? 'x' : 'verified'} size={14} />
+                    {account.verified ? 'Quitar sello' : 'Verificar'}
+                  </button>
+                </div>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card admin-panel" id="blog">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Artículos del blog</h2>
+          <p class="small muted">El blog se publica desde aquí. El texto se escribe en Markdown sencillo y las imágenes se separan por líneas o comas (usa rutas locales como /blog/foto.svg o URLs completas).</p>
+        </div>
+        <span class="pill">{posts.length} artículos</span>
+      </div>
+
+      <form id="post-form" class="form-grid" novalidate>
+        <input type="hidden" name="id" value="" />
+        <div class="mode-row">
+          <label class="field">
+            <span>Título</span>
+            <input class="input" name="title" maxlength="200" required />
+          </label>
+          <label class="field">
+            <span>Idioma</span>
+            <select class="select" name="lang">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </div>
+        <div class="mode-row">
+          <label class="field">
+            <span>Ruta (opcional)</span>
+            <input class="input" name="slug" maxlength="120" placeholder="se-genera-del-titulo" />
+          </label>
+          <label class="field">
+            <span>Estado</span>
+            <select class="select" name="status">
+              <option value="published">Publicado</option>
+              <option value="draft">Borrador</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Fecha de publicación</span>
+            <input class="input" type="datetime-local" name="publishedAt" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Resumen</span>
+          <textarea class="textarea" name="description" rows="2" maxlength="500" required></textarea>
+        </label>
+        <label class="field">
+          <span>Imágenes (una por línea)</span>
+          <textarea class="textarea" name="images" rows="2" placeholder="/blog/oro-1.svg"></textarea>
+        </label>
+        <label class="field">
+          <span>Texto (Markdown)</span>
+          <textarea class="textarea" name="body" rows="12" required></textarea>
+        </label>
+        <p class="auth-error" data-post-error role="alert"></p>
+        <div class="mode-row">
+          <button class="btn btn-primary" type="submit">
+            <Icon name="edit" anim="pulse" />
+            <span data-post-submit>Publicar artículo</span>
+          </button>
+          <button class="btn btn-ghost" type="button" data-post-reset>
+            <Icon name="x" />
+            Limpiar
+          </button>
+        </div>
+      </form>
+
+      <div class="admin-list" style="margin-top:18px">
+        {
+          posts.map((post) => (
+            <div class="admin-row">
+              <div>
+                <strong>
+                  {post.data.title}
+                  {post.status === 'draft' && <span class="pill">Borrador</span>}
+                </strong>
+                <div class="small muted">
+                  {post.data.lang.toUpperCase()} · {formatHavanaDay(post.data.date, 'es')} · /{post.data.lang === 'en' ? 'en/' : ''}blog/{post.slug}
+                </div>
+              </div>
+              <div class="table-actions">
+                <a class="btn btn-ghost btn-sm" href={`${post.data.lang === 'en' ? '/en' : ''}/blog/${post.slug}`} target="_blank" rel="noopener">
+                  <Icon name="arrow-up-right" size={14} />
+                  Ver
+                </a>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  type="button"
+                  data-post-edit={post.dbId}
+                  data-post-payload={JSON.stringify({
+                    title: post.data.title,
+                    slug: post.slug,
+                    lang: post.data.lang,
+                    description: post.data.description,
+                    status: post.status,
+                    body: post.body,
+                    images: post.images,
+                    publishedAt: post.data.date.toISOString().slice(0, 16),
+                  })}
+                >
+                  <Icon name="edit" size={14} />
+                  Editar
+                </button>
+                <button class="btn btn-ghost btn-sm" type="button" data-post-delete={post.dbId}>
+                  <Icon name="trash" size={14} />
+                </button>
               </div>
             </div>
           ))
@@ -391,6 +589,125 @@ function listingPrice(listing: any) {
       else toast('No se pudo resolver.');
     });
   });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-user-verify]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const id = Number(button.dataset.userVerify);
+      const nextVerified = button.dataset.verified !== '1';
+      const category = document.querySelector<HTMLSelectElement>(`[data-user-category="${id}"]`)?.value || '';
+      const months = Number(document.querySelector<HTMLSelectElement>(`[data-user-months="${id}"]`)?.value || 12);
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/admin/users', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, verified: nextVerified, category, months }),
+        });
+        const result = await response.json();
+        if (response.ok) window.location.reload();
+        else toast(result.error || 'No se pudo actualizar la cuenta.');
+      } catch {
+        toast('No se pudo actualizar la cuenta.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+
+  const postForm = document.getElementById('post-form') as HTMLFormElement | null;
+  if (postForm) {
+    const errorNode = postForm.querySelector<HTMLElement>('[data-post-error]')!;
+    const idInput = postForm.querySelector<HTMLInputElement>('[name="id"]')!;
+    const submitLabel = postForm.querySelector<HTMLElement>('[data-post-submit]')!;
+
+    function resetPostForm() {
+      postForm!.reset();
+      idInput.value = '';
+      submitLabel.textContent = 'Publicar artículo';
+      errorNode.textContent = '';
+    }
+
+    document.querySelector('[data-post-reset]')?.addEventListener('click', resetPostForm);
+
+    document.querySelectorAll<HTMLElement>('[data-post-edit]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const payload = JSON.parse(button.dataset.postPayload || '{}');
+        const set = (name: string, value: string) => {
+          const field = postForm.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(`[name="${name}"]`);
+          if (field) field.value = value;
+        };
+        idInput.value = String(button.dataset.postEdit || '');
+        set('title', payload.title || '');
+        set('slug', payload.slug || '');
+        set('lang', payload.lang || 'es');
+        set('description', payload.description || '');
+        set('status', payload.status || 'published');
+        set('body', payload.body || '');
+        set('images', Array.isArray(payload.images) ? payload.images.join('\n') : '');
+        set('publishedAt', String(payload.publishedAt || '').slice(0, 16));
+        submitLabel.textContent = 'Guardar cambios';
+        errorNode.textContent = '';
+        document.getElementById('blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    postForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      errorNode.textContent = '';
+      const data = new FormData(postForm);
+      const publishedAt = String(data.get('publishedAt') || '');
+      const payload = {
+        title: String(data.get('title') || ''),
+        slug: String(data.get('slug') || ''),
+        lang: String(data.get('lang') || 'es'),
+        status: String(data.get('status') || 'published'),
+        description: String(data.get('description') || ''),
+        body: String(data.get('body') || ''),
+        images: String(data.get('images') || '')
+          .split(/[\n,]+/)
+          .map((value) => value.trim())
+          .filter(Boolean),
+        publishedAt: publishedAt ? new Date(publishedAt).toISOString() : new Date().toISOString(),
+      };
+      const editing = Boolean(idInput.value);
+      const button = postForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      button.disabled = true;
+      try {
+        const response = await fetch(
+          editing ? `/api/admin/posts/${idInput.value}` : '/api/admin/posts',
+          {
+            method: editing ? 'PATCH' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          },
+        );
+        const result = await response.json();
+        if (!response.ok) {
+          errorNode.textContent =
+            result.error === 'slug_taken'
+              ? 'Esa ruta ya está en uso. Cambia el título o la ruta.'
+              : 'Revisa los campos: título, resumen y texto son obligatorios.';
+          return;
+        }
+        window.location.reload();
+      } catch {
+        errorNode.textContent = 'No se pudo guardar el artículo.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-post-delete]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!window.confirm('¿Eliminar este artículo?')) return;
+        const response = await fetch(`/api/admin/posts/${button.dataset.postDelete}`, {
+          method: 'DELETE',
+        });
+        if (response.ok) window.location.reload();
+        else toast('No se pudo eliminar.');
+      });
+    });
+  }
 </script>
 
 <style>
@@ -415,5 +732,15 @@ function listingPrice(listing: any) {
     align-items: start;
     justify-content: space-between;
     gap: 10px;
+  }
+  .admin-user-actions {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .select-sm {
+    min-height: 38px;
+    padding: 6px 30px 6px 10px;
+    font-size: 0.82rem;
+    width: auto;
   }
 </style>

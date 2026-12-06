@@ -36,6 +36,10 @@ async function runSqliteMigrations(db) {
     ['password_hash', 'TEXT'],
     ['email_verified_at', 'TEXT'],
     ['password_updated_at', 'TEXT'],
+    ['verified', 'INTEGER NOT NULL DEFAULT 0'],
+    ['verified_at', 'TEXT'],
+    ['verified_until', 'TEXT'],
+    ['account_category', 'TEXT'],
   ];
   for (const [name, type] of userMigrations) {
     if (!userColumns.has(name)) {
@@ -47,6 +51,9 @@ async function runSqliteMigrations(db) {
   if (!hadEmailVerified) {
     db.exec('UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL');
   }
+  // El índice depende de una columna que puede faltar en bases antiguas, así
+  // que se crea después de las migraciones.
+  db.exec('CREATE INDEX IF NOT EXISTS idx_users_verified ON users(verified)');
 }
 
 async function runMysqlMigrations(pool) {
@@ -75,6 +82,10 @@ async function runMysqlMigrations(pool) {
     ['password_hash', 'VARCHAR(255)'],
     ['email_verified_at', 'VARCHAR(32)'],
     ['password_updated_at', 'VARCHAR(32)'],
+    ['verified', 'TINYINT(1) NOT NULL DEFAULT 0'],
+    ['verified_at', 'VARCHAR(32)'],
+    ['verified_until', 'VARCHAR(32)'],
+    ['account_category', 'VARCHAR(32)'],
   ];
   for (const [name, type] of userMigrations) {
     if (!userColumns.has(name)) {

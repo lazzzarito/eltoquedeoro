@@ -1,15 +1,16 @@
 ---
 import Icon from '../Icon.astro';
+import Directory from './Directory.astro';
 import { t, localePath } from '../../lib/i18n.js';
 import { formatCup, formatUsd, timeAgo } from '../../lib/format.js';
-import { provinceLabel } from '../../lib/constants.js';
+import { accountCategoryLabel, provinceLabel } from '../../lib/constants.js';
 
 interface Props {
   lang: 'es' | 'en';
   listings?: any[];
 }
 const { lang, listings = [] } = Astro.props;
-const latest = listings.slice(0, 10);
+const latest = listings.slice(0, 15);
 
 function listingPrice(listing: any) {
   return listing.currency === 'USD'
@@ -61,6 +62,12 @@ function listingPrice(listing: any) {
                 <span class="market-mini-price">{listingPrice(listing)}</span>
                 <span class="market-mini-meta">
                   {listing.grams} g · {listing.kilates}K
+                  {listing.user_verified && (
+                    <span class="market-mini-verified" title={lang === 'en' ? 'Verified account' : 'Cuenta verificada'}>
+                      <Icon name="verified" size={13} />
+                      {accountCategoryLabel(listing.user_category, lang)}
+                    </span>
+                  )}
                 </span>
                 <span class="market-mini-meta">
                   <Icon name="map-pin" size={13} />
@@ -82,5 +89,18 @@ function listingPrice(listing: any) {
         </div>
       )
     }
+
+    <Directory lang={lang} embedded />
   </div>
 </section>
+
+<style>
+  .market-mini-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 4px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+</style>

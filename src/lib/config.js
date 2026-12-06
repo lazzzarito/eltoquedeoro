@@ -39,11 +39,6 @@ export const config = {
   sessionSecret: env.SESSION_SECRET || (isProd ? '' : 'dev-only-session-secret-change-me'),
   otpPepper: env.OTP_PEPPER || (isProd ? '' : 'dev-only-otp-pepper-change-me'),
 
-  adminEmails: (env.ADMIN_EMAILS || '')
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean),
-
   authDevShowCode: !isProd && bool(env.AUTH_DEV_SHOW_CODE, false),
 
   session: {

@@ -1,6 +1,6 @@
 import { q } from './db/index.js';
 import { KARATS, LISTING_LIMIT, LISTING_DAYS, PROVINCES } from './constants.js';
-import { addDays, nowIso } from './time.js';
+import { addDays, isPast, nowIso } from './time.js';
 
 export function normalizeWhatsapp(value) {
   const text = String(value || '').trim();
@@ -40,11 +40,17 @@ export function mapsListing(row) {
     expires_at: row.expires_at,
     user_name: row.user_name || null,
     user_photo: row.user_photo || null,
+    user_verified: Boolean(
+      row.user_verified && (!row.user_verified_until || !isPast(row.user_verified_until)),
+    ),
+    user_category: row.user_category || null,
   };
 }
 
 const SELECT_WITH_USER = `
-  SELECT l.*, u.name AS user_name, u.photo_url AS user_photo
+  SELECT l.*, u.name AS user_name, u.photo_url AS user_photo,
+         u.verified AS user_verified, u.verified_until AS user_verified_until,
+         u.account_category AS user_category
     FROM listings l
     JOIN users u ON u.id = l.user_id`;
 
@@ -108,9 +114,21 @@ export async function createListing(userId, input) {
   return { ok: true, status: 201, listing: await getListing(lastInsertRowid) };
 }
 
-export async function listActiveListings({ kind, province, kilates, limit = 60, offset = 0, sort = 'featured' } = {}) {
+export async function listActiveListings({
+  kind,
+  province,
+  kilates,
+  verifiedOnly = false,
+  limit = 60,
+  offset = 0,
+  sort = 'featured',
+} = {}) {
   const where = [`l.status = 'active'`, `l.expires_at > ?`];
   const params = [nowIso()];
+  if (verifiedOnly) {
+    where.push(`u.verified = 1 AND (u.verified_until IS NULL OR u.verified_until > ?)`);
+    params.push(nowIso());
+  }
   if (kind === 'vendo' || kind === 'compro') {
     where.push('l.kind = ?');
     params.push(kind);
@@ -133,6 +151,24 @@ export async function listActiveListings({ kind, province, kilates, limit = 60, 
     params,
   );
   return rows.map(mapsListing);
+}
+
+/**
+ * Selección de la portada: hasta `limit` anuncios, con al menos `minVerified`
+ * de cuentas verificadas. Si no hay suficientes, completa con el resto.
+ */
+export async function listForHome({ limit = 15, minVerified = 5 } = {}) {
+  const all = await listActiveListings({ limit: Math.max(limit * 4, 60) });
+  const verified = all.filter((listing) => listing.user_verified);
+  const others = all.filter((listing) => !listing.user_verified);
+  const wantedVerified = Math.min(limit, Math.max(minVerified, Math.ceil(limit / 3)));
+  const picked = verified.slice(0, wantedVerified);
+  const rest = others.slice(0, limit - picked.length);
+  return [...picked, ...rest].slice(0, limit);
+}
+
+export async function listVerifiedListings(limit = 15) {
+  return listActiveListings({ verifiedOnly: true, limit });
 }
 
 export async function getListing(id) {

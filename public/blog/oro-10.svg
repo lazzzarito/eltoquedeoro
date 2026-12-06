@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Ilustración de oro y mercado">
+  <defs>
+    <linearGradient id="bg10" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101014"/>
+      <stop offset=".55" stop-color="#17130d"/>
+      <stop offset="1" stop-color="#0a0a0c"/>
+    </linearGradient>
+    <radialGradient id="glow10" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#e9c46a" stop-opacity=".22"/>
+      <stop offset=".65" stop-color="#e9c46a" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#e9c46a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold10" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7e3a1"/>
+      <stop offset=".45" stop-color="#e9c46a"/>
+      <stop offset="1" stop-color="#a97a1e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg10)"/>
+  <rect width="1200" height="675" fill="url(#glow10)"/>
+  <g opacity=".16" stroke="#e9c46a" fill="none">
+    <circle cx="1050" cy="120" r="180"/>
+    <circle cx="120" cy="600" r="230"/>
+    <path d="M0 560 C180 500 320 620 500 560 S820 500 1200 580"/>
+  </g>
+  <g transform="rotate(-10 600 350)" opacity=".92">
+    
+        <g fill="url(#gold10)" opacity=".8">
+          <path d="M394 470 C420 382 468 330 520 308 C540 300 558 312 552 332 C548 346 530 356 512 366 C548 350 576 350 588 364 C598 376 586 392 566 400 C588 398 604 406 604 420 C604 438 580 446 554 450 C572 456 578 468 568 480 C552 500 510 504 476 500 Z"/>
+          <path d="M806 470 C780 382 732 330 680 308 C660 300 642 312 648 332 C652 346 670 356 688 366 C652 350 624 350 612 364 C602 376 614 392 634 400 C612 398 596 406 596 420 C596 438 620 446 646 450 C628 456 622 468 632 480 C648 500 690 504 724 500 Z"/>
+        </g>
+  </g>
+  <text x="64" y="608" fill="#f3e9d2" font-family="Georgia, 'Times New Roman', serif" font-size="40" letter-spacing="2">El Toque de Oro</text>
+  <text x="66" y="642" fill="#a99a7a" font-family="Arial, Helvetica, sans-serif" font-size="19" letter-spacing="5">MERCADO DEL ORO EN CUBA</text>
+</svg>

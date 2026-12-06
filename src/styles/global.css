@@ -1756,6 +1756,12 @@ button.mega-link {
 .form-grid {
   display: grid;
   gap: 14px;
+  min-width: 0;
+}
+
+.form-grid > *,
+.field {
+  min-width: 0;
 }
 
 .field {
@@ -1776,6 +1782,7 @@ button.mega-link {
 .select,
 .textarea {
   width: 100%;
+  min-width: 0;
   min-height: 48px;
   padding: 11px 14px;
   border-radius: 12px;
@@ -2160,6 +2167,26 @@ button.mega-link {
   gap: 5px;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+.market-mini-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.verified-strip {
+  margin-top: clamp(22px, 3vw, 32px);
+}
+
+.verified-strip .strip-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
 }
 
 .market-band > * {
@@ -2945,6 +2972,31 @@ dialog.modal::backdrop {
   font-size: 0.82rem;
 }
 
+.verified-mark {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  color: var(--gold);
+  vertical-align: -2px;
+}
+
+.profile-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.profile-plan p {
+  margin: 4px 0 0;
+  max-width: 42ch;
+}
+
 .mode-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3016,6 +3068,7 @@ dialog.modal::backdrop {
   padding: clamp(18px, 2.6vw, 28px);
   display: grid;
   gap: 16px;
+  min-width: 0;
 }
 
 .admin-panel h2 {
@@ -3031,11 +3084,20 @@ dialog.modal::backdrop {
 
 .admin-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
+}
+
+.admin-row > * {
+  min-width: 0;
+}
+
+.admin-row .small,
+.admin-row p {
+  overflow-wrap: anywhere;
 }
 
 .admin-row:last-child {

@@ -15,6 +15,10 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT,
   email_verified_at TEXT,
   password_updated_at TEXT,
+  verified      INTEGER NOT NULL DEFAULT 0,
+  verified_at   TEXT,
+  verified_until TEXT,
+  account_category TEXT,
   role          TEXT NOT NULL DEFAULT 'user',
   status        TEXT NOT NULL DEFAULT 'active',
   created_at    TEXT NOT NULL,
@@ -162,6 +166,25 @@ CREATE TABLE IF NOT EXISTS audit_log (
 
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
 
+CREATE TABLE IF NOT EXISTS posts (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug         TEXT NOT NULL UNIQUE,
+  lang         TEXT NOT NULL DEFAULT 'es',
+  title        TEXT NOT NULL,
+  description  TEXT NOT NULL,
+  body         TEXT NOT NULL,
+  html         TEXT NOT NULL,
+  images_json  TEXT NOT NULL DEFAULT '[]',
+  tags_json    TEXT NOT NULL DEFAULT '[]',
+  author       TEXT NOT NULL DEFAULT 'El Toque de Oro',
+  status       TEXT NOT NULL DEFAULT 'published',
+  published_at TEXT NOT NULL,
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_posts_lang ON posts(lang, status, published_at);
+
 CREATE TABLE IF NOT EXISTS settings (
   key        TEXT PRIMARY KEY,
   value      TEXT NOT NULL,
@@ -182,6 +205,10 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255),
   email_verified_at VARCHAR(32),
   password_updated_at VARCHAR(32),
+  verified      TINYINT(1) NOT NULL DEFAULT 0,
+  verified_at   VARCHAR(32),
+  verified_until VARCHAR(32),
+  account_category VARCHAR(32),
   role          VARCHAR(16) NOT NULL DEFAULT 'user',
   status        VARCHAR(16) NOT NULL DEFAULT 'active',
   created_at    VARCHAR(32) NOT NULL,
@@ -189,7 +216,8 @@ CREATE TABLE IF NOT EXISTS users (
   last_login_at VARCHAR(32),
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
-  KEY idx_users_role (role)
+  KEY idx_users_role (role),
+  KEY idx_users_verified (verified)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -339,6 +367,26 @@ CREATE TABLE IF NOT EXISTS audit_log (
   PRIMARY KEY (id),
   KEY idx_audit_created (created_at),
   CONSTRAINT fk_audit_user FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS posts (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  slug         VARCHAR(191) NOT NULL,
+  lang         VARCHAR(8) NOT NULL DEFAULT 'es',
+  title        VARCHAR(200) NOT NULL,
+  description  VARCHAR(500) NOT NULL,
+  body         LONGTEXT NOT NULL,
+  html         LONGTEXT NOT NULL,
+  images_json  LONGTEXT NOT NULL,
+  tags_json    LONGTEXT NOT NULL,
+  author       VARCHAR(80) NOT NULL DEFAULT 'El Toque de Oro',
+  status       VARCHAR(16) NOT NULL DEFAULT 'published',
+  published_at VARCHAR(32) NOT NULL,
+  created_at   VARCHAR(32) NOT NULL,
+  updated_at   VARCHAR(32) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_posts_slug (slug),
+  KEY idx_posts_lang (lang, status, published_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS settings (

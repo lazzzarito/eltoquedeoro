@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MarketView from '../../components/MarketView.astro';
-import { listActiveListings, listUserListings } from '../../lib/listings.js';
+import { listActiveListings, listUserListings, listVerifiedListings } from '../../lib/listings.js';
 import { t } from '../../lib/i18n.js';
 
 export const prerender = false;
@@ -14,11 +14,19 @@ const filters = {
   kilates: url.searchParams.get('kilates') || undefined,
 };
 const listings = await listActiveListings({ ...filters, limit: 60 });
+const verifiedListings = await listVerifiedListings(15);
 const myListings = Astro.locals.user ? await listUserListings(Astro.locals.user.id) : [];
 const title = t(lang, 'meta.market.title');
 const description = t(lang, 'meta.market.description');
 ---
 
 <BaseLayout title={title} description={description} lang={lang}>
-  <MarketView lang={lang} listings={listings} myListings={myListings} user={Astro.locals.user} filters={filters} />
+  <MarketView
+    lang={lang}
+    listings={listings}
+    verifiedListings={verifiedListings}
+    myListings={myListings}
+    user={Astro.locals.user}
+    filters={filters}
+  />
 </BaseLayout>

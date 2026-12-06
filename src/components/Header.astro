@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 import { t, localePath, alternatePath } from '../lib/i18n.js';
 import { formatUsd, formatCup } from '../lib/format.js';
-import { KARATS } from '../lib/constants.js';
+import { KARATS, siteWhatsappHref } from '../lib/constants.js';
 
 interface Props {
   lang: 'es' | 'en';
@@ -62,7 +62,7 @@ const megaGroups = [
 const socials = [
   { label: 'Facebook', href: 'https://www.facebook.com/eltoquedeorocom', icon: 'facebook' },
   { label: 'Instagram', href: 'https://www.instagram.com/eltoquedeorocom', icon: 'instagram' },
-  { label: 'WhatsApp', href: 'mailto:hola@eltoquedeoro.com', icon: 'whatsapp' },
+  { label: 'WhatsApp', href: siteWhatsappHref(), icon: 'whatsapp' },
 ];
 
 const rate = Number(price?.rate) || null;
@@ -270,9 +270,14 @@ const hasTicker = tickerKarats.length > 0 || Boolean(rate);
             </span>
           </button>
         ) : (
-          <button class="btn btn-primary btn-sm header-account" type="button" data-open-auth>
-            <Icon name="lock" anim="pulse" />
-            <span class="btn-auth-label">{t(lang, 'nav.login')}</span>
+          <button
+            class="btn btn-icon btn-ghost header-account header-account--guest"
+            type="button"
+            data-open-auth
+            aria-label={t(lang, 'nav.login')}
+            title={t(lang, 'nav.login')}
+          >
+            <Icon name="user" />
           </button>
         )
       }

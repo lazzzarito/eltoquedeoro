@@ -8,7 +8,6 @@ import Context from '../../components/landing/Context.astro';
 import BlogSection from '../../components/landing/BlogSection.astro';
 import MarketBand from '../../components/landing/MarketBand.astro';
 import Exchange from '../../components/landing/Exchange.astro';
-import Directory from '../../components/landing/Directory.astro';
 import Notifications from '../../components/landing/Notifications.astro';
 import FAQ from '../../components/landing/FAQ.astro';
 import { getPosts } from '../../lib/posts.js';
@@ -20,7 +19,7 @@ import {
 } from '../../lib/prices.js';
 import { getIntlGold, getIntlSamples } from '../../lib/intl-gold.js';
 import { getNotificationPrefs } from '../../lib/notifications.js';
-import { listActiveListings } from '../../lib/listings.js';
+import { listForHome } from '../../lib/listings.js';
 import { t } from '../../lib/i18n.js';
 import { config } from '../../lib/config.js';
 
@@ -32,7 +31,7 @@ const history = await getPublishedHistory();
 const change = change24h(history);
 const changes = changes24hByKarat(history);
 const posts = await getPosts(lang);
-const latestListings = await listActiveListings({ limit: 10, sort: 'recent' });
+const latestListings = await listForHome({ limit: 15, minVerified: 5 });
 let intl = null;
 try {
   intl = await getIntlGold();
@@ -101,7 +100,6 @@ const jsonLd = {
   <BlogSection lang={lang} posts={posts} />
   <MarketBand lang={lang} listings={latestListings} />
   <Exchange lang={lang} price={price} />
-  <Directory lang={lang} />
   <FAQ lang={lang} />
   <Notifications lang={lang} user={Astro.locals.user} prefs={prefs} />
 </BaseLayout>

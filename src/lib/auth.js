@@ -2,10 +2,31 @@ import { q, isUniqueError } from './db/index.js';
 import { config } from './config.js';
 import { addDays, isPast, nowIso, minutesBetween } from './time.js';
 import { hashPassword, hmac, randomToken, verifyPassword } from './crypto.js';
-import { PROVINCES } from './constants.js';
+import { PROVINCES, isValidAccountCategory } from './constants.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WHATSAPP_RE = /^\+?[0-9][0-9 ()-]{6,30}$/;
+
+const USER_FIELDS = `id, email, name, whatsapp, photo_url, province, role, status,
+  verified, verified_at, verified_until, account_category, created_at,
+  email_verified_at, last_login_at`;
+
+/** La verificación caduca sola: si el premium venció, la cuenta deja de estar verificada. */
+export function isAccountVerified(user) {
+  if (!user || !user.verified) return false;
+  if (user.verified_until && isPast(user.verified_until)) return false;
+  return true;
+}
+
+function withVerification(user) {
+  if (!user) return null;
+  const verified = isAccountVerified(user);
+  return {
+    ...user,
+    verified: verified ? 1 : 0,
+    account_category: verified ? user.account_category || null : null,
+  };
+}
 
 function hashSessionToken(token) {
   return hmac(token, config.sessionSecret);
@@ -47,57 +68,41 @@ export function isValidProvince(province) {
 }
 
 export async function findUserById(id) {
-  return q.get(
-    `SELECT id, email, name, whatsapp, photo_url, province, role, status, created_at,
-            email_verified_at, last_login_at
-       FROM users WHERE id = ?`,
-    [id],
+  return withVerification(
+    await q.get(`SELECT ${USER_FIELDS} FROM users WHERE id = ?`, [id]),
   );
 }
 
 export async function findUserByEmail(email) {
-  return q.get(
-    `SELECT id, email, name, whatsapp, photo_url, province, role, status, created_at,
-            email_verified_at, last_login_at
-       FROM users WHERE email = ?`,
-    [normalizeEmail(email)],
+  return withVerification(
+    await q.get(`SELECT ${USER_FIELDS} FROM users WHERE email = ?`, [normalizeEmail(email)]),
   );
 }
 
 /** Incluye el hash de contraseña. Solo para comprobaciones internas de acceso. */
 export async function findUserForAuth(email) {
-  return q.get(
-    `SELECT id, email, name, whatsapp, photo_url, province, role, status,
-            password_hash, email_verified_at, password_updated_at, created_at, last_login_at
-       FROM users WHERE email = ?`,
-    [normalizeEmail(email)],
+  return withVerification(
+    await q.get(
+      `SELECT ${USER_FIELDS}, password_hash, password_updated_at
+         FROM users WHERE email = ?`,
+      [normalizeEmail(email)],
+    ),
   );
 }
 
-/** Crea o devuelve el usuario. Los correos de ADMIN_EMAILS se promueven solos. */
+/** Crea o devuelve el usuario. El rol de administrador solo lo asigna el script de alta. */
 export async function findOrCreateUser(email, meta = {}) {
   const normalized = normalizeEmail(email);
   const existing = await findUserByEmail(normalized);
-  if (existing) {
-    // Si el correo se añade después a ADMIN_EMAILS, la cuenta se promueve sola.
-    if (config.adminEmails.includes(normalized) && existing.role !== 'admin') {
-      await q.run("UPDATE users SET role = 'admin', updated_at = ? WHERE id = ?", [
-        nowIso(),
-        existing.id,
-      ]);
-      return findUserById(existing.id);
-    }
-    return existing;
-  }
+  if (existing) return existing;
 
   const now = nowIso();
-  const isAdmin = config.adminEmails.includes(normalized);
   let userId;
   try {
     const { lastInsertRowid } = await q.run(
       `INSERT INTO users (email, role, status, email_verified_at, created_at, updated_at)
-       VALUES (?, ?, 'active', ?, ?, ?)`,
-      [normalized, isAdmin ? 'admin' : 'user', now, now, now],
+       VALUES (?, 'user', 'active', ?, ?, ?)`,
+      [normalized, now, now, now],
     );
     userId = lastInsertRowid;
   } catch (error) {
@@ -179,7 +184,7 @@ export async function registerUser({ email, name, whatsapp, province, password, 
         provinceValue,
         passwordHash,
         now,
-        config.adminEmails.includes(normalized) ? 'admin' : 'user',
+        'user',
         now,
         now,
       ],
@@ -295,6 +300,79 @@ export async function updateProfile(userId, { name, whatsapp, photoUrl, province
   return { ok: true, user: await findUserById(userId) };
 }
 
+/** Solo una cuenta verificada puede elegir categoría de mercado. */
+export async function setAccountCategory(userId, category) {
+  const user = await findUserById(userId);
+  if (!user) return { ok: false, status: 404, error: 'not_found' };
+  if (!isAccountVerified(user)) return { ok: false, status: 403, error: 'not_verified' };
+  const clean = String(category || '').trim();
+  if (clean && !isValidAccountCategory(clean)) {
+    return { ok: false, status: 400, error: 'invalid_category' };
+  }
+  await q.run('UPDATE users SET account_category = ?, updated_at = ? WHERE id = ?', [
+    clean || null,
+    nowIso(),
+    userId,
+  ]);
+  return { ok: true, user: await findUserById(userId) };
+}
+
+/* ----------------------------- administración ----------------------------- */
+
+export async function adminListUsers({ limit = 200 } = {}) {
+  const rows = await q.all(
+    `SELECT u.id, u.email, u.name, u.whatsapp, u.photo_url, u.province, u.role, u.status,
+            u.verified, u.verified_at, u.verified_until, u.account_category,
+            u.created_at, u.last_login_at,
+            (SELECT COUNT(*) FROM listings l WHERE l.user_id = u.id AND l.status = 'active') AS listing_count
+       FROM users u
+      ORDER BY u.created_at DESC
+      LIMIT ?`,
+    [limit],
+  );
+  return rows.map((row) => ({
+    ...withVerification(row),
+    listing_count: Number(row.listing_count || 0),
+  }));
+}
+
+export async function adminSetUserVerification(id, { verified, category, months = 12, actorId = null }) {
+  const current = await findUserById(id);
+  if (!current) return { ok: false, status: 404, error: 'not_found' };
+  if (current.role === 'admin') {
+    return { ok: false, status: 400, error: 'admin_not_verifiable' };
+  }
+
+  const now = nowIso();
+  if (!verified) {
+    await q.run(
+      `UPDATE users SET verified = 0, verified_at = NULL, verified_until = NULL,
+              account_category = NULL, updated_at = ? WHERE id = ?`,
+      [now, id],
+    );
+  } else {
+    const cleanCategory = String(category ?? current.account_category ?? '').trim();
+    if (cleanCategory && !isValidAccountCategory(cleanCategory)) {
+      return { ok: false, status: 400, error: 'invalid_category' };
+    }
+    const duration = Math.min(36, Math.max(1, Number(months) || 12));
+    await q.run(
+      `UPDATE users SET verified = 1, verified_at = COALESCE(verified_at, ?), verified_until = ?,
+              account_category = ?, updated_at = ? WHERE id = ?`,
+      [now, addDays(now, duration * 30), cleanCategory || null, now, id],
+    );
+  }
+
+  if (actorId) {
+    await q.run(
+      `INSERT INTO audit_log (actor_user_id, action, target_type, target_id, created_at)
+       VALUES (?, ?, 'user', ?, ?)`,
+      [actorId, verified ? 'user.verify' : 'user.unverify', String(id), now],
+    );
+  }
+  return { ok: true, user: await findUserById(id) };
+}
+
 /* ----------------------------- sesiones ----------------------------- */
 export async function createSession(userId, meta = {}) {
   const token = randomToken(32);
@@ -319,7 +397,8 @@ export async function readSession(token) {
   const now = nowIso();
   const row = await q.get(
     `SELECT s.id AS session_id, s.last_seen_at, s.expires_at,
-            u.id, u.email, u.name, u.whatsapp, u.photo_url, u.province, u.role, u.status
+            u.id, u.email, u.name, u.whatsapp, u.photo_url, u.province, u.role, u.status,
+            u.verified, u.verified_at, u.verified_until, u.account_category
        FROM sessions s
        JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.revoked_at IS NULL`,
@@ -339,7 +418,7 @@ export async function readSession(token) {
   }
   return {
     session: { id: row.session_id },
-    user: {
+    user: withVerification({
       id: row.id,
       email: row.email,
       name: row.name,
@@ -348,7 +427,11 @@ export async function readSession(token) {
       province: row.province,
       role: row.role,
       status: row.status,
-    },
+      verified: row.verified,
+      verified_at: row.verified_at,
+      verified_until: row.verified_until,
+      account_category: row.account_category,
+    }),
   };
 }
 

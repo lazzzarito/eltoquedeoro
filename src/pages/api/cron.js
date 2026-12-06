@@ -1,5 +1,6 @@
 import { publishDuePrices, getLatestPublished } from '../../lib/prices.js';
 import { expireListings } from '../../lib/listings.js';
+import { getIntlGold } from '../../lib/intl-gold.js';
 import { processJobs } from '../../lib/mail.js';
 import { sendDailyDigest } from '../../lib/notifications.js';
 import { havanaParts } from '../../lib/time.js';
@@ -28,6 +29,12 @@ async function run(request, url) {
   }
   if (task === 'all' || task === 'mail') {
     result.jobs = await processJobs(25);
+  }
+  if (task === 'all' || task === 'intl') {
+    const intl = await getIntlGold();
+    result.intl = intl
+      ? { price: intl.price, updatedAt: intl.updatedAt, stale: intl.stale }
+      : null;
   }
   if (task === 'digest') {
     result.digest = await sendDailyDigest(await getLatestPublished());

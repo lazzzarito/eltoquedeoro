@@ -4,6 +4,8 @@ import AdminDashboard from '../../components/AdminDashboard.astro';
 import Icon from '../../components/Icon.astro';
 import { listPrices, getLatestPublished, getPublishedCount } from '../../lib/prices.js';
 import { adminListListings, listOpenReports } from '../../lib/listings.js';
+import { adminListUsers } from '../../lib/auth.js';
+import { adminListPosts } from '../../lib/blog-db.js';
 
 export const prerender = false;
 
@@ -16,11 +18,15 @@ const listings: any[] = isAdmin ? await adminListListings({ limit: 60 }) : [];
 const reports: any[] = isAdmin ? await listOpenReports(40) : [];
 const latest = isAdmin ? await getLatestPublished() : null;
 const active: any[] = isAdmin ? await adminListListings({ limit: 500 }) : [];
+const users: any[] = isAdmin ? await adminListUsers({ limit: 200 }) : [];
+const posts: any[] = isAdmin ? await adminListPosts(120) : [];
 const stats = {
   published: isAdmin ? await getPublishedCount() : 0,
   scheduled: prices.filter((price: any) => price.status === 'scheduled').length,
   activeListings: active.filter((listing: any) => listing.status === 'active').length,
   openReports: reports.length,
+  verifiedUsers: users.filter((account: any) => account.verified).length,
+  posts: posts.length,
 };
 ---
 
@@ -51,7 +57,15 @@ const stats = {
         <a class="btn btn-ghost" href="/">Volver al inicio</a>
       </div>
     ) : (
-      <AdminDashboard prices={prices} listings={listings} reports={reports} latest={latest} stats={stats} />
+      <AdminDashboard
+        prices={prices}
+        listings={listings}
+        reports={reports}
+        users={users}
+        posts={posts}
+        latest={latest}
+        stats={stats}
+      />
     )
   }
 </BaseLayout>

@@ -1,11 +1,17 @@
 ---
 import Icon from '../Icon.astro';
 import { t } from '../../lib/i18n.js';
+import { siteWhatsappHref } from '../../lib/constants.js';
 
 interface Props {
   lang: 'es' | 'en';
+  embedded?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, embedded = false } = Astro.props;
+const contactMessage =
+  lang === 'en'
+    ? 'Hello, I would like to appear in the El Toque de Oro directory.'
+    : 'Hola, quiero aparecer en el directorio de El Toque de Oro.';
 
 const tabs = [
   {
@@ -47,8 +53,8 @@ const tabs = [
 ];
 ---
 
-<section class="section section--band" id="directorio">
-  <div class="container">
+<section class:list={['section', 'section--band', embedded && 'section--embedded']} id="directorio">
+  <div class:list={[embedded ? 'directory-embedded' : 'container']}>
     <div class="section-head">
       <h2>{t(lang, 'directory.title')}</h2>
       <p>{t(lang, 'directory.subtitle')}</p>
@@ -99,10 +105,22 @@ const tabs = [
 
     <p class="small muted" style="margin-top:16px">
       {t(lang, 'directory.add')}
-      <a href="mailto:hola@eltoquedeoro.com" class="gold-text">hola@eltoquedeoro.com</a>
+      <a href={siteWhatsappHref(contactMessage)} class="gold-text" target="_blank" rel="noopener noreferrer">
+        +53 5470 3466
+      </a>
     </p>
   </div>
 </section>
+
+<style>
+  .section--embedded {
+    padding: 0;
+    background: none;
+    margin-top: clamp(30px, 5vw, 52px);
+    padding-top: clamp(26px, 4vw, 42px);
+    border-top: 1px solid var(--border);
+  }
+</style>
 
 <script>
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-dir-tab]');

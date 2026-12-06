@@ -47,6 +47,64 @@ export const QUILATE_OPTIONS = KARATS;
 export const LISTING_LIMIT = 3;
 export const LISTING_DAYS = 30;
 
+/** WhatsApp oficial del sitio. Todo contacto general pasa por aquí. */
+export const SITE_WHATSAPP = '+5354703466';
+export const SITE_WHATSAPP_DIGITS = '5354703466';
+export const PREMIUM_PRICE_USD = 9.99;
+
+export const ACCOUNT_CATEGORIES = [
+  'joyeria',
+  'comprador',
+  'vendedor',
+  'mineria',
+  'coleccionista',
+  'inversor',
+  'empeno',
+  'fundicion',
+];
+
+export const ACCOUNT_CATEGORY_LABELS = {
+  es: {
+    joyeria: 'Joyería',
+    comprador: 'Comprador',
+    vendedor: 'Vendedor',
+    mineria: 'Minería',
+    coleccionista: 'Coleccionista',
+    inversor: 'Inversor',
+    empeno: 'Casa de empeño',
+    fundicion: 'Fundición',
+  },
+  en: {
+    joyeria: 'Jewellery',
+    comprador: 'Buyer',
+    vendedor: 'Seller',
+    mineria: 'Mining',
+    coleccionista: 'Collector',
+    inversor: 'Investor',
+    empeno: 'Pawn shop',
+    fundicion: 'Refining',
+  },
+};
+
+export function accountCategoryLabel(category, lang = 'es') {
+  if (!category) return '';
+  return ACCOUNT_CATEGORY_LABELS[lang]?.[category] || ACCOUNT_CATEGORY_LABELS.es[category] || category;
+}
+
+export function isValidAccountCategory(category) {
+  return ACCOUNT_CATEGORIES.includes(String(category || '').trim());
+}
+
+export function whatsappHref(digits, message = '') {
+  const clean = String(digits || '').replace(/[^\d]/g, '');
+  const base = `https://wa.me/${clean}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+export function siteWhatsappHref(message = '') {
+  return whatsappHref(SITE_WHATSAPP_DIGITS, message);
+}
+
 export function provinceLabel(province, lang = 'es') {
   if (lang === 'en') return PROVINCES_EN[province] || province;
   return province;

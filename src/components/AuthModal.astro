@@ -1,7 +1,13 @@
 ---
 import Icon from './Icon.astro';
 import { t } from '../lib/i18n.js';
-import { PROVINCES, provinceLabel } from '../lib/constants.js';
+import {
+  ACCOUNT_CATEGORIES,
+  PROVINCES,
+  accountCategoryLabel,
+  provinceLabel,
+  siteWhatsappHref,
+} from '../lib/constants.js';
 
 interface Props {
   lang: 'es' | 'en';
@@ -9,6 +15,11 @@ interface Props {
 }
 const { lang, user } = Astro.props;
 const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
+const isVerified = Boolean(user?.verified);
+const premiumMessage =
+  lang === 'en'
+    ? 'Hello, I want to verify my El Toque de Oro account (premium plan).'
+    : 'Hola, quiero verificar mi cuenta en El Toque de Oro (plan premium).';
 const provinceOptions = PROVINCES.map((province) => ({
   value: province,
   label: provinceLabel(province, lang),
@@ -99,7 +110,7 @@ const copyJson = JSON.stringify(copy);
         <span>{t(lang, 'auth.emailLabel')}</span>
         <input class="input" type="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required />
       </label>
-      <div class="field">
+      <label class="field">
         <span>{t(lang, 'auth.passwordLabel')}</span>
         <div class="auth-password">
           <input class="input" type="password" name="password" autocomplete="current-password" required />
@@ -107,7 +118,7 @@ const copyJson = JSON.stringify(copy);
             <Icon name="eye" size={18} />
           </button>
         </div>
-      </div>
+      </label>
       <p class="auth-error" data-error role="alert"></p>
       <button class="btn btn-primary" type="submit" data-submit>
         <Icon name="lock" anim="pulse" />
@@ -116,10 +127,6 @@ const copyJson = JSON.stringify(copy);
       <div class="auth-links">
         <button class="auth-link" type="button" data-forgot>{t(lang, 'auth.forgot')}</button>
       </div>
-      <p class="auth-switch">
-        {t(lang, 'auth.switchToRegister')}{' '}
-        <button class="auth-link" type="button" data-goto-register>{t(lang, 'auth.tab.register')}</button>
-      </p>
     </form>
 
     <form class="auth-step" data-step="register" hidden novalidate>
@@ -142,7 +149,7 @@ const copyJson = JSON.stringify(copy);
           {provinceOptions.map((province) => <option value={province.value}>{province.label}</option>)}
         </select>
       </label>
-      <div class="field">
+      <label class="field">
         <span>{t(lang, 'auth.passwordLabel')}</span>
         <div class="auth-password">
           <input class="input" type="password" name="password" autocomplete="new-password" minlength="10" maxlength="128" required />
@@ -151,8 +158,8 @@ const copyJson = JSON.stringify(copy);
           </button>
         </div>
         <p class="auth-help">{t(lang, 'auth.passwordHint')}</p>
-      </div>
-      <div class="field">
+      </label>
+      <label class="field">
         <span>{t(lang, 'auth.confirmLabel')}</span>
         <div class="auth-password">
           <input class="input" type="password" name="confirm" autocomplete="new-password" maxlength="128" required />
@@ -160,22 +167,18 @@ const copyJson = JSON.stringify(copy);
             <Icon name="eye" size={18} />
           </button>
         </div>
-      </div>
+      </label>
       <p class="auth-error" data-error role="alert"></p>
       <button class="btn btn-primary" type="submit" data-submit>
         <Icon name="user" anim="float" />
         <span data-label>{t(lang, 'auth.registerAction')}</span>
       </button>
-      <p class="auth-switch">
-        {t(lang, 'auth.switchToLogin')}{' '}
-        <button class="auth-link" type="button" data-goto-login>{t(lang, 'auth.tab.login')}</button>
-      </p>
     </form>
 
     <form class="auth-step" data-step="code" hidden novalidate>
       <label class="field">
         <span>{t(lang, 'auth.codeLabel')}</span>
-        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z0-9]{6,8}" required aria-describedby="auth-code-help" />
+        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="6" pattern="[A-Za-z0-9]{6}" required aria-describedby="auth-code-help" spellcheck="false" autocapitalize="none" />
       </label>
       <p class="small muted" id="auth-code-help">{t(lang, 'auth.codeHelp')}</p>
       <p class="auth-dev" data-dev hidden></p>
@@ -206,10 +209,10 @@ const copyJson = JSON.stringify(copy);
     <form class="auth-step" data-step="reset" hidden novalidate>
       <label class="field">
         <span>{t(lang, 'auth.codeLabel')}</span>
-        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z0-9]{6,8}" required />
+        <input class="input auth-code" type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="6" pattern="[A-Za-z0-9]{6}" required spellcheck="false" autocapitalize="none" />
       </label>
       <p class="auth-dev" data-dev hidden></p>
-      <div class="field">
+      <label class="field">
         <span>{t(lang, 'auth.passwordLabel')}</span>
         <div class="auth-password">
           <input class="input" type="password" name="password" autocomplete="new-password" minlength="10" maxlength="128" required />
@@ -218,8 +221,8 @@ const copyJson = JSON.stringify(copy);
           </button>
         </div>
         <p class="auth-help">{t(lang, 'auth.passwordHint')}</p>
-      </div>
-      <div class="field">
+      </label>
+      <label class="field">
         <span>{t(lang, 'auth.confirmLabel')}</span>
         <div class="auth-password">
           <input class="input" type="password" name="confirm" autocomplete="new-password" maxlength="128" required />
@@ -227,7 +230,7 @@ const copyJson = JSON.stringify(copy);
             <Icon name="eye" size={18} />
           </button>
         </div>
-      </div>
+      </label>
       <p class="auth-error" data-error role="alert"></p>
       <button class="btn btn-primary" type="submit" data-submit>
         <Icon name="lock" anim="pulse" />
@@ -256,9 +259,41 @@ const copyJson = JSON.stringify(copy);
             {user.photo_url ? <img src={user.photo_url} alt="" width="54" height="54" loading="lazy" /> : initial}
           </span>
           <div>
-            <strong>{user.name || (lang === 'en' ? 'Gold fan' : 'Aficionado al oro')}</strong>
+            <strong>
+              {user.name || (lang === 'en' ? 'Gold fan' : 'Aficionado al oro')}
+              {isVerified && (
+                <span class="verified-mark" title={lang === 'en' ? 'Verified account' : 'Cuenta verificada'}>
+                  <Icon name="verified" size={16} />
+                </span>
+              )}
+            </strong>
             <div class="profile-email">{user.whatsapp || (lang === 'en' ? 'Add your WhatsApp' : 'Agrega tu WhatsApp')}</div>
           </div>
+        </div>
+
+        <div class="profile-plan">
+          <div>
+            <strong>
+              {isVerified
+                ? (lang === 'en' ? 'Verified account' : 'Cuenta verificada')
+                : (lang === 'en' ? 'Verification and premium' : 'Verificación y premium')}
+            </strong>
+            <p class="small muted">
+              {isVerified
+                ? (lang === 'en'
+                    ? `Your gold check is active${user.verified_until ? ` until ${new Date(user.verified_until).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-CU')}` : ''}.`
+                    : `Tu sello dorado está activo${user.verified_until ? ` hasta el ${new Date(user.verified_until).toLocaleDateString('es-CU')}` : ''}.`)
+                : (lang === 'en'
+                    ? 'The gold check is activated by the site team. Premium costs $9.99 a year and is arranged by WhatsApp.'
+                    : 'El sello dorado lo activa el equipo del sitio. El premium cuesta $9.99 al año y se gestiona por WhatsApp.')}
+            </p>
+          </div>
+          <a class="btn btn-soft btn-sm" href={siteWhatsappHref(premiumMessage)} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" anim="pulse" />
+            {isVerified
+              ? (lang === 'en' ? 'Renew' : 'Renovar')
+              : (lang === 'en' ? 'Request verification' : 'Solicitar verificación')}
+          </a>
         </div>
 
         <form class="form-grid" id="profile-form">
@@ -285,6 +320,20 @@ const copyJson = JSON.stringify(copy);
             <span>{t(lang, 'auth.photo')}</span>
             <input class="input" name="photo" type="url" maxlength="500" value={user.photo_url || ''} placeholder="https://…" />
           </label>
+
+          {isVerified && (
+            <label class="field">
+              <span>{lang === 'en' ? 'Marketplace category' : 'Categoría en el mercado'}</span>
+              <select class="select" name="category">
+                <option value="">{lang === 'en' ? 'No category' : 'Sin categoría'}</option>
+                {ACCOUNT_CATEGORIES.map((category) => (
+                  <option value={category} selected={user.account_category === category}>
+                    {accountCategoryLabel(category, lang)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <div class="field">
             <span>{t(lang, 'auth.notifications')}</span>
@@ -402,6 +451,8 @@ const copyJson = JSON.stringify(copy);
     });
     window.clearInterval(timer);
     clearErrors();
+    devBox.hidden = true;
+    resetDevBox.hidden = true;
   }
 
   function showLogin() {
@@ -496,6 +547,7 @@ const copyJson = JSON.stringify(copy);
 
   dialog.addEventListener('close', () => {
     window.clearInterval(timer);
+    activeEmail = '';
     showLogin();
   });
 
@@ -546,8 +598,8 @@ const copyJson = JSON.stringify(copy);
       }
       activeEmail = email;
       activePurpose = data.needsVerification ? 'register' : 'login';
-      showDev(data.devCode);
       showCode();
+      showDev(data.devCode);
     } catch {
       setError(loginStep, copy.errorGeneric);
     } finally {
@@ -605,8 +657,8 @@ const copyJson = JSON.stringify(copy);
       }
       activeEmail = email;
       activePurpose = 'register';
-      showDev(data.devCode);
       showCode();
+      showDev(data.devCode);
     } catch {
       setError(registerStep, copy.errorGeneric);
     } finally {
@@ -785,7 +837,7 @@ const copyJson = JSON.stringify(copy);
         province: String(formData.get('province') || ''),
         photoUrl: String(formData.get('photo') || ''),
       };
-      const [profileResponse, prefsResponse] = await Promise.all([
+      const requests = [
         fetch('/api/auth/profile', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -796,8 +848,19 @@ const copyJson = JSON.stringify(copy);
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ emailMode: emailMode.value, pushMode: pushMode.value }),
         }),
-      ]);
-      if (profileResponse.ok && prefsResponse.ok) {
+      ];
+      const categoryField = form.querySelector<HTMLSelectElement>('select[name="category"]');
+      if (categoryField) {
+        requests.push(
+          fetch('/api/auth/category', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category: categoryField.value }),
+          }),
+        );
+      }
+      const responses = await Promise.all(requests);
+      if (responses.every((response) => response.ok)) {
         window.location.reload();
       } else {
         document.dispatchEvent(new CustomEvent('etdo:toast', { detail: copy.errorGeneric }));
