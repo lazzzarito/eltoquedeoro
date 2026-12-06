@@ -44,7 +44,6 @@ export default defineConfig({
       SITE_URL: envField.string({ context: 'server', access: 'public', optional: true }),
       SESSION_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       OTP_PEPPER: envField.string({ context: 'server', access: 'secret', optional: true }),
-      ADMIN_EMAILS: envField.string({ context: 'server', access: 'secret', optional: true }),
       AUTH_DEV_SHOW_CODE: envField.boolean({ context: 'server', access: 'secret', optional: true }),
       DATA_DIR: envField.string({ context: 'server', access: 'secret', optional: true }),
       DB_DRIVER: envField.enum({ context: 'server', access: 'secret', values: ['sqlite', 'mysql'], optional: true }),

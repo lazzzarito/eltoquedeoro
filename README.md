@@ -53,7 +53,11 @@ npm run check     # comprobación de tipos y plantillas
 npm run build     # compila el servidor en dist/
 npm start         # arranca el servidor compilado
 npm run db:migrate
+npm run seed:demo # datos de ejemplo: precios, blog, cuentas y anuncios
 ```
+
+`seed:demo` restablece la tabla de precios y los anuncios de demostración. En
+producción exige `SEED_DEMO_CONFIRM=1`.
 
 ## Variables de entorno
 
@@ -65,7 +69,6 @@ panel de la aplicación Node, no dentro del repositorio.
 | `SITE_URL` | No | URL pública sin barra final. Por defecto `https://eltoquedeoro.com`. |
 | `SESSION_SECRET` | Sí en producción | Secreto para sesiones. Cadena larga y aleatoria. |
 | `OTP_PEPPER` | Sí en producción | Secreto HMAC para los códigos OTP. |
-| `ADMIN_EMAILS` | Sí para administrar | Correos separados por coma que reciben rol `admin`. |
 | `DATA_DIR` | No | Carpeta de datos SQLite. Por defecto `./data`. |
 | `DB_DRIVER` | No | `sqlite` (defecto) o `mysql`. |
 | `DB_HOST` | Si `DB_DRIVER=mysql` | Host de MySQL/MariaDB. |
@@ -130,19 +133,26 @@ carpeta persistente y respaldarse con frecuencia.
 No se usa Supabase, Firebase, Resend, SendGrid ni otro servicio externo. El
 buzón de Hostinger y `nodemailer` son suficientes.
 
-### Primer administrador
+### Único administrador
 
-1. Añade el correo a `ADMIN_EMAILS`.
-2. Entra en `/admin` e inicia sesión con ese correo.
-3. La cuenta se crea o se promociona automáticamente a `admin`.
+El administrador se crea desde el servidor, nunca desde la web y nunca con un
+correo escrito en el repositorio:
 
-Para retirar permisos, quita el correo de `ADMIN_EMAILS` y cambia el rol en la
-base de datos. El panel devuelve `401` sin sesión y `403` para usuarios normales.
+```bash
+ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run admin:create
+```
+
+También acepta `ADMIN_PASSWORD_HASH` (formato `scrypt$...`) o el modo `--hash`
+para generar el hash por separado. El script deja una sola cuenta con rol
+`admin`, retira el rol a cualquier otra y revoca sus sesiones.
+
+El panel devuelve `401` sin sesión y `403` para usuarios normales.
 
 ## Cron
 
 El endpoint `GET /api/cron` publica precios programados, vence anuncios, procesa
-la cola de correo y envía el resumen diario. En producción exige el secreto.
+la cola de correo, actualiza la referencia internacional del oro y envía el
+resumen diario. En producción exige el secreto.
 
 Configura una tarea cada minuto en Hostinger:
 
