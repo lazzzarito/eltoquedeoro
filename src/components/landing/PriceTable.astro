@@ -37,8 +37,8 @@ const rows = priceRows(price, lang);
               const hasChange = change != null && Number.isFinite(Number(change));
               return (
                 <tr>
-                  <th scope="row" class="karat-cell">
-                    <span class="karat-dot" style={`--k-color:${row.color}`} aria-hidden="true"></span>
+                  <th scope="row" class="karat-cell" style={`--k-color:${row.color}`}>
+                    <span class="karat-dot" aria-hidden="true"></span>
                     {row.karat}K
                     {row.karat === 24 && <Icon name="star" size={13} class="gold-text" />}
                   </th>
