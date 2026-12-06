@@ -650,17 +650,7 @@ summary:hover > .icon {
   transform: translateY(-100%);
 }
 
-.site-header.is-stuck,
-.site-header.nav-open {
-  border-bottom-color: var(--border);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(1.15);
-}
-
-.site-header.nav-open {
-  background: var(--bg-soft);
-  backdrop-filter: none;
-}
+/* El header se queda transparente siempre, también al volver a aparecer. */
 
 .header-inner {
   height: 100%;
