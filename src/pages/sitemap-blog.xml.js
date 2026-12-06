@@ -1,4 +1,5 @@
 import { getPosts } from '../lib/posts.js';
+import { translationSlug } from '../lib/blog-alternates.js';
 import { config } from '../lib/config.js';
 
 export const prerender = false;
@@ -23,32 +24,32 @@ function urlEntry(loc, alternates = []) {
 
 export async function GET() {
   const [esPosts, enPosts] = await Promise.all([getPosts('es'), getPosts('en')]);
-  const enByDate = new Map(enPosts.map((post) => [post.data.date.toISOString().slice(0, 10), post]));
-  const esByDate = new Map(esPosts.map((post) => [post.data.date.toISOString().slice(0, 10), post]));
-  const seen = new Set();
   const urls = [];
 
   for (const post of esPosts) {
-    const date = post.data.date.toISOString().slice(0, 10);
-    const en = enByDate.get(date);
     const esUrl = `${config.siteUrl}/blog/${post.slug}`;
-    const alternates = [
-      { lang: 'es', href: esUrl },
-      ...(en ? [{ lang: 'en', href: `${config.siteUrl}/en/blog/${en.slug}` }] : []),
-    ];
+    const enSlug = post.source === 'content' ? translationSlug('es', post.slug) : null;
+    const alternates = [{ lang: 'es', href: esUrl }];
+    if (enSlug) {
+      alternates.push(
+        { lang: 'en', href: `${config.siteUrl}/en/blog/${enSlug}` },
+        { lang: 'x-default', href: esUrl },
+      );
+    }
     urls.push(urlEntry(esUrl, alternates));
-    seen.add(esUrl);
   }
 
   for (const post of enPosts) {
-    const date = post.data.date.toISOString().slice(0, 10);
-    const es = esByDate.get(date);
     const enUrl = `${config.siteUrl}/en/blog/${post.slug}`;
-    if (seen.has(enUrl)) continue;
-    const alternates = [
-      { lang: 'en', href: enUrl },
-      ...(es ? [{ lang: 'es', href: `${config.siteUrl}/blog/${es.slug}` }] : []),
-    ];
+    const esSlug = post.source === 'content' ? translationSlug('en', post.slug) : null;
+    const alternates = [{ lang: 'en', href: enUrl }];
+    if (esSlug) {
+      const esUrl = `${config.siteUrl}/blog/${esSlug}`;
+      alternates.push(
+        { lang: 'es', href: esUrl },
+        { lang: 'x-default', href: esUrl },
+      );
+    }
     urls.push(urlEntry(enUrl, alternates));
   }
 

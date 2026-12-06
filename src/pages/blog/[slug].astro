@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import PostBody from '../../components/PostBody.astro';
-import { getPost, getPosts } from '../../lib/posts.js';
+import { getPost } from '../../lib/posts.js';
+import { translationSlug } from '../../lib/blog-alternates.js';
 import { t, localePath } from '../../lib/i18n.js';
 import { formatDateLong } from '../../lib/format.js';
 import { config } from '../../lib/config.js';
@@ -14,11 +15,8 @@ const slug = Astro.params.slug;
 const post = await getPost(lang, slug);
 if (!post) return Astro.redirect('/blog', 302);
 
-const other = await getPosts('en');
-const counterpart = other.find(
-  (item) => item.data.date.toISOString().slice(0, 10) === post.data.date.toISOString().slice(0, 10),
-);
-const altHref = counterpart ? `/en/blog/${counterpart.slug}` : '/en/blog';
+const counterpartSlug = post.source === 'content' ? translationSlug('es', post.slug) : null;
+const altHref = counterpartSlug ? `/en/blog/${counterpartSlug}` : '/en/blog';
 const canonical = `${config.siteUrl}/blog/${post.slug}`;
 const ogImage = post.data.image ? `${config.siteUrl}${post.data.image}` : `${config.siteUrl}/og-home.jpg`;
 const jsonLd = {
@@ -42,7 +40,7 @@ const jsonLd = {
   lang={lang}
   jsonLd={jsonLd}
   altHref={altHref}
-  alternateEquivalent={Boolean(counterpart)}
+  alternateEquivalent={Boolean(counterpartSlug)}
   ogType="article"
 >
   <article class="section">

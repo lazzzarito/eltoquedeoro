@@ -13,11 +13,14 @@ Git en Hostinger.
 - Portada con precio del oro 24K, gráfico histórico de Cuba y comparación
   internacional normalizada.
 - Tabla por quilates, calculadora USD/CUP y contexto del mercado.
-- Blog en Markdown/MDX, en español e inglés, dentro del mismo repositorio.
+- Blog en Markdown/MDX dentro del mismo repositorio, principalmente en español,
+  con una selección de artículos en inglés.
 - Mercado secundario: publicar, editar, pausar, reactivar, eliminar y reportar
   anuncios. Contacto directo por WhatsApp. Sin fotos en esta versión.
 - Límite de 3 anuncios activos por usuario y vencimiento automático a los 30 días.
-- Acceso sin contraseña mediante código OTP enviado por correo.
+- Acceso con contraseña y un código OTP de un solo uso enviado por correo. El
+  registro y el inicio de sesión son flujos separados; también hay recuperación
+  de contraseña para cuentas antiguas que solo tenían OTP.
 - Panel `/admin` para publicar o programar precios y moderar anuncios.
 - Dos PWAs: usuario (`/`) y administración (`/admin/`), con manifiestos,
   service workers y ámbitos separados.
