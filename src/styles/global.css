@@ -640,8 +640,8 @@ summary:hover > .icon {
   z-index: 40;
   height: var(--header);
   border-bottom: 1px solid transparent;
-  background: transparent;
-  backdrop-filter: none;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
   transition: transform 0.38s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease);
   will-change: transform;
 }
@@ -650,7 +650,15 @@ summary:hover > .icon {
   transform: translateY(-100%);
 }
 
-/* El header se queda transparente siempre, también al volver a aparecer. */
+.site-header.is-stuck,
+.site-header.nav-open {
+  border-bottom-color: var(--border);
+}
+
+.site-header.nav-open {
+  background: var(--bg-soft);
+  backdrop-filter: none;
+}
 
 .header-inner {
   height: 100%;
