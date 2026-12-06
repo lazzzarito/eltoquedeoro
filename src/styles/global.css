@@ -292,7 +292,7 @@ ol {
     grid-column: 1 / -1;
   }
 
-  .section-head--split p {
+  .section-head--split > p {
     justify-self: end;
     text-align: right;
   }
@@ -302,8 +302,9 @@ ol {
   }
 
   .section-head--split > div > p {
-    margin-top: 8px;
+    margin-top: 6px;
     text-align: left;
+    justify-self: start;
   }
 }
 
@@ -1874,10 +1875,30 @@ body.ticker-pinned .site-header .ticker-track {
 }
 
 .post-card {
+  position: relative;
   display: grid;
-  gap: 12px;
-  padding: clamp(20px, 2.6vw, 26px);
+  align-content: end;
+  gap: 8px;
+  aspect-ratio: 1 / 1;
+  padding: clamp(18px, 2.4vw, 24px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #14110c;
   transition: transform 0.3s var(--ease), border-color 0.3s;
+}
+
+.post-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 8, 5, 0.15) 0%,
+    rgba(10, 8, 5, 0.05) 34%,
+    rgba(10, 8, 5, 0.58) 64%,
+    rgba(10, 8, 5, 0.94) 100%
+  );
 }
 
 .post-card:hover {
@@ -1885,26 +1906,45 @@ body.ticker-pinned .site-header .ticker-track {
   border-color: var(--border-strong);
 }
 
-.post-card h3 {
+.post-card h3,
+.post-card h2 {
+  color: #fff;
   font-size: 1.15rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
 }
 
 .post-card p {
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.82);
   font-size: 0.92rem;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-card > .small {
+  color: #f0cf8b;
 }
 
 .post-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
+  height: 100%;
   object-fit: cover;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: 0;
   background: var(--surface-2);
+  transition: transform 0.6s var(--ease);
+}
+
+.post-card:hover .post-thumb {
+  transform: scale(1.05);
 }
 
 .post-hero {
@@ -2862,6 +2902,11 @@ dialog.modal::backdrop {
 .prose {
   max-width: 72ch;
   margin-inline: auto;
+}
+
+/* Los artículos usan el mismo ancho que el resto de páginas. */
+.post-prose {
+  max-width: none;
 }
 
 .prose h1 {
