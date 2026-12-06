@@ -12,6 +12,7 @@ export async function POST({ request }) {
   }
   const result = await requestOtp({
     email: body.email,
+    purpose: body.purpose,
     lang: body.lang === 'en' ? 'en' : 'es',
     ip: clientIp(request),
     userAgent: userAgent(request),
@@ -21,6 +22,7 @@ export async function POST({ request }) {
   }
   return json({
     ok: true,
+    sent: result.sent !== false,
     expiresAt: result.expiresAt,
     ...(result.devCode ? { devCode: result.devCode } : {}),
   });

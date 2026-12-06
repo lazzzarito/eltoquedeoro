@@ -11,8 +11,18 @@ process.env.NODE_ENV = 'test';
 
 const { q, resetDbForTests, isUniqueError } = await import('../src/lib/db/index.js');
 const { generateOtpCode, hashOtpCode, requestOtp, verifyOtp } = await import('../src/lib/otp.js');
-const { findOrCreateUser, createSession, readSession, revokeSessionByToken, sessionCookieOptions } =
-  await import('../src/lib/auth.js');
+const {
+  findOrCreateUser,
+  createSession,
+  readSession,
+  revokeSessionByToken,
+  sessionCookieOptions,
+  registerUser,
+  markEmailVerified,
+  checkPassword,
+  setUserPassword,
+} = await import('../src/lib/auth.js');
+const { hashPassword, verifyPassword } = await import('../src/lib/crypto.js');
 const { createPrice, getLatestPublished, normalizePrices } = await import('../src/lib/prices.js');
 const { createListing, updateListing, listActiveListings, setListingStatus, countActiveListings, reportListing } =
   await import('../src/lib/listings.js');
@@ -35,28 +45,165 @@ test('OTP codes have six unambiguous characters and a letter plus a digit', () =
   }
 });
 
-test('OTP request, verification, single use and attempt limit', async () => {
+test('passwords are salted, slow-hashed and reject bad input', async () => {
+  const hash = await hashPassword('frase-segura-123');
+  assert.match(hash, /^scrypt\$\d+\$\d+\$\d+\$[\w-]+\$[\w-]+$/);
+  assert.equal(await verifyPassword('frase-segura-123', hash), true);
+  assert.equal(await verifyPassword('otra-cosa', hash), false);
+  assert.equal(await verifyPassword('frase-segura-123', 'scrypt$nope'), false);
+  assert.equal(await verifyPassword('frase-segura-123', ''), false);
+
+  const other = await hashPassword('frase-segura-123');
+  assert.notEqual(hash, other);
+});
+
+test('registration stays pending until the email code is confirmed', async () => {
   const email = 'otp@example.com';
-  const requested = await requestOtp({ email });
+  const password = 'frase-segura-123';
+  const registered = await registerUser({
+    email,
+    name: 'Ana',
+    whatsapp: '+53 5 123 4567',
+    province: 'La Habana',
+    password,
+  });
+  assert.equal(registered.ok, true);
+  assert.equal(registered.user.status, 'pending');
+  assert.equal(registered.user.email_verified_at, null);
+
+  const row = await q.get('SELECT password_hash FROM users WHERE email = ?', [email]);
+  assert.match(row.password_hash, /^scrypt\$/);
+
+  const early = await checkPassword(email, password);
+  assert.equal(early.ok, false);
+  assert.equal(early.error, 'email_unverified');
+
+  // Un segundo intento no pisa la cuenta pendiente ni su contraseña.
+  const again = await registerUser({
+    email,
+    name: 'Otra persona',
+    whatsapp: '+53 5 999 8888',
+    province: 'Matanzas',
+    password: 'otra-frase-999',
+  });
+  assert.equal(again.ok, true);
+  assert.equal(again.user.name, 'Ana');
+  const stillPending = await q.get('SELECT password_hash FROM users WHERE email = ?', [email]);
+  assert.equal(await verifyPassword(password, stillPending.password_hash), true);
+
+  const requested = await requestOtp({ email, purpose: 'register' });
   assert.equal(requested.ok, true);
+  assert.equal(requested.sent, true);
   assert.equal(requested.devCode.length, 6);
 
-  const wrong = await verifyOtp({ email, code: 'ZZZZZZ' });
+  const wrong = await verifyOtp({ email, code: 'ZZZZZZ', purpose: 'register' });
   assert.equal(wrong.ok, false);
   assert.equal(wrong.error, 'code_invalid');
 
-  const verified = await verifyOtp({ email, code: requested.devCode });
+  const verified = await verifyOtp({ email, code: requested.devCode, purpose: 'register' });
   assert.equal(verified.ok, true);
-  assert.equal(verified.user.email, email);
+  assert.equal(verified.email, email);
 
-  const reused = await verifyOtp({ email, code: requested.devCode });
+  const activated = await markEmailVerified(registered.user.id);
+  assert.equal(activated.changed, true);
+  assert.equal(activated.user.status, 'active');
+  assert.ok(activated.user.email_verified_at);
+
+  const login = await checkPassword(email, password);
+  assert.equal(login.ok, true);
+  assert.equal(login.user.id, registered.user.id);
+
+  const reused = await verifyOtp({ email, code: requested.devCode, purpose: 'register' });
   assert.equal(reused.ok, false);
   assert.equal(reused.error, 'code_used');
+});
 
-  const second = await requestOtp({ email });
+test('codes are scoped by purpose and never create accounts', async () => {
+  const email = 'purpose@example.com';
+  const password = 'frase-segura-456';
+  const registered = await registerUser({
+    email,
+    name: 'Luis',
+    whatsapp: '+53 5 765 4321',
+    province: 'Matanzas',
+    password,
+  });
+  await markEmailVerified(registered.user.id);
+
+  const loginOtp = await requestOtp({ email, purpose: 'login' });
+  assert.equal(loginOtp.sent, true);
+
+  const wrongPurpose = await verifyOtp({ email, code: loginOtp.devCode, purpose: 'register' });
+  assert.equal(wrongPurpose.ok, false);
+  assert.equal(wrongPurpose.error, 'code_not_found');
+
+  const verified = await verifyOtp({ email, code: loginOtp.devCode, purpose: 'login' });
+  assert.equal(verified.ok, true);
+  assert.equal(verified.purpose, 'login');
+
+  const stranger = await requestOtp({ email: 'nobody@example.com', purpose: 'login' });
+  assert.equal(stranger.ok, true);
+  assert.equal(stranger.sent, false);
+  assert.equal(stranger.devCode, undefined);
+  assert.equal(await q.get('SELECT id FROM users WHERE email = ?', ['nobody@example.com']), null);
+});
+
+test('password reset requires a reset code and revokes the old password', async () => {
+  const email = 'reset@example.com';
+  const oldPassword = 'frase-vieja-123';
+  const newPassword = 'frase-nueva-456';
+  const registered = await registerUser({
+    email,
+    name: 'Marta',
+    whatsapp: '+53 5 111 2222',
+    province: 'Camagüey',
+    password: oldPassword,
+  });
+  await markEmailVerified(registered.user.id);
+
+  const unknown = await requestOtp({ email: 'ghost@example.com', purpose: 'reset' });
+  assert.equal(unknown.ok, true);
+  assert.equal(unknown.sent, false);
+
+  const requested = await requestOtp({ email, purpose: 'reset' });
+  assert.equal(requested.sent, true);
+
+  const wrong = await verifyOtp({ email, code: 'ZZZZZZ', purpose: 'reset' });
+  assert.equal(wrong.ok, false);
+
+  const verified = await verifyOtp({ email, code: requested.devCode, purpose: 'reset' });
+  assert.equal(verified.ok, true);
+
+  const updated = await setUserPassword(registered.user.id, newPassword);
+  assert.equal(updated.ok, true);
+  assert.equal((await checkPassword(email, oldPassword)).ok, false);
+  assert.equal((await checkPassword(email, newPassword)).ok, true);
+
+  assert.equal((await setUserPassword(registered.user.id, 'corta')).error, 'password_too_short');
+});
+
+test('OTP codes are single use and stop after five attempts', async () => {
+  const email = 'attempts@example.com';
+  const registered = await registerUser({
+    email,
+    name: 'Rosa',
+    whatsapp: '+53 5 333 4444',
+    province: 'Holguín',
+    password: 'frase-segura-789',
+  });
+  await markEmailVerified(registered.user.id);
+
+  const first = await requestOtp({ email, purpose: 'login' });
+  assert.equal((await verifyOtp({ email, code: first.devCode, purpose: 'login' })).ok, true);
+  const reused = await verifyOtp({ email, code: first.devCode, purpose: 'login' });
+  assert.equal(reused.error, 'code_used');
+
+  const second = await requestOtp({ email, purpose: 'login' });
   assert.equal(second.ok, true);
-  for (let i = 0; i < 5; i += 1) await verifyOtp({ email, code: 'ZZZZZZ' });
-  const blocked = await verifyOtp({ email, code: second.devCode });
+  for (let i = 0; i < 5; i += 1) {
+    await verifyOtp({ email, code: 'ZZZZZZ', purpose: 'login' });
+  }
+  const blocked = await verifyOtp({ email, code: second.devCode, purpose: 'login' });
   assert.equal(blocked.ok, false);
   assert.equal(blocked.error, 'too_many_attempts');
 });

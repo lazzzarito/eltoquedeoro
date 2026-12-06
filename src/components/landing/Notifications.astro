@@ -76,7 +76,7 @@ const modes = [
   }
 
   const requestForm = document.querySelector<HTMLFormElement>('[data-notif-request]');
-  requestForm?.addEventListener('submit', async (event) => {
+  requestForm?.addEventListener('submit', (event) => {
     event.preventDefault();
     const input = requestForm.querySelector<HTMLInputElement>('input[name="email"]')!;
     const email = input.value.trim();
@@ -84,24 +84,11 @@ const modes = [
       toast(copy.invalid);
       return;
     }
-    try {
-      const response = await fetch('/api/auth/request-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, lang }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        toast(copy.error);
-        return;
-      }
-      document.dispatchEvent(
-        new CustomEvent('etdo:auth-code', { detail: { email, devCode: data.devCode || null } }),
-      );
-      (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
-    } catch {
-      toast(copy.error);
-    }
+    // Los avisos van ligados a una cuenta, así que el alta sigue el registro normal.
+    (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
+    document.dispatchEvent(
+      new CustomEvent('etdo:open-auth', { detail: { tab: 'register', email } }),
+    );
   });
 
   const modesRoot = document.querySelector<HTMLElement>('[data-notif-modes]');

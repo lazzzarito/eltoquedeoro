@@ -46,8 +46,8 @@ const megaGroups = [
       ...(user
         ? []
         : [
-            { label: t(lang, 'nav.signIn'), href: '#', icon: 'lock', action: 'auth' },
-            { label: t(lang, 'nav.register'), href: '#', icon: 'user', action: 'auth' },
+            { label: t(lang, 'nav.signIn'), href: '#', icon: 'lock', action: 'auth', tab: 'login' },
+            { label: t(lang, 'nav.register'), href: '#', icon: 'user', action: 'auth', tab: 'register' },
           ]),
       { label: t(lang, 'footer.privacy'), href: localePath(lang, '/privacidad'), icon: 'shield' },
       { label: t(lang, 'footer.terms'), href: localePath(lang, '/terminos'), icon: 'list' },
@@ -136,7 +136,7 @@ const hasTicker = tickerKarats.length > 0 || Boolean(rate);
                   {group.links.map((link) => (
                     <li>
                       {'action' in link && link.action === 'auth' ? (
-                        <button class="mega-link" type="button" data-open-auth>
+                        <button class="mega-link" type="button" data-open-auth data-auth-tab={link.tab}>
                           <span class="mega-icon">
                             <Icon name={link.icon} size={17} />
                           </span>
@@ -447,10 +447,16 @@ const hasTicker = tickerKarats.length > 0 || Boolean(rate);
 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
-    if (target.closest('[data-open-auth]')) {
+    const authTrigger = target.closest<HTMLElement>('[data-open-auth]');
+    if (authTrigger) {
       event.preventDefault();
       setMenu(false);
       (document.getElementById('auth-modal') as HTMLDialogElement | null)?.showModal();
+      document.dispatchEvent(
+        new CustomEvent('etdo:open-auth', {
+          detail: { tab: authTrigger.dataset.authTab || 'login' },
+        }),
+      );
     }
     if (target.closest('[data-open-profile]')) {
       event.preventDefault();
