@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node ./scripts/copy-entry.mjs",
     "preview": "astro preview",
     "start": "node ./app.js",
     "check": "astro check",
@@ -19,6 +19,9 @@
   },
   "engines": {
     "node": ">=22.13"
+  },
+  "overrides": {
+    "undici": "^8.14.1"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
