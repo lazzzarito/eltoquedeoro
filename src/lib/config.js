@@ -4,11 +4,11 @@
 
 const env = typeof process !== 'undefined' ? process.env : {};
 
-const builtForProduction = Boolean(import.meta.env && import.meta.env.PROD);
-
-export const isProd =
-  env.NODE_ENV === 'production' ||
-  (env.NODE_ENV !== 'development' && env.NODE_ENV !== 'test' && builtForProduction);
+// Solo miramos process.env en tiempo de ejecución. No usamos import.meta.env:
+// Astro lo sustituye durante el build por una copia completa de .env y eso
+// incrustaría contraseñas y secretos dentro de dist/. En producción app.js fija
+// NODE_ENV=production antes de cargar el servidor.
+export const isProd = env.NODE_ENV === 'production';
 
 function bool(value, fallback = false) {
   if (value == null || value === '') return fallback;

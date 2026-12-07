@@ -96,6 +96,7 @@ panel de la aplicación Node, no dentro del repositorio.
 | `SMTP_USER` | Sí para enviar OTP | Usuario del buzón. |
 | `SMTP_PASS` | Sí para enviar OTP | Contraseña del buzón. |
 | `SMTP_FROM` | No | Remitente visible. |
+| `CONTACT_EMAIL` | No | Destino del formulario de contacto. Por defecto `hola@eltoquedeoro.com`. |
 | `VAPID_PUBLIC_KEY` | No | Clave pública para notificaciones push. |
 | `VAPID_PRIVATE_KEY` | No | Clave privada para notificaciones push. |
 | `VAPID_SUBJECT` | No | Contacto VAPID, normalmente `mailto:...`. |
@@ -195,16 +196,26 @@ Sin SPF, DKIM y DMARC los códigos de acceso pueden acabar en spam.
    - Variable `NODE_ENV=production`.
    - Comando de instalación: `npm ci`.
    - Comando de compilación: `npm run build`.
-   - Archivo de arranque: `dist/server/entry.mjs`.
+   - Archivo de arranque: `app.js`.
    - Comando de inicio: `npm start`.
 4. Añade todas las variables de entorno del apartado anterior.
 5. Activa el despliegue automático desde GitHub si el plan lo permite.
 6. Ejecuta las migraciones una vez o deja que el arranque las aplique.
 7. Configura el cron cada minuto.
-8. Comprueba `/`, `/en`, `/mercado`, `/admin`, `/robots.txt`, `/sitemap-index.xml`
-   y los dos manifiestos.
+8. Comprueba `/api/health`, `/`, `/en`, `/mercado`, `/admin`, `/robots.txt`,
+   `/sitemap-index.xml` y los dos manifiestos.
 
 El servidor escucha `PORT` y `HOST`; no hace falta hardcodear el puerto.
+`app.js` solo importa `dist/server/entry.mjs`, que arranca el servidor standalone
+de Astro con el `PORT` que asigna Hostinger.
+
+### Si el dominio devuelve 403
+
+Un 403 de Hostinger (`Server: hcdn`) con `/robots.txt` en 404 significa que el
+dominio está sirviendo una carpeta vacía o un sitio estático, no la aplicación
+Node.js. GitHub no compila ni arranca Astro: hay que crear la app Node.js en
+hPanel, ejecutar `npm ci && npm run build` y reiniciar. La guía completa con
+diagnóstico y checklist está en [HOSTINGER.md](HOSTINGER.md).
 
 ### Datos persistentes
 
@@ -275,12 +286,12 @@ public/
   icons/             Iconos de las dos PWAs (desde logo-bg.webp)
   blog/              Fotos reales del blog y credits.json
   logo-bg.webp       Logo cuadrado con fondo naranja (origen de los iconos)
-  logo-lockup.webp   Recorte del logo para header, footer y preloader
   sw.js
   admin/sw.js
 scripts/             Migración, datos, iconos y fotos
 tests/               Pruebas de Node
-legacy/              Implementación anterior, solo referencia
+app.js               Punto de entrada para Hostinger
+HOSTINGER.md         Guía de despliegue y diagnóstico del 403
 ```
 
 ## Mover el repositorio a otra cuenta

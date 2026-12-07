@@ -267,7 +267,7 @@ export async function touchLogin(userId, ip = null) {
 
 export async function updateProfile(userId, { name, whatsapp, photoUrl, province }) {
   const cleanNameValue = cleanName(name);
-  const cleanWhatsapp = String(whatsapp || '').trim().slice(0, 32);
+  const whatsappValue = String(whatsapp || '').trim().slice(0, 32);
   const cleanPhoto = String(photoUrl || '').trim().slice(0, 500);
   if (cleanPhoto && !/^https?:\/\//i.test(cleanPhoto)) {
     return { ok: false, error: 'invalid_photo' };
@@ -284,7 +284,7 @@ export async function updateProfile(userId, { name, whatsapp, photoUrl, province
         WHERE id = ?`,
       [
         cleanNameValue || null,
-        cleanWhatsapp || null,
+        whatsappValue || null,
         cleanProvince || null,
         cleanPhoto || null,
         nowIso(),
@@ -294,7 +294,7 @@ export async function updateProfile(userId, { name, whatsapp, photoUrl, province
   } else {
     await q.run(
       'UPDATE users SET name = ?, whatsapp = ?, photo_url = ?, updated_at = ? WHERE id = ?',
-      [cleanNameValue || null, cleanWhatsapp || null, cleanPhoto || null, nowIso(), userId],
+      [cleanNameValue || null, whatsappValue || null, cleanPhoto || null, nowIso(), userId],
     );
   }
   return { ok: true, user: await findUserById(userId) };

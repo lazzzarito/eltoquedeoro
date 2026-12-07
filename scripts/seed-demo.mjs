@@ -148,6 +148,54 @@ const users = [
     province: 'Ciego de Ávila',
     verified: false,
   },
+  {
+    key: 'particular7',
+    name: 'Mariela Suárez',
+    email: `particular7@${DEMO_EMAIL_DOMAIN}`,
+    whatsapp: '+5355510207',
+    province: 'Artemisa',
+    verified: false,
+  },
+  {
+    key: 'particular8',
+    name: 'Osmany Delgado',
+    email: `particular8@${DEMO_EMAIL_DOMAIN}`,
+    whatsapp: '+5355510208',
+    province: 'Mayabeque',
+    verified: false,
+  },
+  {
+    key: 'particular9',
+    name: 'Ileana Castro',
+    email: `particular9@${DEMO_EMAIL_DOMAIN}`,
+    whatsapp: '+5355510209',
+    province: 'Sancti Spíritus',
+    verified: false,
+  },
+  {
+    key: 'particular10',
+    name: 'Reinier Álvarez',
+    email: `particular10@${DEMO_EMAIL_DOMAIN}`,
+    whatsapp: '+5355510210',
+    province: 'Granma',
+    verified: false,
+  },
+  {
+    key: 'particular11',
+    name: 'Nidia Ferrer',
+    email: `particular11@${DEMO_EMAIL_DOMAIN}`,
+    whatsapp: '+5355510211',
+    province: 'Guantánamo',
+    verified: false,
+  },
+  {
+    key: 'particular12',
+    name: 'Yoel Mesa',
+    email: `particular12@${DEMO_EMAIL_DOMAIN}`,
+    whatsapp: '+5355510212',
+    province: 'Isla de la Juventud',
+    verified: false,
+  },
 ];
 
 // Algunas provincias se escriben distinto en la conversación diaria, pero el
@@ -332,7 +380,8 @@ async function resetListings(userIds, seeds) {
   for (const user of users) {
     const userId = userIds.get(user.key);
     if (!userId) continue;
-    const count = user.verified ? 5 : 3;
+    // Todos los usuarios respetan el mismo límite que la aplicación.
+    const count = 3;
     const province = officialProvince(user.province);
 
     for (let i = 0; i < count; i += 1) {

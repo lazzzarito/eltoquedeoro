@@ -1,0 +1,140 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../lib/i18n.js';
+
+interface Props {
+  lang: 'es' | 'en';
+  current: number;
+  total: number;
+  basePath: string;
+  query?: Record<string, string | undefined>;
+  label?: string;
+}
+const { lang, current, total, basePath, query = {}, label } = Astro.props;
+const safeTotal = Math.max(1, total);
+const safeCurrent = Math.min(Math.max(1, current), safeTotal);
+
+function href(page: number) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value) params.set(key, value);
+  }
+  if (page > 1) params.set('page', String(page));
+  const suffix = params.toString();
+  return suffix ? `${basePath}?${suffix}` : basePath;
+}
+
+const visible = new Set(
+  [1, safeTotal, safeCurrent - 2, safeCurrent - 1, safeCurrent, safeCurrent + 1, safeCurrent + 2].filter(
+    (page) => page >= 1 && page <= safeTotal,
+  ),
+);
+const sorted = [...visible].sort((a, b) => a - b);
+const items: Array<number | 'gap'> = [];
+let previous = 0;
+for (const page of sorted) {
+  if (previous && page - previous > 1) items.push('gap');
+  items.push(page);
+  previous = page;
+}
+---
+
+{
+  safeTotal > 1 && (
+    <nav class="pagination" aria-label={label || t(lang, 'common.pagination')}>
+      {safeCurrent > 1 ? (
+        <a class="page-btn" href={href(safeCurrent - 1)} rel="prev" aria-label={t(lang, 'common.previous')}>
+          <Icon name="arrow-left" size={15} />
+          <span class="page-label">{t(lang, 'common.previous')}</span>
+        </a>
+      ) : (
+        <span class="page-btn is-disabled" aria-disabled="true" aria-label={t(lang, 'common.previous')}>
+          <Icon name="arrow-left" size={15} />
+          <span class="page-label">{t(lang, 'common.previous')}</span>
+        </span>
+      )}
+      {items.map((item) =>
+        item === 'gap' ? (
+          <span class="page-gap" aria-hidden="true">
+            …
+          </span>
+        ) : item === safeCurrent ? (
+          <span class="page-btn is-current" aria-current="page" aria-label={`${t(lang, 'common.page')} ${item}`}>
+            {item}
+          </span>
+        ) : (
+          <a class="page-btn" href={href(item)} aria-label={`${t(lang, 'common.page')} ${item}`}>
+            {item}
+          </a>
+        ),
+      )}
+      {safeCurrent < safeTotal ? (
+        <a class="page-btn" href={href(safeCurrent + 1)} rel="next" aria-label={t(lang, 'common.next')}>
+          <span class="page-label">{t(lang, 'common.next')}</span>
+          <Icon name="arrow-right" size={15} />
+        </a>
+      ) : (
+        <span class="page-btn is-disabled" aria-disabled="true" aria-label={t(lang, 'common.next')}>
+          <span class="page-label">{t(lang, 'common.next')}</span>
+          <Icon name="arrow-right" size={15} />
+        </span>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 28px;
+  }
+  .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .page-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .page-btn.is-current {
+    background: var(--gold-fill);
+    border-color: transparent;
+    color: var(--gold-ink);
+  }
+  .page-btn.is-disabled {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+  .page-gap {
+    min-width: 24px;
+    text-align: center;
+    color: var(--muted-2);
+  }
+  @media (max-width: 560px) {
+    .page-label {
+      display: none;
+    }
+    .page-btn {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px;
+    }
+  }
+</style>

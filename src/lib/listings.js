@@ -114,20 +114,13 @@ export async function createListing(userId, input) {
   return { ok: true, status: 201, listing: await getListing(lastInsertRowid) };
 }
 
-export async function listActiveListings({
-  kind,
-  province,
-  kilates,
-  verifiedOnly = false,
-  limit = 60,
-  offset = 0,
-  sort = 'featured',
-} = {}) {
+function activeListingFilters({ kind, province, kilates, verifiedOnly = false } = {}) {
+  const now = nowIso();
   const where = [`l.status = 'active'`, `l.expires_at > ?`];
-  const params = [nowIso()];
+  const params = [now];
   if (verifiedOnly) {
     where.push(`u.verified = 1 AND (u.verified_until IS NULL OR u.verified_until > ?)`);
-    params.push(nowIso());
+    params.push(now);
   }
   if (kind === 'vendo' || kind === 'compro') {
     where.push('l.kind = ?');
@@ -141,6 +134,31 @@ export async function listActiveListings({
     where.push('l.kilates = ?');
     params.push(Number(kilates));
   }
+  return { where, params };
+}
+
+export async function countActiveListingsFor(filters = {}) {
+  const { where, params } = activeListingFilters(filters);
+  const row = await q.get(
+    `SELECT COUNT(*) AS n
+       FROM listings l
+       JOIN users u ON u.id = l.user_id
+      WHERE ${where.join(' AND ')}`,
+    params,
+  );
+  return Number(row?.n || 0);
+}
+
+export async function listActiveListings({
+  kind,
+  province,
+  kilates,
+  verifiedOnly = false,
+  limit = 60,
+  offset = 0,
+  sort = 'featured',
+} = {}) {
+  const { where, params } = activeListingFilters({ kind, province, kilates, verifiedOnly });
   params.push(limit, offset);
   const order = sort === 'recent' ? 'l.created_at DESC' : 'l.featured DESC, l.created_at DESC';
   const rows = await q.all(

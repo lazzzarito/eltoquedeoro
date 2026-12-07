@@ -1,19 +1,33 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MarketView from '../../components/MarketView.astro';
-import { listActiveListings, listUserListings, listVerifiedListings } from '../../lib/listings.js';
+import {
+  countActiveListingsFor,
+  listActiveListings,
+  listUserListings,
+  listVerifiedListings,
+} from '../../lib/listings.js';
 import { t } from '../../lib/i18n.js';
 
 export const prerender = false;
 
 const lang = 'en';
+const PAGE_SIZE = 24;
 const url = Astro.url;
 const filters = {
   kind: url.searchParams.get('kind') || undefined,
   province: url.searchParams.get('province') || undefined,
   kilates: url.searchParams.get('kilates') || undefined,
 };
-const listings = await listActiveListings({ ...filters, limit: 60 });
+const total = await countActiveListingsFor(filters);
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+const requested = Number.parseInt(url.searchParams.get('page') || '1', 10);
+const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
+const listings = await listActiveListings({
+  ...filters,
+  limit: PAGE_SIZE,
+  offset: (page - 1) * PAGE_SIZE,
+});
 const verifiedListings = await listVerifiedListings(15);
 const myListings = Astro.locals.user ? await listUserListings(Astro.locals.user.id) : [];
 const title = t(lang, 'meta.market.title');
@@ -28,5 +42,6 @@ const description = t(lang, 'meta.market.description');
     myListings={myListings}
     user={Astro.locals.user}
     filters={filters}
+    pagination={{ page, total, totalPages, pageSize: PAGE_SIZE }}
   />
 </BaseLayout>

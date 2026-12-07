@@ -1,10 +1,12 @@
 ---
 import Icon from './Icon.astro';
+import Pagination from './Pagination.astro';
 import { t, localePath } from '../lib/i18n.js';
 import { formatCup, formatUsd } from '../lib/format.js';
 import { formatHavanaDay } from '../lib/time.js';
 import {
   KARATS,
+  LISTING_LIMIT,
   PROVINCES,
   accountCategoryLabel,
   provinceLabel,
@@ -18,8 +20,17 @@ interface Props {
   myListings?: any[];
   user: App.Locals['user'];
   filters: { kind?: string; province?: string; kilates?: string };
+  pagination: { page: number; total: number; totalPages: number; pageSize: number };
 }
-const { lang, listings, verifiedListings = [], myListings = [], user, filters } = Astro.props;
+const {
+  lang,
+  listings,
+  verifiedListings = [],
+  myListings = [],
+  user,
+  filters,
+  pagination,
+} = Astro.props;
 
 function prefill(listing: any) {
   return t(lang, 'market.prefill', { grams: listing.grams, karat: listing.kilates });
@@ -30,7 +41,7 @@ function listingPrice(listing: any) {
     : `${formatCup(listing.price, lang)} CUP`;
 }
 const activeMine = myListings.filter((item) => item.status === 'active').length;
-const canPublish = Boolean(user) && activeMine < 3;
+const canPublish = Boolean(user) && activeMine < LISTING_LIMIT;
 ---
 
 <section class="section" style="padding-top:clamp(28px,5vw,56px)">
@@ -224,6 +235,19 @@ const canPublish = Boolean(user) && activeMine < 3;
         </div>
       )
     }
+
+    <Pagination
+      lang={lang}
+      current={pagination.page}
+      total={pagination.totalPages}
+      basePath={localePath(lang, '/mercado')}
+      query={filters}
+    />
+    {pagination.total > 0 && (
+      <p class="small muted" style="text-align:center;margin-top:10px">
+        {pagination.total} {t(lang, 'market.total')}
+      </p>
+    )}
   </div>
 </section>
 

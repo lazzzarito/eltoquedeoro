@@ -27,6 +27,7 @@ const { lang } = Astro.props;
         data-compare-mode="percent"
         data-history="/api/prices"
         data-type="line"
+        style="min-height:430px"
       >
       </div>
 
@@ -37,8 +38,7 @@ const { lang } = Astro.props;
   </div>
 </section>
 
-<script is:inline src="/js/vendor/lightweight-charts.standalone.production.js"></script>
-<script is:inline src="/js/etdo-chart.js"></script>
+<script is:inline src="/js/etdo-chart-loader.js" defer></script>
 
 <script>
   // El gráfico mantiene su propio tema; lo sincronizamos con el del sitio.
@@ -53,6 +53,9 @@ const { lang } = Astro.props;
   }
   document.addEventListener('etdo:theme', (event) => {
     syncChartTheme((event as CustomEvent<string>).detail);
+  });
+  document.addEventListener('etdo:chart-ready', () => {
+    syncChartTheme(document.documentElement.getAttribute('data-theme') || 'dark');
   });
   window.addEventListener('load', () => {
     syncChartTheme(document.documentElement.getAttribute('data-theme') || 'dark');

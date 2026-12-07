@@ -4,6 +4,8 @@ import Icon from '../../components/Icon.astro';
 import PostBody from '../../components/PostBody.astro';
 import { getPost } from '../../lib/posts.js';
 import { translationSlug } from '../../lib/blog-alternates.js';
+import { blogNotFound } from '../../lib/blog-404.js';
+import { blogImageSet } from '../../lib/blog-image.js';
 import { t, localePath } from '../../lib/i18n.js';
 import { formatDateLong } from '../../lib/format.js';
 import { config } from '../../lib/config.js';
@@ -13,12 +15,13 @@ export const prerender = false;
 const lang = 'es';
 const slug = Astro.params.slug;
 const post = await getPost(lang, slug);
-if (!post) return Astro.redirect('/blog', 302);
+if (!post) return blogNotFound(lang);
 
 const counterpartSlug = post.source === 'content' ? translationSlug('es', post.slug) : null;
 const altHref = counterpartSlug ? `/en/blog/${counterpartSlug}` : '/en/blog';
 const canonical = `${config.siteUrl}/blog/${post.slug}`;
 const ogImage = post.data.image ? `${config.siteUrl}${post.data.image}` : `${config.siteUrl}/og-home.jpg`;
+const hero = blogImageSet(post.data.image, '(max-width: 900px) 100vw, 900px');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -61,9 +64,11 @@ const jsonLd = {
         <figure class="post-hero">
           <img
             src={post.data.image}
+            srcset={hero.srcset || undefined}
+            sizes={hero.sizes || undefined}
             alt=""
-            width="1200"
-            height="675"
+            width="1000"
+            height="667"
             loading="eager"
             decoding="async"
           />

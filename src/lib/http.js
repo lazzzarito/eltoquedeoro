@@ -1,3 +1,5 @@
+import { config } from './config.js';
+
 export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -46,12 +48,21 @@ export function isSameOrigin(request) {
   const origin = request.headers.get('origin');
   if (!origin) return true;
   try {
-    const originHost = new URL(origin).host;
-    const host =
-      request.headers.get('x-forwarded-host') ||
-      request.headers.get('host') ||
-      new URL(request.url).host;
-    return originHost === host;
+    const originHost = new URL(origin).host.toLowerCase();
+    const candidates = new Set();
+    const forwardedHost = request.headers.get('x-forwarded-host');
+    if (forwardedHost) candidates.add(forwardedHost.split(',')[0].trim().toLowerCase());
+    const host = request.headers.get('host');
+    if (host) candidates.add(host.toLowerCase());
+    candidates.add(new URL(request.url).host.toLowerCase());
+    // Hostinger y otros proxies pueden reescribir Host; el dominio público
+    // configurado sigue siendo una referencia de confianza.
+    try {
+      candidates.add(new URL(config.siteUrl).host.toLowerCase());
+    } catch {
+      /* SITE_URL inválida: se ignoran las demás comprobaciones */
+    }
+    return candidates.has(originHost);
   } catch {
     return false;
   }

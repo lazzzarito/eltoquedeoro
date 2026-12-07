@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { blogImageSet } from '../lib/blog-image.js';
 
 interface Props {
   post: any;
@@ -7,6 +8,7 @@ interface Props {
 const { post } = Astro.props;
 const Content = post.source === 'content' ? (await render(post.entry)).Content : null;
 const gallery = Array.isArray(post.data.gallery) ? post.data.gallery.filter(Boolean) : [];
+const galleryLabel = post.data.lang === 'en' ? 'Article photos' : 'Fotos del artículo';
 ---
 
 {
@@ -19,12 +21,24 @@ const gallery = Array.isArray(post.data.gallery) ? post.data.gallery.filter(Bool
 
 {
   gallery.length > 0 && (
-    <div class="post-gallery" aria-label="Fotos del artículo">
-      {gallery.map((src: string, index: number) => (
-        <figure class:list={['post-gallery-item', index === 0 && 'is-wide']}>
-          <img src={src} alt="" width="900" height="600" loading="lazy" decoding="async" />
-        </figure>
-      ))}
+    <div class="post-gallery" aria-label={galleryLabel}>
+      {gallery.map((src: string, index: number) => {
+        const image = blogImageSet(src, '(max-width: 640px) 100vw, 450px');
+        return (
+          <figure class:list={['post-gallery-item', index === 0 && 'is-wide']}>
+            <img
+              src={src}
+              srcset={image.srcset || undefined}
+              sizes={image.sizes || undefined}
+              alt=""
+              width="1000"
+              height="667"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        );
+      })}
     </div>
   )
 }
