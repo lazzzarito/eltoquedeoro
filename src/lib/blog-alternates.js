@@ -1,17 +1,13 @@
 /**
- * Pares de traducción del blog. Solo los artículos de la colección de contenido
- * tienen versión en el otro idioma; las entradas de la base de datos son
- * independientes. Emparejar por fecha daba falsos positivos, así que la relación
- * se declara aquí de forma explícita.
+ * Pares de traducción del blog. El mapa vive en blog-translations.mjs y cubre
+ * las entradas de la base de datos y las de la colección de contenido.
+ * Emparejar por fecha daba falsos positivos, así que la relación se declara de
+ * forma explícita.
  */
-const PAIRS = [
-  ['como-calcular-precio-oro-quilates', 'how-to-calculate-gold-price-karats'],
-  ['precio-oro-cuba-hoy', 'gold-price-cuba-guide'],
-  ['vender-oro-en-cuba-guia', 'selling-gold-cuba-guide'],
-];
+import { pairs } from './blog-translations.mjs';
 
-const ES_TO_EN = new Map(PAIRS);
-const EN_TO_ES = new Map(PAIRS.map(([es, en]) => [en, es]));
+const ES_TO_EN = new Map(pairs);
+const EN_TO_ES = new Map(pairs.map(([es, en]) => [en, es]));
 
 export function translationSlug(lang, slug) {
   if (!slug) return null;
