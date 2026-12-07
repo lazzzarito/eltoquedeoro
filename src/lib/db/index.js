@@ -6,6 +6,47 @@ import { config } from '../config.js';
 let state = null;
 let initPromise = null;
 
+// Correcciones editoriales sobre entradas ya publicadas en la base de datos.
+// Son idempotentes: el WHERE exige que siga presente el texto antiguo, así que
+// en una base recién sembrada (con el texto correcto) no cambian nada.
+const CONTENT_FIXES = [
+  {
+    slug: 'understanding-carat-gold',
+    guard: 'Carat, when written with a c',
+    replacements: [
+      ['Understanding carats without the jargon', 'Understanding karats without the jargon'],
+      [
+        'Carat, when written with a c, measures gold purity. 24K is 99.9% gold. 18K is 75%. 14K is around 58%.',
+        'Karat, usually written with a k, measures the purity of gold. The scale is divided into 24 parts: 24K is 99.9% gold, 18K is 75%, and 14K is around 58%.',
+      ],
+      ['Lower carats are harder', 'Lower karats are harder'],
+      [
+        'Do not confuse carat with the unit used for gemstones. A one-carat diamond has nothing to do with an 18-carat gold ring.',
+        'Do not confuse karat, which measures gold purity, with carat, the unit used for gemstones. A one-carat diamond has nothing to do with an 18-karat gold ring.',
+      ],
+    ],
+  },
+];
+
+function contentFixStatement(fix) {
+  const columns = ['title', 'description', 'body', 'html'];
+  const sql = `UPDATE posts SET ${columns
+    .map((column) => {
+      const expression = fix.replacements.reduce(
+        (expr, _pair) => `REPLACE(${expr}, ?, ?)`,
+        column,
+      );
+      return `${column} = ${expression}`;
+    })
+    .join(', ')} WHERE slug = ? AND body LIKE ?`;
+  const params = [];
+  for (const _column of columns) {
+    for (const [from, to] of fix.replacements) params.push(from, to);
+  }
+  params.push(fix.slug, `%${fix.guard}%`);
+  return { sql, params };
+}
+
 function resolveDbPath() {
   const dir = path.resolve(config.dataDir);
   fs.mkdirSync(dir, { recursive: true });
@@ -54,6 +95,11 @@ async function runSqliteMigrations(db) {
   // El índice depende de una columna que puede faltar en bases antiguas, así
   // que se crea después de las migraciones.
   db.exec('CREATE INDEX IF NOT EXISTS idx_users_verified ON users(verified)');
+
+  for (const fix of CONTENT_FIXES) {
+    const { sql, params } = contentFixStatement(fix);
+    db.prepare(sql).run(...params);
+  }
 }
 
 async function runMysqlMigrations(pool) {
@@ -96,6 +142,11 @@ async function runMysqlMigrations(pool) {
     await pool.query(
       'UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL',
     );
+  }
+
+  for (const fix of CONTENT_FIXES) {
+    const { sql, params } = contentFixStatement(fix);
+    await pool.query(sql, params);
   }
 }
 

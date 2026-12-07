@@ -10,7 +10,7 @@ tags: ["basics","karats"]
 
 In English the two terms are easy to confuse, and the confusion has consequences. Karat, with a k, indicates the purity of gold: 18K, 14K, 10K. Carat, with a c, is a unit of weight for gemstones and equals 0.2 grams. A one-carat diamond has nothing to do with an 18-karat ring.
 
-When someone says "18-karat gold," they mean 18-karat gold. In a technical context the difference matters. If you are buying a stone, ask its weight in carats. If you are buying gold, ask its purity in karats.
+When someone says "18-karat gold," they mean 18 parts of gold out of 24. In a technical context the difference matters. If you are buying a stone, ask its weight in carats. If you are buying gold, ask its purity in karats.
 
 ## So as not to make mistakes
 

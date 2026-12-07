@@ -2036,14 +2036,14 @@ A low price does not compensate for a legal or structural problem. Walk away if 
   ),
   post(
     'understanding-carat-gold',
-    'Understanding carats without the jargon',
+    'Understanding karats without the jargon',
     'What 24K, 18K and 14K actually mean, and why pure gold is not always the best choice for jewellery.',
     ['karats', 'basics'],
     [9],
     `
-Carat, when written with a c, measures gold purity. 24K is 99.9% gold. 18K is 75%. 14K is around 58%. The rest is made up of other metals that give the alloy strength and colour.
+Karat, usually written with a k, measures the purity of gold. The scale is divided into 24 parts: 24K is 99.9% gold, 18K is 75%, and 14K is around 58%. The rest is made up of other metals that give the alloy strength and colour.
 
-Pure gold is soft. It scratches, bends and does not hold stones well. That is why most jewellery uses 18K, 14K or 10K. Lower carats are harder and more durable, but contain less gold.
+Pure gold is soft. It scratches, bends and does not hold stones well. That is why most jewellery uses 18K, 14K or 10K. Lower karats are harder and more durable, but contain less gold.
 
 ## Quick reference
 
@@ -2052,7 +2052,7 @@ Pure gold is soft. It scratches, bends and does not hold stones well. That is wh
 - 14K: durable, common for everyday jewellery.
 - 10K: harder, less gold, lower price.
 
-Do not confuse carat with the unit used for gemstones. A one-carat diamond has nothing to do with an 18-carat gold ring.
+Do not confuse karat, which measures gold purity, with carat, the unit used for gemstones. A one-carat diamond has nothing to do with an 18-karat gold ring.
 `,
     '2026-10-01',
   ),

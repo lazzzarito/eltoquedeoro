@@ -132,7 +132,7 @@ export const pairs = [
   ],
   [
     "diferencia-entre-quilate-y-kilate",
-    "carat-and-carat-they-are-not-the-same"
+    "karat-and-carat-they-are-not-the-same"
   ],
   [
     "el-error-de-pesar-con-el-broche",
