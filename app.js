@@ -7,6 +7,10 @@
 //
 // El build copia este archivo a dist/app.js. La búsqueda del servidor funciona
 // tanto desde la raíz del repositorio como desde la carpeta publicada.
+//
+// Importante: este archivo no puede usar `await` de nivel superior. Passenger
+// lo carga con require() y Node rechaza un módulo ESM asíncrono
+// (ERR_REQUIRE_ASYNC_MODULE). El import dinámico arranca el servidor igual.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,4 +31,7 @@ if (!entry) {
   process.exit(1);
 }
 
-await import(pathToFileURL(entry).href);
+import(pathToFileURL(entry).href).catch((error) => {
+  console.error('No se pudo arrancar el servidor de Astro.', error);
+  process.exit(1);
+});
