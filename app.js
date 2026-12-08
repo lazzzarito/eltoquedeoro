@@ -18,6 +18,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 process.env.NODE_ENV ||= 'production';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+
+// En Hostinger el código vive en hbuilds/versions/<id>/nodejs y se reemplaza en
+// cada despliegue. Si DATA_DIR queda dentro de hbuilds, la base SQLite se borra
+// con cada build. En ese caso la movemos a una carpeta estable del dominio.
+const hbuildsMarker = `${path.sep}hbuilds${path.sep}`;
+const hbuildsAt = here.indexOf(hbuildsMarker);
+if (hbuildsAt !== -1) {
+  const domainRoot = here.slice(0, hbuildsAt);
+  const configured = process.env.DATA_DIR || '';
+  const ephemeral =
+    !configured || !path.isAbsolute(configured) || configured.includes(hbuildsMarker);
+  if (ephemeral) process.env.DATA_DIR = path.join(domainRoot, 'etdo-data');
+}
+console.log(`[etdo] DATA_DIR=${process.env.DATA_DIR || './data'}`);
+
 const candidates = [
   path.join(here, 'dist', 'server', 'entry.mjs'),
   path.join(here, 'server', 'entry.mjs'),
