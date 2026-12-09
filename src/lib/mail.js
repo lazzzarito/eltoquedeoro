@@ -18,6 +18,9 @@ function getTransporter() {
     pool: true,
     maxConnections: 2,
     maxMessages: 50,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000,
   });
   return transporter;
 }
@@ -114,6 +117,22 @@ export function otpEmailPayload({ to, code, lang = 'es', purpose = 'login' }) {
 
 export async function queueOtpMail({ to, code, lang, purpose = 'login' }) {
   return queueMail(otpEmailPayload({ to, code, lang, purpose }));
+}
+
+/**
+ * Entrega el código de acceso de inmediato. Si el SMTP falla, deja el envío en
+ * la cola para reintentarlo cuando se procesen los trabajos pendientes.
+ * Así el inicio de sesión no depende de que exista un cron activo.
+ */
+export async function sendOtpMail({ to, code, lang, purpose = 'login' }) {
+  const payload = otpEmailPayload({ to, code, lang, purpose });
+  try {
+    await sendEmail(payload);
+    return 'sent';
+  } catch {
+    await queueMail(payload);
+    return 'queued';
+  }
 }
 
 const PRICE_COPY = {

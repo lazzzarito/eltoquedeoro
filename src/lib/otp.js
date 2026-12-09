@@ -4,7 +4,7 @@ import { hmac, randomInt, safeEqual } from './crypto.js';
 import { addMinutes, isPast, nowIso } from './time.js';
 import { normalizeEmail, isValidEmail, findUserForAuth } from './auth.js';
 import { rateLimit } from './rate-limit.js';
-import { queueOtpMail } from './mail.js';
+import { sendOtpMail } from './mail.js';
 
 // Sin caracteres ambiguos (0/O, 1/I/L) para que el código se pueda dictar.
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -134,7 +134,7 @@ export async function requestOtp({ email, purpose = 'login', ip, userAgent, lang
     return { ok: false, status: 500, error: 'otp_generation_failed' };
   }
 
-  await queueOtpMail({ to: normalized, code, lang, purpose: cleanPurpose });
+  await sendOtpMail({ to: normalized, code, lang, purpose: cleanPurpose });
 
   return {
     ok: true,
