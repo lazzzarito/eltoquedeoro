@@ -1,4 +1,5 @@
 import { q } from '../../lib/db/index.js';
+import { config } from '../../lib/config.js';
 
 export const prerender = false;
 
@@ -13,6 +14,7 @@ export async function GET() {
     ok: db === 'ok',
     app: 'el-toque-de-oro',
     db,
+    mail: config.smtp.host && config.smtp.user ? 'configured' : 'missing',
     time: new Date().toISOString(),
   };
   return new Response(JSON.stringify(body), {
