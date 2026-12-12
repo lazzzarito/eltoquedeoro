@@ -7,6 +7,11 @@ import {
   listUserListings,
   listVerifiedListings,
 } from '../lib/listings.js';
+import {
+  countDirectoryEntries,
+  listDirectoryEntries,
+  normalizeDirectoryFilters,
+} from '../lib/directory.js';
 import { t } from '../lib/i18n.js';
 
 export const prerender = false;
@@ -14,27 +19,69 @@ export const prerender = false;
 const lang = 'es';
 const PAGE_SIZE = 24;
 const url = Astro.url;
-const filters = {
-  kind: url.searchParams.get('kind') || undefined,
-  province: url.searchParams.get('province') || undefined,
-  kilates: url.searchParams.get('kilates') || undefined,
+const tab = url.searchParams.get('tab') === 'directory' ? 'directory' : 'listings';
+
+let listings: any[] = [];
+let verifiedListings: any[] = [];
+let myListings: any[] = [];
+let pagination = { page: 1, total: 0, totalPages: 1, pageSize: PAGE_SIZE };
+let directory: any = {
+  entries: [],
+  page: 1,
+  total: 0,
+  totalPages: 1,
+  filters: {},
 };
-const total = await countActiveListingsFor(filters);
-const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-const requested = Number.parseInt(url.searchParams.get('page') || '1', 10);
-if (Number.isFinite(requested) && requested > totalPages) {
-  const target = new URL(url);
-  target.searchParams.set('page', String(totalPages));
-  return Astro.redirect(target.pathname + target.search, 301);
+
+if (tab === 'listings') {
+  const filters = {
+    kind: url.searchParams.get('kind') || undefined,
+    province: url.searchParams.get('province') || undefined,
+    kilates: url.searchParams.get('kilates') || undefined,
+  };
+  const total = await countActiveListingsFor(filters);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const requested = Number.parseInt(url.searchParams.get('page') || '1', 10);
+  if (Number.isFinite(requested) && requested > totalPages) {
+    const target = new URL(url);
+    target.searchParams.set('page', String(totalPages));
+    return Astro.redirect(target.pathname + target.search, 301);
+  }
+  const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
+  listings = await listActiveListings({
+    ...filters,
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+  });
+  verifiedListings = await listVerifiedListings(15);
+  myListings = Astro.locals.user ? await listUserListings(Astro.locals.user.id) : [];
+  pagination = { page, total, totalPages, pageSize: PAGE_SIZE };
+} else {
+  const filters = normalizeDirectoryFilters({
+    category: url.searchParams.get('category') || undefined,
+    province: url.searchParams.get('province') || undefined,
+  });
+  const total = await countDirectoryEntries(filters);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const requested = Number.parseInt(url.searchParams.get('page') || '1', 10);
+  if (Number.isFinite(requested) && requested > totalPages) {
+    const target = new URL(url);
+    target.searchParams.set('page', String(totalPages));
+    return Astro.redirect(target.pathname + target.search, 301);
+  }
+  const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
+  directory = {
+    entries: await listDirectoryEntries({
+      ...filters,
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
+    }),
+    page,
+    total,
+    totalPages,
+    filters,
+  };
 }
-const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
-const listings = await listActiveListings({
-  ...filters,
-  limit: PAGE_SIZE,
-  offset: (page - 1) * PAGE_SIZE,
-});
-const verifiedListings = await listVerifiedListings(15);
-const myListings = Astro.locals.user ? await listUserListings(Astro.locals.user.id) : [];
 const title = t(lang, 'meta.market.title');
 const description = t(lang, 'meta.market.description');
 ---
@@ -46,7 +93,8 @@ const description = t(lang, 'meta.market.description');
     verifiedListings={verifiedListings}
     myListings={myListings}
     user={Astro.locals.user}
-    filters={filters}
-    pagination={{ page, total, totalPages, pageSize: PAGE_SIZE }}
+    pagination={pagination}
+    tab={tab}
+    directory={directory}
   />
 </BaseLayout>

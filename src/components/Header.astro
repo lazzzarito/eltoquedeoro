@@ -35,7 +35,7 @@ const megaGroups = [
     links: [
       { label: t(lang, 'nav.market'), href: localePath(lang, '/mercado'), icon: 'users' },
       { label: t(lang, 'nav.exchange'), href: `${home}#bolsa`, icon: 'chart' },
-      { label: t(lang, 'nav.directory'), href: `${home}#directorio`, icon: 'map-pin' },
+      { label: t(lang, 'nav.directory'), href: `${localePath(lang, '/mercado')}?tab=directory`, icon: 'map-pin' },
       { label: t(lang, 'nav.blog'), href: localePath(lang, '/blog'), icon: 'edit' },
       { label: t(lang, 'nav.faq'), href: `${home}#preguntas`, icon: 'search' },
     ],

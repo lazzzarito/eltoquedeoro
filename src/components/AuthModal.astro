@@ -16,6 +16,11 @@ interface Props {
 const { lang, user } = Astro.props;
 const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
 const isVerified = Boolean(user?.verified);
+const directoryReady = Boolean(
+  String(user?.whatsapp || '').trim() &&
+    String(user?.province || '').trim() &&
+    String(user?.account_category || '').trim(),
+);
 const premiumMessage =
   lang === 'en'
     ? 'Hello, I want to verify my El Toque de Oro account (premium plan).'
@@ -61,6 +66,10 @@ const copy = {
   pushEnabled: t(lang, 'auth.pushEnabled'),
   pushUnsupported: t(lang, 'auth.pushUnsupported'),
   errorGeneric: t(lang, 'auth.error.generic'),
+  directoryError:
+    lang === 'en'
+      ? 'To activate your profile, complete WhatsApp, province and category.'
+      : 'Para activar la ficha, completa WhatsApp, provincia y categoría.',
   passwordMismatch: t(lang, 'auth.error.password_mismatch'),
   errors: {
     invalid_email: t(lang, 'auth.error.invalid_email'),
@@ -333,6 +342,36 @@ const copyJson = JSON.stringify(copy);
                 ))}
               </select>
             </label>
+          )}
+
+          {isVerified && (
+            <div class="field directory-field">
+              <span>{t(lang, 'auth.directoryTitle')}</span>
+              <label class="directory-toggle">
+                <input
+                  type="checkbox"
+                  name="directoryOptIn"
+                  checked={Boolean(user.directory_opt_in)}
+                />
+                <span>{t(lang, 'auth.directoryToggle')}</span>
+              </label>
+              <label class="field">
+                <span>{t(lang, 'auth.directoryBio')}</span>
+                <textarea
+                  class="textarea"
+                  name="directoryBio"
+                  maxlength="280"
+                  rows="3"
+                  placeholder={t(lang, 'auth.directoryBioHint')}
+                >{user.directory_bio || ''}</textarea>
+              </label>
+              <p class="small muted">
+                {directoryReady ? t(lang, 'auth.directoryHint') : t(lang, 'auth.directoryMissing')}
+              </p>
+              {user.directory_hidden && (
+                <p class="small gold-text">{t(lang, 'auth.directoryHidden')}</p>
+              )}
+            </div>
           )}
 
           <div class="field">
@@ -860,11 +899,24 @@ const copyJson = JSON.stringify(copy);
         );
       }
       const responses = await Promise.all(requests);
-      if (responses.every((response) => response.ok)) {
-        window.location.reload();
-      } else {
+      if (!responses.every((response) => response.ok)) {
         document.dispatchEvent(new CustomEvent('etdo:toast', { detail: copy.errorGeneric }));
+        return;
       }
+      const directoryToggle = form.querySelector<HTMLInputElement>('input[name="directoryOptIn"]');
+      if (directoryToggle) {
+        const bio = form.querySelector<HTMLTextAreaElement>('textarea[name="directoryBio"]')?.value || '';
+        const directoryResponse = await fetch('/api/auth/directory', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ optIn: directoryToggle.checked, bio }),
+        });
+        if (!directoryResponse.ok) {
+          document.dispatchEvent(new CustomEvent('etdo:toast', { detail: copy.directoryError }));
+          return;
+        }
+      }
+      window.location.reload();
     });
 
     document.getElementById('logout-button')?.addEventListener('click', async () => {

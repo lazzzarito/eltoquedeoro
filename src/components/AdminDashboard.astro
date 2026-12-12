@@ -523,6 +523,7 @@ const tabs = [
               <p class="small muted">
                 El sello dorado se activa a mano. La verificación vence sola y se puede
                 renovar. Los administradores no se verifican como cuentas del mercado.
+                En el directorio, el usuario decide aparecer; el admin solo puede ocultar su ficha.
               </p>
             </div>
             <span class="pill">{users.length} cuentas</span>
@@ -553,6 +554,7 @@ const tabs = [
                   <th>Contacto</th>
                   <th>Anuncios</th>
                   <th>Verificación</th>
+                  <th>Directorio</th>
                   <th class="adm-col-actions">Acciones</th>
                 </tr>
               </thead>
@@ -587,6 +589,32 @@ const tabs = [
                         <div class="small muted">
                           {account.account_category ? accountCategoryLabel(account.account_category, 'es') : 'Sin categoría'}
                         </div>
+                      </td>
+                      <td data-label="Directorio">
+                        {account.role === 'admin' ? (
+                          <span class="small muted">No aplica</span>
+                        ) : (
+                          <>
+                            <div class="small">
+                              {account.directory_visible
+                                ? 'Visible'
+                                : account.directory_hidden
+                                  ? 'Oculto'
+                                  : 'No activado'}
+                            </div>
+                            {(account.directory_opt_in || account.directory_hidden) && (
+                              <button
+                                class="btn btn-ghost btn-sm"
+                                type="button"
+                                data-user-directory={account.id}
+                                data-directory-hidden={account.directory_hidden ? '1' : '0'}
+                              >
+                                <Icon name={account.directory_hidden ? 'check' : 'x'} size={14} />
+                                {account.directory_hidden ? 'Permitir' : 'Ocultar'}
+                              </button>
+                            )}
+                          </>
+                        )}
                       </td>
                       <td data-label="Acciones">
                         {
@@ -1158,6 +1186,29 @@ const tabs = [
         else toast(result.error || 'No se pudo actualizar la cuenta.');
       } catch {
         toast('No se pudo actualizar la cuenta.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+
+  /* --------------------------- directorio ---------------------------- */
+  document.querySelectorAll<HTMLButtonElement>('[data-user-directory]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const id = Number(button.dataset.userDirectory);
+      const hidden = button.dataset.directoryHidden !== '1';
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/admin/users', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, directoryHidden: hidden }),
+        });
+        const result = await response.json();
+        if (response.ok) window.location.reload();
+        else toast(result.error || 'No se pudo actualizar el directorio.');
+      } catch {
+        toast('No se pudo actualizar el directorio.');
       } finally {
         button.disabled = false;
       }

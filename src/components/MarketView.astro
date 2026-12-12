@@ -5,13 +5,23 @@ import { t, localePath } from '../lib/i18n.js';
 import { formatCup, formatUsd } from '../lib/format.js';
 import { formatHavanaDay } from '../lib/time.js';
 import {
+  ACCOUNT_CATEGORIES,
   KARATS,
   LISTING_LIMIT,
   PROVINCES,
   accountCategoryLabel,
   provinceLabel,
+  siteWhatsappHref,
 } from '../lib/constants.js';
 import { whatsappLink } from '../lib/listings.js';
+
+interface DirectoryData {
+  entries: any[];
+  page: number;
+  total: number;
+  totalPages: number;
+  filters: { category?: string; province?: string };
+}
 
 interface Props {
   lang: 'es' | 'en';
@@ -19,8 +29,10 @@ interface Props {
   verifiedListings?: any[];
   myListings?: any[];
   user: App.Locals['user'];
-  filters: { kind?: string; province?: string; kilates?: string };
+  filters?: { kind?: string; province?: string; kilates?: string };
   pagination: { page: number; total: number; totalPages: number; pageSize: number };
+  tab?: 'listings' | 'directory';
+  directory?: DirectoryData;
 }
 const {
   lang,
@@ -28,9 +40,23 @@ const {
   verifiedListings = [],
   myListings = [],
   user,
-  filters,
+  filters = {},
   pagination,
+  tab = 'listings',
+  directory = {
+    entries: [],
+    page: 1,
+    total: 0,
+    totalPages: 1,
+    filters: {},
+  },
 } = Astro.props;
+
+const marketPath = localePath(lang, '/mercado');
+const requestMessage =
+  lang === 'en'
+    ? 'Hello, I want to verify my account to appear in the El Toque de Oro directory.'
+    : 'Hola, quiero verificar mi cuenta para aparecer en el directorio de El Toque de Oro.';
 
 function prefill(listing: any) {
   return t(lang, 'market.prefill', { grams: listing.grams, karat: listing.kilates });
@@ -72,13 +98,28 @@ const canPublish = Boolean(user) && activeMine < LISTING_LIMIT;
       }
     </div>
 
+    <nav class="tabs" aria-label={t(lang, 'market.tabsAria')}>
+      <a class="tab" href={marketPath} aria-current={tab === 'listings' ? 'page' : undefined}>
+        {t(lang, 'market.tabListings')}
+      </a>
+      <a
+        class="tab"
+        href={`${marketPath}?tab=directory`}
+        aria-current={tab === 'directory' ? 'page' : undefined}
+      >
+        {t(lang, 'market.tabDirectory')}
+      </a>
+    </nav>
+
+    {tab === 'listings' && (
+      <>
     {
       verifiedListings.length > 0 && (
         <div class="strip verified-strip" data-strip>
           <div class="strip-head">
             <span>
               <Icon name="verified" size={15} />
-              {lang === 'en' ? 'Verified accounts' : 'Cuentas verificadas'}
+              {t(lang, 'market.verifiedLabel')}
             </span>
             <span class="small muted">
               {lang === 'en' ? 'Only accounts approved by the site' : 'Solo cuentas aprobadas por el sitio'}
@@ -248,11 +289,153 @@ const canPublish = Boolean(user) && activeMine < LISTING_LIMIT;
         {pagination.total} {t(lang, 'market.total')}
       </p>
     )}
+      </>
+    )}
+
+    {tab === 'directory' && (
+      <>
+        <div class="section-head" style="max-width:720px;margin-bottom:18px">
+          <h2 style="font-size:clamp(1.4rem,2.6vw,1.9rem);letter-spacing:-.02em">
+            {t(lang, 'directory.title')}
+          </h2>
+          <p>{t(lang, 'directory.subtitle')}</p>
+        </div>
+
+        <form class="filters" method="get" action={marketPath}>
+          <input type="hidden" name="tab" value="directory" />
+          <label class="field">
+            <span>{t(lang, 'directory.filterCategory')}</span>
+            <select class="select" name="category">
+              <option value="">{t(lang, 'market.filterAll')}</option>
+              {ACCOUNT_CATEGORIES.map((category) => (
+                <option value={category} selected={directory.filters.category === category}>
+                  {accountCategoryLabel(category, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="field">
+            <span>{t(lang, 'directory.filterProvince')}</span>
+            <select class="select" name="province">
+              <option value="">{t(lang, 'market.filterAll')}</option>
+              {PROVINCES.map((province) => (
+                <option value={province} selected={directory.filters.province === province}>
+                  {provinceLabel(province, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button class="btn btn-soft" type="submit">
+            <Icon name="search" />
+            {t(lang, 'common.view')}
+          </button>
+        </form>
+
+        {directory.entries.length ? (
+          <div class="listing-grid">
+            {directory.entries.map((entry) => (
+              <article class="card directory-card">
+                <div class="directory-card-head">
+                  <span class="avatar directory-avatar">
+                    {entry.photo_url && String(entry.photo_url).startsWith('https://') ? (
+                      <img src={entry.photo_url} alt="" width="48" height="48" loading="lazy" />
+                    ) : (
+                      (entry.name || '?').trim().charAt(0).toUpperCase()
+                    )}
+                  </span>
+                  <div>
+                    <strong>
+                      {entry.name || t(lang, 'directory.fallbackName')}
+                      <span class="verified-mark" title={t(lang, 'directory.verified')}>
+                        <Icon name="verified" size={15} />
+                      </span>
+                    </strong>
+                    <div class="small muted">
+                      <Icon name="map-pin" size={13} /> {provinceLabel(entry.province, lang)}
+                    </div>
+                  </div>
+                </div>
+                {entry.account_category && (
+                  <span class="pill gold-text">
+                    <Icon name="verified" size={12} />
+                    {accountCategoryLabel(entry.account_category, lang)}
+                  </span>
+                )}
+                {entry.bio && <p class="directory-bio">{entry.bio}</p>}
+                <div class="listing-foot">
+                  <a
+                    class="btn btn-primary btn-sm"
+                    href={whatsappLink(entry.whatsapp, t(lang, 'directory.contactMessage'))}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
+                    <Icon name="whatsapp" anim="pulse" />
+                    {t(lang, 'directory.contact')}
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <Icon name="users" />
+            <p>{t(lang, 'directory.empty')}</p>
+            {user?.verified ? (
+              <p class="small muted">{t(lang, 'directory.activate')}</p>
+            ) : (
+              <a
+                class="btn btn-soft btn-sm"
+                href={siteWhatsappHref(requestMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="whatsapp" anim="pulse" />
+                {t(lang, 'directory.request')}
+              </a>
+            )}
+          </div>
+        )}
+
+        <Pagination
+          lang={lang}
+          current={directory.page}
+          total={directory.totalPages}
+          basePath={marketPath}
+          query={{
+            tab: 'directory',
+            category: directory.filters.category,
+            province: directory.filters.province,
+          }}
+        />
+        {directory.total > 0 && (
+          <p class="small muted" style="text-align:center;margin-top:10px">
+            {directory.total} {t(lang, 'directory.count')}
+          </p>
+        )}
+
+        <p class="small muted directory-notice">
+          <Icon name="shield" size={14} /> {t(lang, 'directory.notice')}
+        </p>
+
+        <details class="card directory-safety">
+          <summary>
+            <Icon name="shield" size={16} />
+            {t(lang, 'directory.tips')}
+          </summary>
+          <p class="small muted">{t(lang, 'directory.tipsText')}</p>
+          <ul>
+            <li><Icon name="check" size={14} />{t(lang, 'directory.tipsPoint1')}</li>
+            <li><Icon name="check" size={14} />{t(lang, 'directory.tipsPoint2')}</li>
+            <li><Icon name="check" size={14} />{t(lang, 'directory.tipsPoint3')}</li>
+          </ul>
+        </details>
+      </>
+    )}
   </div>
 </section>
 
 {
-  user && (
+  user && tab === 'listings' && (
     <section class="section" id="mis-anuncios" style="padding-top:0">
       <div class="container">
         <div class="section-head">
@@ -475,6 +658,89 @@ const canPublish = Boolean(user) && activeMine < LISTING_LIMIT;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+  }
+  .tabs .tab {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .directory-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .directory-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .directory-card-head strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .directory-avatar {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--gold);
+    font-weight: 800;
+  }
+  .directory-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .directory-bio {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  .directory-card .listing-foot {
+    margin-top: auto;
+  }
+  .directory-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .directory-safety {
+    margin-top: 16px;
+    padding: 16px 18px;
+  }
+  .directory-safety summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .directory-safety ul {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .directory-safety li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .directory-safety li .icon {
+    color: var(--gold);
+    flex: 0 0 auto;
+    margin-top: 2px;
   }
 </style>
 

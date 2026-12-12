@@ -81,6 +81,10 @@ async function runSqliteMigrations(db) {
     ['verified_at', 'TEXT'],
     ['verified_until', 'TEXT'],
     ['account_category', 'TEXT'],
+    ['directory_opt_in', 'INTEGER NOT NULL DEFAULT 0'],
+    ['directory_bio', 'TEXT'],
+    ['directory_hidden', 'INTEGER NOT NULL DEFAULT 0'],
+    ['directory_since', 'TEXT'],
   ];
   for (const [name, type] of userMigrations) {
     if (!userColumns.has(name)) {
@@ -95,6 +99,9 @@ async function runSqliteMigrations(db) {
   // El índice depende de una columna que puede faltar en bases antiguas, así
   // que se crea después de las migraciones.
   db.exec('CREATE INDEX IF NOT EXISTS idx_users_verified ON users(verified)');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_users_directory ON users(directory_opt_in, verified, directory_hidden)',
+  );
 
   // Un único administrador en toda la base. El índice parcial impide que una
   // segunda cuenta pueda quedar con rol 'admin' aunque se intente por SQL.
@@ -144,6 +151,10 @@ async function runMysqlMigrations(pool) {
     ['verified_at', 'VARCHAR(32)'],
     ['verified_until', 'VARCHAR(32)'],
     ['account_category', 'VARCHAR(32)'],
+    ['directory_opt_in', 'TINYINT(1) NOT NULL DEFAULT 0'],
+    ['directory_bio', 'VARCHAR(400)'],
+    ['directory_hidden', 'TINYINT(1) NOT NULL DEFAULT 0'],
+    ['directory_since', 'VARCHAR(32)'],
   ];
   for (const [name, type] of userMigrations) {
     if (!userColumns.has(name)) {
@@ -153,6 +164,14 @@ async function runMysqlMigrations(pool) {
   if (!hadEmailVerified) {
     await pool.query(
       'UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL',
+    );
+  }
+  const [directoryIndex] = await pool.query(
+    "SHOW INDEX FROM users WHERE Key_name = 'idx_users_directory'",
+  );
+  if (!directoryIndex.length) {
+    await pool.query(
+      'CREATE INDEX idx_users_directory ON users(directory_opt_in, verified, directory_hidden)',
     );
   }
 

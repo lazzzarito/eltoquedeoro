@@ -14,6 +14,10 @@ declare namespace App {
       verified_at?: string | null;
       verified_until?: string | null;
       account_category?: string | null;
+      directory_opt_in?: number | boolean | null;
+      directory_bio?: string | null;
+      directory_hidden?: number | boolean | null;
+      directory_since?: string | null;
       role: 'user' | 'admin';
       status: string;
     } | null;

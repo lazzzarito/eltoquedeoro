@@ -8,14 +8,36 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WHATSAPP_RE = /^\+?[0-9][0-9 ()-]{6,30}$/;
 
 const USER_FIELDS = `id, email, name, whatsapp, photo_url, province, role, status,
-  verified, verified_at, verified_until, account_category, created_at,
-  email_verified_at, last_login_at`;
+  verified, verified_at, verified_until, account_category,
+  directory_opt_in, directory_bio, directory_hidden, directory_since,
+  created_at, email_verified_at, last_login_at`;
 
 /** La verificación caduca sola: si el premium venció, la cuenta deja de estar verificada. */
 export function isAccountVerified(user) {
   if (!user || !user.verified) return false;
   if (user.verified_until && isPast(user.verified_until)) return false;
   return true;
+}
+
+/** Datos mínimos para que una ficha del directorio sea útil. */
+export function missingDirectoryFields(user) {
+  if (!user) return ['account'];
+  const missing = [];
+  if (!String(user.whatsapp || '').trim()) missing.push('whatsapp');
+  if (!String(user.province || '').trim()) missing.push('province');
+  if (!String(user.account_category || '').trim()) missing.push('category');
+  return missing;
+}
+
+/**
+ * Una ficha solo es pública si la cuenta sigue verificada, aceptó aparecer,
+ * no fue ocultada por moderación y tiene los datos mínimos.
+ */
+export function isDirectoryVisible(user) {
+  if (!user || user.role === 'admin') return false;
+  if (!isAccountVerified(user)) return false;
+  if (!user.directory_opt_in || user.directory_hidden) return false;
+  return missingDirectoryFields(user).length === 0;
 }
 
 function withVerification(user) {
@@ -317,12 +339,47 @@ export async function setAccountCategory(userId, category) {
   return { ok: true, user: await findUserById(userId) };
 }
 
+/**
+ * Activa o desactiva la ficha pública del directorio. El consentimiento es del
+ * usuario: el administrador solo puede ocultarla, nunca publicarla por él.
+ */
+export async function setDirectoryOptIn(userId, { optIn, bio }) {
+  const user = await findUserById(userId);
+  if (!user) return { ok: false, status: 404, error: 'not_found' };
+  if (user.role === 'admin') return { ok: false, status: 403, error: 'admin_not_listable' };
+  if (!isAccountVerified(user)) return { ok: false, status: 403, error: 'not_verified' };
+
+  const cleanBio = String(bio ?? user.directory_bio ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .trim()
+    .slice(0, 281);
+  if (cleanBio.length > 280) return { ok: false, status: 400, error: 'bio_too_long' };
+
+  const enable = Boolean(optIn);
+  if (enable) {
+    const missing = missingDirectoryFields(user);
+    if (missing.length) return { ok: false, status: 400, error: `missing_${missing[0]}` };
+  }
+
+  const now = nowIso();
+  const since = enable ? user.directory_since || now : null;
+  await q.run(
+    `UPDATE users
+        SET directory_opt_in = ?, directory_bio = ?, directory_since = ?, updated_at = ?
+      WHERE id = ?`,
+    [enable ? 1 : 0, cleanBio || null, since, now, userId],
+  );
+  return { ok: true, user: await findUserById(userId) };
+}
+
 /* ----------------------------- administración ----------------------------- */
 
 export async function adminListUsers({ limit = 200 } = {}) {
   const rows = await q.all(
     `SELECT u.id, u.email, u.name, u.whatsapp, u.photo_url, u.province, u.role, u.status,
             u.verified, u.verified_at, u.verified_until, u.account_category,
+            u.directory_opt_in, u.directory_bio, u.directory_hidden, u.directory_since,
             u.created_at, u.last_login_at,
             (SELECT COUNT(*) FROM listings l WHERE l.user_id = u.id AND l.status = 'active') AS listing_count
        FROM users u
@@ -330,10 +387,14 @@ export async function adminListUsers({ limit = 200 } = {}) {
       LIMIT ?`,
     [limit],
   );
-  return rows.map((row) => ({
-    ...withVerification(row),
-    listing_count: Number(row.listing_count || 0),
-  }));
+  return rows.map((row) => {
+    const account = withVerification(row);
+    return {
+      ...account,
+      listing_count: Number(row.listing_count || 0),
+      directory_visible: isDirectoryVisible(account),
+    };
+  });
 }
 
 export async function adminSetUserVerification(id, { verified, category, months = 12, actorId = null }) {
@@ -373,6 +434,29 @@ export async function adminSetUserVerification(id, { verified, category, months 
   return { ok: true, user: await findUserById(id) };
 }
 
+/** Moderación: el admin puede ocultar una ficha, nunca publicarla por el usuario. */
+export async function adminSetUserDirectoryHidden(id, { hidden, actorId = null }) {
+  const current = await findUserById(id);
+  if (!current) return { ok: false, status: 404, error: 'not_found' };
+  if (current.role === 'admin') return { ok: false, status: 400, error: 'admin_not_listable' };
+
+  const now = nowIso();
+  await q.run('UPDATE users SET directory_hidden = ?, updated_at = ? WHERE id = ?', [
+    hidden ? 1 : 0,
+    now,
+    id,
+  ]);
+
+  if (actorId) {
+    await q.run(
+      `INSERT INTO audit_log (actor_user_id, action, target_type, target_id, created_at)
+       VALUES (?, ?, 'user', ?, ?)`,
+      [actorId, hidden ? 'user.directory_hide' : 'user.directory_show', String(id), now],
+    );
+  }
+  return { ok: true, user: await findUserById(id) };
+}
+
 /* ----------------------------- sesiones ----------------------------- */
 export async function createSession(userId, meta = {}) {
   const token = randomToken(32);
@@ -398,7 +482,8 @@ export async function readSession(token) {
   const row = await q.get(
     `SELECT s.id AS session_id, s.last_seen_at, s.expires_at,
             u.id, u.email, u.name, u.whatsapp, u.photo_url, u.province, u.role, u.status,
-            u.verified, u.verified_at, u.verified_until, u.account_category
+            u.verified, u.verified_at, u.verified_until, u.account_category,
+            u.directory_opt_in, u.directory_bio, u.directory_hidden, u.directory_since
        FROM sessions s
        JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.revoked_at IS NULL`,
@@ -431,6 +516,10 @@ export async function readSession(token) {
       verified_at: row.verified_at,
       verified_until: row.verified_until,
       account_category: row.account_category,
+      directory_opt_in: row.directory_opt_in,
+      directory_bio: row.directory_bio,
+      directory_hidden: row.directory_hidden,
+      directory_since: row.directory_since,
     }),
   };
 }

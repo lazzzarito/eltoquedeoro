@@ -1,6 +1,5 @@
 ---
 import Icon from '../Icon.astro';
-import Directory from './Directory.astro';
 import { t, localePath } from '../../lib/i18n.js';
 import { formatCup, formatUsd, timeAgo } from '../../lib/format.js';
 import { accountCategoryLabel, provinceLabel } from '../../lib/constants.js';
@@ -89,8 +88,6 @@ function listingPrice(listing: any) {
         </div>
       )
     }
-
-    <Directory lang={lang} embedded />
   </div>
 </section>
 

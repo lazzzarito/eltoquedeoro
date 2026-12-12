@@ -1,4 +1,4 @@
-import { adminListUsers, adminSetUserVerification } from '../../../../lib/auth.js';
+import { adminListUsers, adminSetUserDirectoryHidden, adminSetUserVerification } from '../../../../lib/auth.js';
 import { fail, json, readJson } from '../../../../lib/http.js';
 import { requireAdmin } from '../../../../lib/guard.js';
 
@@ -22,6 +22,14 @@ export async function PATCH({ request, locals }) {
   }
   const id = Number(body.id);
   if (!Number.isFinite(id) || id <= 0) return fail(400, 'invalid_user');
+  if (body.directoryHidden !== undefined) {
+    const result = await adminSetUserDirectoryHidden(id, {
+      hidden: Boolean(body.directoryHidden),
+      actorId: auth.user.id,
+    });
+    if (!result.ok) return fail(result.status, result.error);
+    return json({ ok: true, user: result.user });
+  }
   const result = await adminSetUserVerification(id, {
     verified: Boolean(body.verified),
     category: body.category,

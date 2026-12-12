@@ -13,6 +13,7 @@ const { q, resetDbForTests, isUniqueError } = await import('../src/lib/db/index.
 const { generateOtpCode, hashOtpCode, requestOtp, verifyOtp } = await import('../src/lib/otp.js');
 const {
   findOrCreateUser,
+  findUserById,
   createSession,
   readSession,
   revokeSessionByToken,
@@ -21,7 +22,14 @@ const {
   markEmailVerified,
   checkPassword,
   setUserPassword,
+  updateProfile,
+  adminSetUserVerification,
+  adminSetUserDirectoryHidden,
+  setDirectoryOptIn,
+  isDirectoryVisible,
+  missingDirectoryFields,
 } = await import('../src/lib/auth.js');
+const { listDirectoryEntries, countDirectoryEntries } = await import('../src/lib/directory.js');
 const { hashPassword, verifyPassword } = await import('../src/lib/crypto.js');
 const { createPrice, getLatestPublished, normalizePrices } = await import('../src/lib/prices.js');
 const { createListing, updateListing, listActiveListings, setListingStatus, countActiveListings, reportListing } =
@@ -356,6 +364,78 @@ test('rate limits use a fixed window', async () => {
   const blocked = await rateLimit('test:window', 2, 60);
   assert.equal(blocked.allowed, false);
   assert.ok(blocked.retryAfter > 0);
+});
+
+test('directory only lists verified, opted-in accounts with complete data', async () => {
+  const user = await findOrCreateUser('directory@example.com');
+  assert.equal(isDirectoryVisible(user), false);
+  assert.deepEqual(missingDirectoryFields(user), ['whatsapp', 'province', 'category']);
+
+  await updateProfile(user.id, {
+    name: 'Joyas Luna',
+    whatsapp: '+53 5 222 3333',
+    province: 'La Habana',
+  });
+  await adminSetUserVerification(user.id, { verified: true, category: 'joyeria', months: 12 });
+
+  assert.equal(
+    (await setDirectoryOptIn(user.id, { optIn: true, bio: 'x'.repeat(281) })).error,
+    'bio_too_long',
+  );
+  assert.equal(
+    (await setDirectoryOptIn(user.id, { optIn: true, bio: 'Compramos oro en La Habana.' })).ok,
+    true,
+  );
+
+  const entries = await listDirectoryEntries({ limit: 100 });
+  const entry = entries.find((item) => item.id === user.id);
+  assert.ok(entry);
+  assert.equal(entry.account_category, 'joyeria');
+  assert.equal(entry.province, 'La Habana');
+  assert.equal(entry.bio, 'Compramos oro en La Habana.');
+
+  const filtered = await listDirectoryEntries({ category: 'joyeria', province: 'La Habana' });
+  assert.ok(filtered.some((item) => item.id === user.id));
+  assert.equal(await countDirectoryEntries({ category: 'fundicion' }), 0);
+
+  const past = new Date(Date.now() - 86400000).toISOString();
+  await q.run('UPDATE users SET verified_until = ? WHERE id = ?', [past, user.id]);
+  assert.equal(isDirectoryVisible(await findUserById(user.id)), false);
+  assert.equal(
+    (await listDirectoryEntries({ limit: 100 })).some((item) => item.id === user.id),
+    false,
+  );
+
+  await adminSetUserVerification(user.id, { verified: true, category: 'joyeria', months: 12 });
+  assert.equal((await adminSetUserDirectoryHidden(user.id, { hidden: true })).ok, true);
+  assert.equal(
+    (await listDirectoryEntries({ limit: 100 })).some((item) => item.id === user.id),
+    false,
+  );
+  await adminSetUserDirectoryHidden(user.id, { hidden: false });
+  assert.ok((await listDirectoryEntries({ limit: 100 })).some((item) => item.id === user.id));
+
+  assert.equal((await setDirectoryOptIn(user.id, { optIn: false })).ok, true);
+  assert.equal(
+    (await listDirectoryEntries({ limit: 100 })).some((item) => item.id === user.id),
+    false,
+  );
+
+  const incomplete = await findOrCreateUser('directory-incomplete@example.com');
+  await adminSetUserVerification(incomplete.id, { verified: true, category: 'comprador' });
+  assert.equal((await setDirectoryOptIn(incomplete.id, { optIn: true })).error, 'missing_whatsapp');
+
+  assert.equal(
+    isDirectoryVisible({
+      role: 'admin',
+      verified: 1,
+      directory_opt_in: 1,
+      whatsapp: '+53 5 123 4567',
+      province: 'La Habana',
+      account_category: 'joyeria',
+    }),
+    false,
+  );
 });
 
 test('locale paths stay slash-free and map blog counterparts', () => {
