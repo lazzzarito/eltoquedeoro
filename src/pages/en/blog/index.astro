@@ -12,6 +12,9 @@ const PAGE_SIZE = 12;
 const allPosts = await getPosts(lang);
 const requested = Number.parseInt(Astro.url.searchParams.get('page') || '1', 10);
 const totalPages = Math.max(1, Math.ceil(allPosts.length / PAGE_SIZE));
+if (Number.isFinite(requested) && requested > totalPages) {
+  return Astro.redirect(`${localePath(lang, '/blog')}?page=${totalPages}`, 301);
+}
 const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
 const posts = allPosts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 const title = t(lang, 'meta.blog.title');

@@ -22,6 +22,11 @@ const filters = {
 const total = await countActiveListingsFor(filters);
 const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 const requested = Number.parseInt(url.searchParams.get('page') || '1', 10);
+if (Number.isFinite(requested) && requested > totalPages) {
+  const target = new URL(url);
+  target.searchParams.set('page', String(totalPages));
+  return Astro.redirect(target.pathname + target.search, 301);
+}
 const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
 const listings = await listActiveListings({
   ...filters,
