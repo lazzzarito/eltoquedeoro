@@ -187,7 +187,7 @@ El precio bajo no compensa un problema legal. Si algo te parece demasiado bueno 
   post(
     'el-error-de-pesar-con-el-broche',
     'El error de pesar con el broche puesto',
-    'Broches, pasadores y partes de otro metal inflan el peso. Separarlos antes de pesa te puede ahorrar una discusión.',
+    'Broches, pasadores y partes de otro metal inflan el peso. Separarlos antes de pesar te puede ahorrar una discusión.',
     ['peso', 'consejos'],
     [12],
     `

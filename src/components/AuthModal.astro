@@ -269,7 +269,7 @@ const copyJson = JSON.stringify(copy);
           </span>
           <div>
             <strong>
-              {user.name || (lang === 'en' ? 'Gold fan' : 'Aficionado al oro')}
+              {user.name || (lang === 'en' ? 'No name yet' : 'Sin nombre')}
               {isVerified && (
                 <span class="verified-mark" title={lang === 'en' ? 'Verified account' : 'Cuenta verificada'}>
                   <Icon name="verified" size={16} />
@@ -290,11 +290,11 @@ const copyJson = JSON.stringify(copy);
             <p class="small muted">
               {isVerified
                 ? (lang === 'en'
-                    ? `Your gold check is active${user.verified_until ? ` until ${new Date(user.verified_until).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-CU')}` : ''}.`
-                    : `Tu sello dorado está activo${user.verified_until ? ` hasta el ${new Date(user.verified_until).toLocaleDateString('es-CU')}` : ''}.`)
+                    ? `Your account is verified${user.verified_until ? ` until ${new Date(user.verified_until).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-CU')}` : ''}.`
+                    : `Tu cuenta está verificada${user.verified_until ? ` hasta el ${new Date(user.verified_until).toLocaleDateString('es-CU')}` : ''}.`)
                 : (lang === 'en'
-                    ? 'The gold check is activated by the site team. Premium costs $9.99 a year and is arranged by WhatsApp.'
-                    : 'El sello dorado lo activa el equipo del sitio. El premium cuesta $9.99 al año y se gestiona por WhatsApp.')}
+                    ? 'The site team activates verification. The premium plan costs $9.99 a year and is arranged on WhatsApp.'
+                    : 'El equipo del sitio activa la verificación. El plan premium cuesta $9.99 al año y se gestiona por WhatsApp.')}
             </p>
           </div>
           <a class="btn btn-soft btn-sm" href={siteWhatsappHref(premiumMessage)} target="_blank" rel="noopener noreferrer">

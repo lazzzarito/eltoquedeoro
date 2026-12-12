@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { getLangFromUrl, t } from '../lib/i18n.js';
+import { getLangFromUrl, t, localePath } from '../lib/i18n.js';
 
 export const prerender = false;
 Astro.response.status = 404;
@@ -14,11 +14,11 @@ const lang = getLangFromUrl(Astro.url.pathname);
     <h1 class="code">404</h1>
     <p class="muted">{t(lang, 'errors.404.text')}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-      <a class="btn btn-primary" href="/">
+      <a class="btn btn-primary" href={localePath(lang, '/')}>
         <Icon name="coin" anim="spin" />
         {t(lang, 'errors.404.cta')}
       </a>
-      <a class="btn btn-ghost" href="/mercado">{t(lang, 'nav.market')}</a>
+      <a class="btn btn-ghost" href={localePath(lang, '/mercado')}>{t(lang, 'nav.market')}</a>
     </div>
   </div>
 </BaseLayout>

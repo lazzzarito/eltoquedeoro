@@ -122,7 +122,7 @@ const canPublish = Boolean(user) && activeMine < LISTING_LIMIT;
               {t(lang, 'market.verifiedLabel')}
             </span>
             <span class="small muted">
-              {lang === 'en' ? 'Only accounts approved by the site' : 'Solo cuentas aprobadas por el sitio'}
+              {lang === 'en' ? 'Only accounts verified by the team' : 'Solo cuentas verificadas por el equipo'}
             </span>
           </div>
           <div
@@ -199,7 +199,7 @@ const canPublish = Boolean(user) && activeMine < LISTING_LIMIT;
       </label>
       <button class="btn btn-soft" type="submit">
         <Icon name="search" />
-        {t(lang, 'common.view')}
+        {t(lang, 'market.filterApply')}
       </button>
     </form>
 
@@ -327,7 +327,7 @@ const canPublish = Boolean(user) && activeMine < LISTING_LIMIT;
           </label>
           <button class="btn btn-soft" type="submit">
             <Icon name="search" />
-            {t(lang, 'common.view')}
+            {t(lang, 'market.filterApply')}
           </button>
         </form>
 

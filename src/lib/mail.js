@@ -67,7 +67,7 @@ const OTP_PURPOSE_COPY = {
       intro:
         'Usa este código para activar tu cuenta. Caduca en 10 minutos y solo se puede usar una vez.',
       ignore:
-        'Si no creaste una cuenta, ignora este mensaje: sin el código no se activa nada.',
+        'Si no creaste una cuenta, ignora este mensaje: tu cuenta no se activará.',
     },
     reset: {
       greeting: 'Cambia tu contraseña',
@@ -82,7 +82,7 @@ const OTP_PURPOSE_COPY = {
       greeting: 'Confirm your email',
       intro:
         'Use this code to activate your account. It expires in 10 minutes and can only be used once.',
-      ignore: 'If you did not create an account, ignore this message: nothing activates without the code.',
+      ignore: 'If you did not create an account, ignore this message: your account will not be activated.',
     },
     reset: {
       greeting: 'Change your password',

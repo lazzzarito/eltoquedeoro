@@ -12,7 +12,7 @@ const es = {
   'nav.community': 'Comunidad',
   'nav.calculator': 'Calculadora',
   'nav.blog': 'Blog',
-  'nav.faq': 'FAQs',
+  'nav.faq': 'Preguntas',
   'nav.site': 'Sitio',
   'nav.follow': 'Síguenos',
   'nav.exchange': 'Bolsa privada',
@@ -31,10 +31,10 @@ const es = {
 
   'meta.home.title': 'Precio del oro en Cuba hoy · El Toque de Oro',
   'meta.home.description':
-    'Precio informal del oro en Cuba actualizado, tabla por quilates, calculadora y gráfico histórico en USD y CUP. Gratis y sin cuentas.',
+    'Precio de referencia del oro en Cuba por gramo y por quilate, con la tasa del dólar, calculadora y gráfico histórico en USD y CUP.',
   'meta.market.title': 'Mercado de oro en Cuba · El Toque de Oro',
   'meta.market.description':
-    'Compra y vende oro entre personas en Cuba. Anuncios gratis, contacto directo por WhatsApp y sin comisiones.',
+    'Anuncios de compra y venta de oro entre personas en Cuba. Publica gratis y contacta por WhatsApp, sin intermediarios.',
   'meta.blog.title': 'Blog · El Toque de Oro',
   'meta.blog.description': 'Análisis, guías y contexto sobre el precio del oro en Cuba.',
 
@@ -68,9 +68,9 @@ const es = {
   'common.page': 'Página',
 
   'hero.eyebrow': 'Precio informal del oro en Cuba',
-  'hero.title': 'El oro, al precio real de hoy.',
+  'hero.title': 'El precio del oro en Cuba, hoy.',
   'hero.subtitle':
-    'Consulta el precio por gramo, quilate y moneda. Sin cuentas, sin vueltas.',
+    'Consulta cuánto se paga por gramo y por quilate, en USD y CUP, con la tasa del dólar actualizada.',
   'hero.ctaChart': 'Ver el gráfico',
   'hero.ctaMarket': 'Mercado',
   'hero.badge': 'Actualizado',
@@ -83,7 +83,7 @@ const es = {
   'hero.quoteNote': 'Referencia del mercado informal cubano.',
   'hero.viewChart': 'Ver histórico',
   'hero.noData': 'Aún no hay precio publicado. Vuelve en un rato.',
-  'hero.source': 'Fuente: relevamiento propio del mercado informal cubano.',
+  'hero.source': 'Fuente: nuestro propio relevamiento del mercado informal cubano.',
 
   'ticker.label': 'Precios de hoy',
   'ticker.rate': 'USD informal',
@@ -92,7 +92,7 @@ const es = {
   'chart.eyebrow': 'Cotización',
   'chart.title': 'Histórico del precio',
   'chart.subtitle': 'Evolución por quilate y moneda. Toca un punto para ver el detalle.',
-  'chart.note': 'Los precios se publican varias veces al día según el mercado.',
+  'chart.note': 'Los precios se actualizan varias veces al día.',
   'chart.compare': 'Comparar quilates',
   'chart.offline': 'Sin conexión: mostrando los últimos datos guardados.',
 
@@ -107,7 +107,7 @@ const es = {
 
   'calc.eyebrow': 'Herramienta',
   'calc.title': 'Calculadora de oro',
-  'calc.subtitle': 'Calcula cuánto valen tus gramos según el precio de hoy.',
+  'calc.subtitle': 'Calcula el valor de tus gramos con el precio de hoy.',
   'calc.grams': 'Gramos',
   'calc.karat': 'Quilate',
   'calc.result': 'Valor estimado',
@@ -118,7 +118,7 @@ const es = {
   'calc.invalid': 'Escribe una cantidad válida de gramos.',
 
   'context.eyebrow': 'Comparativa',
-  'context.title': 'Contra el oro internacional',
+  'context.title': 'El oro cubano frente al internacional',
   'context.subtitle':
     'Comparamos la variación porcentual, no precios absolutos: son mercados distintos.',
   'context.intl': 'Oro internacional',
@@ -131,6 +131,7 @@ const es = {
   'blog.title': 'Lo último del blog',
   'blog.subtitle': 'Análisis, guías y contexto para entender el mercado.',
   'blog.all': 'Ver todo el blog',
+  'blog.back': 'Volver al blog',
   'blog.readMore': 'Leer',
   'blog.minutes': 'min de lectura',
   'blog.empty': 'Todavía no hay artículos publicados.',
@@ -138,21 +139,21 @@ const es = {
   'market.eyebrow': 'Comunidad',
   'market.bandTitle': 'Compra y vende oro entre personas',
   'market.bandText':
-    'Publica tu anuncio gratis y te contactan directo por WhatsApp. Sin comisiones ni chat intermediario.',
+    'Publica tu anuncio gratis y recibe contacto directo por WhatsApp. No hay comisiones ni intermediarios.',
   'market.bandCta': 'Ir al mercado',
-  'exchange.eyebrow': 'Próximamente',
-  'exchange.title': 'La primera bolsa privada de oro en Cuba',
+  'exchange.eyebrow': 'En preparación',
+  'exchange.title': 'Una bolsa privada de oro para Cuba',
   'exchange.lead':
-    'Estamos construyendo un lugar donde comprar y vender oro sea tan claro como mirar el precio del día: órdenes públicas, precio real y las mismas reglas para todos.',
+    'Estamos preparando un espacio donde comprar y vender oro sea claro: órdenes públicas, precios a la vista y las mismas reglas para todos.',
   'exchange.point1Title': 'El precio lo pone el mercado',
   'exchange.point1Text':
     'Cada compra se cruza con una venta real. El precio sale de las órdenes publicadas, no de la prisa ni del regateo.',
   'exchange.point2Title': 'Todo queda registrado',
   'exchange.point2Text':
-    'Peso, kilate, precio y contraparte. Cada operación deja rastro y se puede revisar.',
+    'Peso, quilate, precio y contraparte. Cada operación queda registrada y se puede revisar.',
   'exchange.point3Title': 'Las mismas reglas para todos',
   'exchange.point3Text':
-    'Verificación, custodia y liquidación con pasos definidos. Sin atajos ni privilegios.',
+    'Verificación, custodia y liquidación con pasos definidos, iguales para todos.',
   'exchange.cta': 'Avísame cuando abra',
   'exchange.secondary': 'Conocer el mercado actual',
   'exchange.note':
@@ -182,6 +183,7 @@ const es = {
   'market.filterProvince': 'Provincia',
   'market.filterKarat': 'Quilate',
   'market.filterAll': 'Todos',
+  'market.filterApply': 'Filtrar',
   'market.kind.vendo': 'Vendo',
   'market.kind.compro': 'Compro',
   'market.grams': 'Gramos',
@@ -211,7 +213,7 @@ const es = {
   'market.limit': 'Puedes tener hasta 3 anuncios activos.',
   'market.limitReached': 'Ya tienes 3 anuncios activos. Pausa o elimina uno para publicar otro.',
   'market.formTitle': 'Nuevo anuncio',
-  'market.formNote': 'Sin fotos en esta versión. El contacto es directo por WhatsApp.',
+  'market.formNote': 'El contacto es directo por WhatsApp.',
   'market.whatsappHint': 'Con código de país, por ejemplo +53 5 123 4567.',
   'market.success': 'Anuncio publicado.',
   'market.error': 'No se pudo publicar. Revisa los datos.',
@@ -220,7 +222,7 @@ const es = {
     'Hola, vi tu anuncio de {grams} g de oro de {karat}K en El Toque de Oro. ¿Sigue disponible?',
   'market.pricePlaceholder': 'Monto total',
   'market.currency': 'Moneda',
-  'market.notePlaceholder': 'Detalles: estado, si es cadena, etc.',
+  'market.notePlaceholder': 'Detalles: estado de la pieza, si es cadena o anillo, etc.',
   'market.kindHint': 'Elige si vendes o compras.',
   'market.detail': 'Detalle del anuncio',
   'market.reportTitle': 'Reportar anuncio',
@@ -234,9 +236,9 @@ const es = {
   'auth.tab.login': 'Entrar',
   'auth.tab.register': 'Crear cuenta',
   'auth.title': 'Entra a tu cuenta',
-  'auth.subtitle': 'Tu contraseña y un código que llega al correo. Así nadie entra solo con saberla.',
+  'auth.subtitle': 'Entra con tu contraseña y un código de un solo uso que enviamos a tu correo.',
   'auth.loginTitle': 'Entra a tu cuenta',
-  'auth.loginSubtitle': 'Tu contraseña y un código que llega al correo. Así nadie entra solo con saberla.',
+  'auth.loginSubtitle': 'Entra con tu contraseña y un código de un solo uso que enviamos a tu correo.',
   'auth.registerTitle': 'Crea tu cuenta',
   'auth.registerSubtitle': 'Con estos datos ya puedes publicar en el mercado.',
   'auth.emailLabel': 'Correo electrónico',
@@ -245,7 +247,7 @@ const es = {
   'auth.passwordHint': 'Mínimo 10 caracteres. Una frase que recuerdes funciona bien.',
   'auth.showPassword': 'Mostrar contraseña',
   'auth.hidePassword': 'Ocultar contraseña',
-  'auth.namePlaceholder': 'Como quieres aparecer',
+  'auth.namePlaceholder': 'Cómo quieres aparecer',
   'auth.provinceLabel': 'Provincia',
   'auth.provincePlaceholder': 'Elige tu provincia',
   'auth.loginAction': 'Entrar',
@@ -323,11 +325,11 @@ const es = {
   'auth.directoryHidden': 'El equipo ocultó tu ficha. Escríbenos si quieres revisarlo.',
 
   'directory.title': 'Negocios verificados',
-  'directory.subtitle': 'Joyerías, compradores y otros negocios con sello dorado. Contacta directo por WhatsApp.',
+  'directory.subtitle': 'Joyerías, compradores y otros negocios verificados por el equipo. Contacta directo por WhatsApp.',
   'directory.filterCategory': 'Categoría',
   'directory.filterProvince': 'Provincia',
   'directory.empty': 'Todavía no hay negocios verificados con ficha pública. Si tu cuenta está verificada, actívala desde Mi cuenta.',
-  'directory.notice': 'El Toque de Oro no intermedia ni garantiza las operaciones. Verifica antes de cerrar.',
+  'directory.notice': 'El Toque de Oro no participa ni garantiza las operaciones. Verifica antes de cerrar.',
   'directory.contact': 'Contactar por WhatsApp',
   'directory.contactMessage': 'Hola, te escribo desde el directorio de El Toque de Oro.',
   'directory.activate': '¿Tienes cuenta verificada? Activa tu ficha desde Mi cuenta.',
@@ -343,12 +345,13 @@ const es = {
 
   'notif.eyebrow': 'Alertas',
   'notif.title': 'No te pierdas el precio',
-  'notif.subtitle': 'Recibe un aviso cuando cambie el precio del oro. Elige correo, push o ambos.',
+  'notif.subtitle':
+    'Recibe un aviso cuando se publique un precio nuevo. Puedes elegir aviso inmediato o un resumen diario.',
   'notif.email': 'Tu correo',
   'notif.subscribe': 'Avísame',
   'notif.instant': 'Al instante',
   'notif.daily': 'Un resumen al día',
-  'notif.off': 'No molestar',
+  'notif.off': 'Sin avisos',
   'notif.success': 'Listo. Te avisaremos en el próximo cambio.',
   'notif.error': 'No pudimos guardar tu preferencia.',
   'notif.manage': 'Gestionar en mi cuenta',
@@ -365,9 +368,9 @@ const es = {
   'faq.q4': '¿Puedo publicar mi anuncio?',
   'faq.a4': 'Sí, con una cuenta gratis. Cada persona puede tener hasta 3 anuncios activos y el contacto es directo por WhatsApp.',
   'faq.q5': '¿Venden o compran oro?',
-  'faq.a5': 'No. El mercado es un tablón entre personas: no intermediamos pagos ni envíos.',
+  'faq.a5': 'No. El mercado conecta a personas: no intermediamos pagos ni envíos.',
 
-  'footer.tagline': 'El precio del oro en Cuba, claro y al día.',
+  'footer.tagline': 'El precio del oro en Cuba, actualizado y explicado.',
   'footer.price': 'Precio',
   'footer.market': 'Mercado',
   'footer.blog': 'Blog',
@@ -375,6 +378,7 @@ const es = {
   'footer.privacy': 'Privacidad',
   'footer.terms': 'Términos',
   'footer.contact': 'Contacto',
+  'footer.alerts': 'Avisos de precio',
   'footer.rights': 'Todos los derechos reservados.',
   'footer.disclaimer':
     'Los precios son referencias del mercado informal y no constituyen asesoría financiera.',
@@ -382,10 +386,10 @@ const es = {
   'contact.eyebrow': 'Contacto',
   'contact.title': 'Hablemos.',
   'contact.lead':
-    'Dudas, sugerencias, correcciones de precios o alianzas. Escríbenos y te respondemos.',
+    'Dudas, sugerencias o correcciones sobre los precios. Escríbenos y te respondemos.',
   'contact.directTitle': 'Vías directas',
   'contact.directText':
-    'La vía más rápida es WhatsApp: +53 5470 3466. Si prefieres el correo, también escribimos a hola@eltoquedeoro.com.',
+    'La vía más rápida es WhatsApp: +53 5470 3466. Si prefieres el correo, escríbenos a hola@eltoquedeoro.com.',
   'contact.formTitle': 'Escríbenos',
   'contact.formText':
     'Cuéntanos qué necesitas. Respondemos normalmente en uno o dos días.',
@@ -395,7 +399,7 @@ const es = {
   'contact.subjectPlaceholder': 'Precio, anuncio, prensa...',
   'contact.message': 'Mensaje',
   'contact.messagePlaceholder':
-    'Escribe tu mensaje con calma. Cuanto más contexto, mejor podremos ayudarte.',
+    'Cuéntanos con detalle. Cuanto más contexto nos des, mejor podremos ayudarte.',
   'contact.send': 'Enviar mensaje',
   'contact.sending': 'Enviando...',
   'contact.success': 'Mensaje enviado. Gracias por escribirnos.',
@@ -471,10 +475,10 @@ const en = {
 
   'meta.home.title': "Today's gold price in Cuba · El Toque de Oro",
   'meta.home.description':
-    "Updated informal gold price in Cuba, price table by karat, calculator and historical chart in USD and CUP. Free, no account needed.",
+    'Reference price for gold in Cuba per gram and per karat, with the dollar rate, calculator and historical chart in USD and CUP.',
   'meta.market.title': 'Gold market in Cuba · El Toque de Oro',
   'meta.market.description':
-    'Buy and sell gold between people in Cuba. Free listings, direct WhatsApp contact, no commissions.',
+    'Buy and sell listings between people in Cuba. Post for free and contact on WhatsApp, with no middlemen.',
   'meta.blog.title': 'Blog · El Toque de Oro',
   'meta.blog.description': 'Analysis, guides and context about the gold price in Cuba.',
 
@@ -508,8 +512,8 @@ const en = {
   'common.page': 'Page',
 
   'hero.eyebrow': 'Informal gold price in Cuba',
-  'hero.title': "Gold, at today's real price.",
-  'hero.subtitle': 'Check the price per gram, karat and currency. No accounts, no hassle.',
+  'hero.title': 'The price of gold in Cuba, today.',
+  'hero.subtitle': 'Check what a gram and a karat go for in USD and CUP, with the current dollar rate.',
   'hero.ctaChart': 'See the chart',
   'hero.ctaMarket': 'Market',
   'hero.badge': 'Updated',
@@ -531,7 +535,7 @@ const en = {
   'chart.eyebrow': 'Quote',
   'chart.title': 'Price history',
   'chart.subtitle': 'Trend by karat and currency. Tap a point for details.',
-  'chart.note': 'Prices are published several times a day based on the market.',
+  'chart.note': 'Prices are updated several times a day.',
   'chart.compare': 'Compare karats',
   'chart.offline': 'Offline: showing the last saved data.',
 
@@ -546,7 +550,7 @@ const en = {
 
   'calc.eyebrow': 'Tool',
   'calc.title': 'Gold calculator',
-  'calc.subtitle': 'Work out what your grams are worth at today&rsquo;s price.',
+  'calc.subtitle': "Work out what your grams are worth at today's price.",
   'calc.grams': 'Grams',
   'calc.karat': 'Karat',
   'calc.result': 'Estimated value',
@@ -557,7 +561,7 @@ const en = {
   'calc.invalid': 'Enter a valid amount of grams.',
 
   'context.eyebrow': 'Comparison',
-  'context.title': 'Against international gold',
+  'context.title': 'Cuban gold against international gold',
   'context.subtitle':
     'We compare percentage change, not absolute prices: they are different markets.',
   'context.intl': 'International gold',
@@ -570,6 +574,7 @@ const en = {
   'blog.title': 'Latest from the blog',
   'blog.subtitle': 'Analysis, guides and context to understand the market.',
   'blog.all': 'See all posts',
+  'blog.back': 'Back to the blog',
   'blog.readMore': 'Read',
   'blog.minutes': 'min read',
   'blog.empty': 'No posts published yet.',
@@ -577,21 +582,21 @@ const en = {
   'market.eyebrow': 'Community',
   'market.bandTitle': 'Buy and sell gold between people',
   'market.bandText':
-    'Post your listing for free and get contacted directly on WhatsApp. No commissions, no middleman chat.',
+    'Post your listing for free and get contacted directly on WhatsApp. No commissions and no middlemen.',
   'market.bandCta': 'Go to the market',
-  'exchange.eyebrow': 'Coming soon',
-  'exchange.title': 'The first private gold exchange in Cuba',
+  'exchange.eyebrow': 'In preparation',
+  'exchange.title': 'A private gold exchange for Cuba',
   'exchange.lead':
-    'We are building a place where buying and selling gold is as clear as checking the price of the day: public orders, real prices and the same rules for everyone.',
+    'We are preparing a place where buying and selling gold is clear: public orders, visible prices and the same rules for everyone.',
   'exchange.point1Title': 'The market sets the price',
   'exchange.point1Text':
     'Every buy is matched with a real sell. The price comes from published orders, not from hurry or haggling.',
   'exchange.point2Title': 'Everything is on record',
   'exchange.point2Text':
-    'Weight, karat, price and counterparty. Every trade leaves a trail you can review.',
+    'Weight, karat, price and counterparty. Every trade is recorded and can be reviewed.',
   'exchange.point3Title': 'Same rules for everyone',
   'exchange.point3Text':
-    'Verification, custody and settlement with defined steps. No shortcuts, no privileges.',
+    'Verification, custody and settlement with defined steps, the same for everyone.',
   'exchange.cta': 'Notify me at launch',
   'exchange.secondary': 'See the current market',
   'exchange.note':
@@ -621,6 +626,7 @@ const en = {
   'market.filterProvince': 'Province',
   'market.filterKarat': 'Karat',
   'market.filterAll': 'All',
+  'market.filterApply': 'Filter',
   'market.kind.vendo': 'Selling',
   'market.kind.compro': 'Buying',
   'market.grams': 'Grams',
@@ -650,7 +656,7 @@ const en = {
   'market.limit': 'You can have up to 3 active listings.',
   'market.limitReached': 'You already have 3 active listings. Pause or delete one to post another.',
   'market.formTitle': 'New listing',
-  'market.formNote': 'No photos in this version. Contact happens directly on WhatsApp.',
+  'market.formNote': 'Contact happens directly on WhatsApp.',
   'market.whatsappHint': 'Include country code, for example +53 5 123 4567.',
   'market.success': 'Listing published.',
   'market.error': 'Could not publish. Check the fields.',
@@ -659,7 +665,7 @@ const en = {
     'Hi, I saw your listing for {grams} g of {karat}K gold on El Toque de Oro. Is it still available?',
   'market.pricePlaceholder': 'Total amount',
   'market.currency': 'Currency',
-  'market.notePlaceholder': 'Details: condition, chain or not, etc.',
+  'market.notePlaceholder': 'Details: condition of the piece, chain or ring, etc.',
   'market.kindHint': 'Choose whether you sell or buy.',
   'market.detail': 'Listing details',
   'market.reportTitle': 'Report listing',
@@ -673,9 +679,9 @@ const en = {
   'auth.tab.login': 'Sign in',
   'auth.tab.register': 'Create account',
   'auth.title': 'Sign in to your account',
-  'auth.subtitle': 'Your password and a code sent by email. That way nobody gets in just by knowing it.',
+  'auth.subtitle': 'Sign in with your password and a single-use code sent to your email.',
   'auth.loginTitle': 'Sign in to your account',
-  'auth.loginSubtitle': 'Your password and a code sent by email. That way nobody gets in just by knowing it.',
+  'auth.loginSubtitle': 'Sign in with your password and a single-use code sent to your email.',
   'auth.registerTitle': 'Create your account',
   'auth.registerSubtitle': 'With these details you can start posting in the marketplace.',
   'auth.emailLabel': 'Email address',
@@ -684,7 +690,7 @@ const en = {
   'auth.passwordHint': 'At least 10 characters. A phrase you remember works well.',
   'auth.showPassword': 'Show password',
   'auth.hidePassword': 'Hide password',
-  'auth.namePlaceholder': 'How you want to appear',
+  'auth.namePlaceholder': 'The name people will see',
   'auth.provinceLabel': 'Province',
   'auth.provincePlaceholder': 'Choose your province',
   'auth.loginAction': 'Sign in',
@@ -762,11 +768,11 @@ const en = {
   'auth.directoryHidden': 'The team hid your profile. Contact us if you want it reviewed.',
 
   'directory.title': 'Verified businesses',
-  'directory.subtitle': 'Jewellers, buyers and other gold businesses with a gold check. Contact them directly on WhatsApp.',
+  'directory.subtitle': 'Jewellers, buyers and other businesses verified by the team. Contact them directly on WhatsApp.',
   'directory.filterCategory': 'Category',
   'directory.filterProvince': 'Province',
   'directory.empty': 'No verified businesses have a public profile yet. If your account is verified, activate it from My account.',
-  'directory.notice': 'El Toque de Oro does not intermediate or guarantee any transaction. Verify before closing.',
+  'directory.notice': 'El Toque de Oro does not take part in or guarantee any transaction. Verify before closing.',
   'directory.contact': 'Contact on WhatsApp',
   'directory.contactMessage': 'Hello, I am writing from the El Toque de Oro directory.',
   'directory.activate': 'Have a verified account? Activate your profile from My account.',
@@ -782,12 +788,13 @@ const en = {
 
   'notif.eyebrow': 'Alerts',
   'notif.title': "Don't miss the price",
-  'notif.subtitle': 'Get an alert when the gold price changes. Choose email, push or both.',
+  'notif.subtitle':
+    'Get an alert when a new price is published. Choose an instant alert or a daily summary.',
   'notif.email': 'Your email',
   'notif.subscribe': 'Notify me',
   'notif.instant': 'Instant',
   'notif.daily': 'One daily summary',
-  'notif.off': 'Do not disturb',
+  'notif.off': 'No alerts',
   'notif.success': 'Done. We will let you know on the next change.',
   'notif.error': 'We could not save your preference.',
   'notif.manage': 'Manage in my account',
@@ -804,9 +811,9 @@ const en = {
   'faq.q4': 'Can I post my listing?',
   'faq.a4': 'Yes, with a free account. Each person can have up to 3 active listings and contact is direct on WhatsApp.',
   'faq.q5': 'Do you buy or sell gold?',
-  'faq.a5': 'No. The market is a board between people: we do not handle payments or shipping.',
+  'faq.a5': 'No. The market connects people: we do not handle payments or shipping.',
 
-  'footer.tagline': 'The gold price in Cuba, clear and up to date.',
+  'footer.tagline': 'Gold prices in Cuba, updated and explained.',
   'footer.price': 'Price',
   'footer.market': 'Market',
   'footer.blog': 'Blog',
@@ -814,6 +821,7 @@ const en = {
   'footer.privacy': 'Privacy',
   'footer.terms': 'Terms',
   'footer.contact': 'Contact',
+  'footer.alerts': 'Price alerts',
   'footer.rights': 'All rights reserved.',
   'footer.disclaimer':
     'Prices are informal-market references and do not constitute financial advice.',
@@ -821,7 +829,7 @@ const en = {
   'contact.eyebrow': 'Contact',
   'contact.title': "Let's talk.",
   'contact.lead':
-    'Questions, suggestions, price corrections or partnerships. Write to us and we will reply.',
+    'Questions, suggestions or corrections about our prices. Write to us and we will reply.',
   'contact.directTitle': 'Direct channels',
   'contact.directText':
     'The fastest way is WhatsApp: +53 5470 3466. If you prefer email, write to hola@eltoquedeoro.com.',
@@ -833,7 +841,7 @@ const en = {
   'contact.subjectPlaceholder': 'Price, listing, press...',
   'contact.message': 'Message',
   'contact.messagePlaceholder':
-    'Take your time. The more context you give us, the better we can help.',
+    'Tell us in detail. The more context you give us, the better we can help.',
   'contact.send': 'Send message',
   'contact.sending': 'Sending...',
   'contact.success': 'Message sent. Thanks for writing to us.',
