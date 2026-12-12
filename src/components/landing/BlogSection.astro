@@ -2,6 +2,7 @@
 import Icon from '../Icon.astro';
 import { t, localePath } from '../../lib/i18n.js';
 import { formatDateLong } from '../../lib/format.js';
+import { blogImageSet } from '../../lib/blog-image.js';
 
 interface Props {
   lang: 'es' | 'en';
@@ -30,7 +31,9 @@ const shown = posts.slice(0, 10);
             role="region"
             aria-label={t(lang, 'blog.title')}
           >
-            {shown.map((post) => (
+            {shown.map((post) => {
+              const image = blogImageSet(post.data.image, '(max-width: 640px) 86vw, 320px');
+              return (
               <a
                 class="card post-card strip-item"
                 href={`${localePath(lang, '/blog')}/${post.slug}`}
@@ -44,6 +47,8 @@ const shown = posts.slice(0, 10);
                   <img
                     class="post-thumb"
                     src={post.data.image}
+                    srcset={image.srcset || undefined}
+                    sizes={image.sizes || undefined}
                     alt=""
                     width="800"
                     height="800"
@@ -57,7 +62,8 @@ const shown = posts.slice(0, 10);
                   <Icon name="arrow-right" size={15} anim="bounce" />
                 </span>
               </a>
-            ))}
+              );
+            })}
           </div>
           <div class="strip-controls">
             <a class="btn btn-ghost btn-sm strip-all" href={localePath(lang, '/blog')}>

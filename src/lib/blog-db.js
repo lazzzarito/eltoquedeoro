@@ -1,5 +1,5 @@
 import { q } from './db/index.js';
-import { nowIso } from './time.js';
+import { nowIso, havanaWallClockToMs } from './time.js';
 
 const LANGS = new Set(['es', 'en']);
 const STATUSES = new Set(['published', 'draft']);
@@ -243,6 +243,12 @@ export function validatePostInput(input = {}) {
     ? input.tags.map((tag) => String(tag || '').trim().slice(0, 40)).filter(Boolean).slice(0, 10)
     : [];
   let publishedAt = input.publishedAt ? new Date(input.publishedAt) : new Date();
+  const wall = String(input.publishedAt || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/.test(wall)) {
+    // El editor envía hora de pared de La Habana, no la zona del navegador.
+    const ms = havanaWallClockToMs(wall);
+    if (Number.isFinite(ms)) publishedAt = new Date(ms);
+  }
   if (!Number.isFinite(publishedAt.getTime())) publishedAt = new Date();
 
   const fields = [];

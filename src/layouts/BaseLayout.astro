@@ -43,10 +43,19 @@ const {
 
 const user = Astro.locals.user;
 const canonicalPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const canonical = new URL(canonicalPath, config.siteUrl).href;
+const pageParam = Number.parseInt(Astro.url.searchParams.get('page') || '', 10);
+const pageRegex = /^\/(en\/)?(blog|mercado)$/;
+const canonicalUrl = new URL(canonicalPath, config.siteUrl);
+// Las páginas 2+ del blog y del mercado se indexan con su propia URL; los
+// filtros de búsqueda siguen apuntando a la vista base para evitar duplicados.
+if (pageRegex.test(canonicalPath) && Number.isFinite(pageParam) && pageParam > 1) {
+  canonicalUrl.searchParams.set('page', String(pageParam));
+}
+const canonical = canonicalUrl.href;
 const alt = altHref || alternatePath(lang, canonicalPath);
-const esHref = lang === 'es' ? canonicalPath : alt;
-const enHref = lang === 'en' ? canonicalPath : alt;
+const pageSuffix = pageRegex.test(canonicalPath) && Number.isFinite(pageParam) && pageParam > 1 ? `?page=${pageParam}` : '';
+const esHref = `${lang === 'es' ? canonicalPath : alt}${pageSuffix}`;
+const enHref = `${lang === 'en' ? canonicalPath : alt}${pageSuffix}`;
 const ogImage = new URL(image, config.siteUrl).href;
 const manifest = admin ? '/admin/manifest.webmanifest' : '/manifest.webmanifest';
 const sw = admin ? '/admin/sw.js' : '/sw.js';

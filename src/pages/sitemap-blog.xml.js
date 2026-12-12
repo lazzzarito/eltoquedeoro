@@ -24,13 +24,15 @@ function urlEntry(loc, alternates = []) {
 
 export async function GET() {
   const [esPosts, enPosts] = await Promise.all([getPosts('es'), getPosts('en')]);
+  const esSlugs = new Set(esPosts.map((post) => post.slug));
+  const enSlugs = new Set(enPosts.map((post) => post.slug));
   const urls = [];
 
   for (const post of esPosts) {
     const esUrl = `${config.siteUrl}/blog/${post.slug}`;
-    const enSlug = post.source === 'content' ? translationSlug('es', post.slug) : null;
+    const enSlug = translationSlug('es', post.slug);
     const alternates = [{ lang: 'es', href: esUrl }];
-    if (enSlug) {
+    if (enSlug && enSlugs.has(enSlug)) {
       alternates.push(
         { lang: 'en', href: `${config.siteUrl}/en/blog/${enSlug}` },
         { lang: 'x-default', href: esUrl },
@@ -41,9 +43,9 @@ export async function GET() {
 
   for (const post of enPosts) {
     const enUrl = `${config.siteUrl}/en/blog/${post.slug}`;
-    const esSlug = post.source === 'content' ? translationSlug('en', post.slug) : null;
+    const esSlug = translationSlug('en', post.slug);
     const alternates = [{ lang: 'en', href: enUrl }];
-    if (esSlug) {
+    if (esSlug && esSlugs.has(esSlug)) {
       const esUrl = `${config.siteUrl}/blog/${esSlug}`;
       alternates.push(
         { lang: 'es', href: esUrl },

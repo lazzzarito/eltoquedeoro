@@ -96,6 +96,18 @@ async function runSqliteMigrations(db) {
   // que se crea después de las migraciones.
   db.exec('CREATE INDEX IF NOT EXISTS idx_users_verified ON users(verified)');
 
+  // Un único administrador en toda la base. El índice parcial impide que una
+  // segunda cuenta pueda quedar con rol 'admin' aunque se intente por SQL.
+  // Si una base antigua ya tuviera más de uno, el alta de administrador lo
+  // corrige; aquí no se bloquea el arranque por eso.
+  try {
+    db.exec(
+      "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_single_admin ON users(role) WHERE role = 'admin'",
+    );
+  } catch {
+    /* base antigua con más de un administrador */
+  }
+
   for (const fix of CONTENT_FIXES) {
     const { sql, params } = contentFixStatement(fix);
     db.prepare(sql).run(...params);

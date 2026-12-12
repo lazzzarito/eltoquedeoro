@@ -21,7 +21,8 @@
     "node": ">=22.13"
   },
   "overrides": {
-    "undici": "^8.14.1"
+    "undici": "^8.14.1",
+    "css-what": "^8.1.0"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",

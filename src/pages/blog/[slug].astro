@@ -17,8 +17,9 @@ const slug = Astro.params.slug;
 const post = await getPost(lang, slug);
 if (!post) return blogNotFound(lang);
 
-const counterpartSlug = post.source === 'content' ? translationSlug('es', post.slug) : null;
-const altHref = counterpartSlug ? `/en/blog/${counterpartSlug}` : '/en/blog';
+const counterpartSlug = translationSlug('es', post.slug);
+const counterpart = counterpartSlug ? await getPost('en', counterpartSlug) : null;
+const altHref = counterpart ? `/en/blog/${counterpart.slug}` : '/en/blog';
 const canonical = `${config.siteUrl}/blog/${post.slug}`;
 const ogImage = post.data.image ? `${config.siteUrl}${post.data.image}` : `${config.siteUrl}/og-home.jpg`;
 const hero = blogImageSet(post.data.image, '(max-width: 900px) 100vw, 900px');
@@ -43,7 +44,7 @@ const jsonLd = {
   lang={lang}
   jsonLd={jsonLd}
   altHref={altHref}
-  alternateEquivalent={Boolean(counterpartSlug)}
+  alternateEquivalent={Boolean(counterpart)}
   ogType="article"
 >
   <article class="section">

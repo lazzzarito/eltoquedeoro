@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { formatUsd, formatCup } from '../lib/format.js';
-import { formatHavanaWall, formatHavanaDay } from '../lib/time.js';
+import { formatHavanaWall, formatHavanaDay, havanaWallClock } from '../lib/time.js';
 import {
   ACCOUNT_CATEGORIES,
   accountCategoryLabel,
@@ -15,6 +15,7 @@ interface Props {
   users: any[];
   posts: any[];
   latest: any;
+  user: any;
   stats: {
     published: number;
     scheduled: number;
@@ -24,7 +25,7 @@ interface Props {
     posts: number;
   };
 }
-const { prices, listings, reports, users, posts, latest, stats } = Astro.props;
+const { prices, listings, reports, users, posts, latest, user, stats } = Astro.props;
 const base24 = Number(latest?.prices?.['24']) || 0;
 const cupRate = Number(latest?.rate) || 0;
 const karats = [24, 22, 18, 14, 12, 10, 9, 8];
@@ -34,421 +35,824 @@ const initial = Object.fromEntries(
     latest?.prices?.[String(karat)] ?? (base24 ? base24 * (karat / 24) : ''),
   ]),
 );
+const adminEmail = user?.email || 'Administración';
+const latestListings = listings.slice(0, 6);
+const latestPosts = posts.slice(0, 5);
+
 function listingPrice(listing: any) {
   return listing.currency === 'USD'
     ? `${formatUsd(listing.price, 'es')} USD`
     : `${formatCup(listing.price, 'es')} CUP`;
 }
+
+const tabs = [
+  { id: 'resumen', label: 'Resumen', icon: 'chart', count: null },
+  { id: 'precio', label: 'Publicar precio', icon: 'coin', count: null },
+  { id: 'historial', label: 'Historial', icon: 'list', count: prices.length },
+  { id: 'anuncios', label: 'Anuncios', icon: 'users', count: stats.activeListings },
+  { id: 'cuentas', label: 'Cuentas', icon: 'verified', count: stats.verifiedUsers },
+  { id: 'blog', label: 'Blog', icon: 'book', count: stats.posts },
+  { id: 'reportes', label: 'Reportes', icon: 'flag', count: stats.openReports },
+];
 ---
 
-<div class="container admin-wrap">
-  <aside class="admin-side" aria-label="Secciones de administración">
-    <a href="#generador" class="is-active">Generador</a>
-    <a href="#historial">Historial</a>
-    <a href="#anuncios">Anuncios</a>
-    <a href="#usuarios">Cuentas</a>
-    <a href="#blog">Blog</a>
-    <a href="#reportes">Reportes</a>
-    <a href="/admin/manifest.webmanifest">PWA admin</a>
-  </aside>
-
-  <div class="admin-main">
-    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Panel de administración</h1>
-    <div class="admin-stats">
-      <div class="card admin-stat">
-        <span class="small muted">Publicados</span>
-        <strong class="num">{stats.published}</strong>
-      </div>
-      <div class="card admin-stat">
-        <span class="small muted">Programados</span>
-        <strong class="num">{stats.scheduled}</strong>
-      </div>
-      <div class="card admin-stat">
-        <span class="small muted">Anuncios activos</span>
-        <strong class="num">{stats.activeListings}</strong>
-      </div>
-      <div class="card admin-stat">
-        <span class="small muted">Reportes abiertos</span>
-        <strong class="num">{stats.openReports}</strong>
-      </div>
-      <div class="card admin-stat">
-        <span class="small muted">Cuentas verificadas</span>
-        <strong class="num">{stats.verifiedUsers}</strong>
-      </div>
-      <div class="card admin-stat">
-        <span class="small muted">Artículos</span>
-        <strong class="num">{stats.posts}</strong>
-      </div>
+<div class="adm-shell">
+  <header class="adm-head">
+    <div class="adm-head-copy">
+      <p class="adm-eyebrow">
+        <Icon name="shield" size={14} />
+        Panel privado
+      </p>
+      <h1>Administración</h1>
+      <p class="muted small">
+        Precios, mercado, cuentas y blog de El Toque de Oro. Solo para la cuenta
+        <strong>{adminEmail}</strong>.
+      </p>
     </div>
+    <div class="adm-head-actions">
+      <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">
+        <Icon name="external" size={15} />
+        Ver sitio
+      </a>
+      <form method="post" action="/api/auth/logout?next=/">
+        <button class="btn btn-soft btn-sm" type="submit">
+          <Icon name="logout" size={15} />
+          Cerrar sesión
+        </button>
+      </form>
+    </div>
+  </header>
 
-    <section class="card admin-panel" id="generador">
-      <div class="admin-panel-head">
-        <div>
-          <h2>Nuevo precio</h2>
-          <p class="small muted">El precio base es el gramo de 24K en USD. Los demás quilates se calculan. El cambio USD→CUP se usa para mostrar la tabla en CUP.</p>
-        </div>
-        <span class="pill">
+  <div class="adm-layout">
+    <aside class="adm-side card">
+      <nav class="adm-nav" role="tablist" aria-label="Secciones de administración" aria-orientation="vertical">
+        {
+          tabs.map((tab) => (
+            <button
+              class="adm-tab"
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              aria-controls={`panel-${tab.id}`}
+              aria-selected={tab.id === 'resumen' ? 'true' : 'false'}
+              tabindex={tab.id === 'resumen' ? '0' : '-1'}
+              data-admin-tab={tab.id}
+            >
+              <span class="adm-tab-icon">
+                <Icon name={tab.icon} size={17} />
+              </span>
+              <span class="adm-tab-label">{tab.label}</span>
+              {tab.count !== null && <span class="adm-tab-count">{tab.count}</span>}
+            </button>
+          ))
+        }
+      </nav>
+      <div class="adm-side-foot">
+        <span class="adm-live">
           <span class="dot-live" aria-hidden="true"></span>
-          {latest
-            ? `Último: ${formatUsd(latest.prices?.['24'], 'es')} USD/g · ${formatUsd(latest.rate, 'es')} CUP/USD`
-            : 'Sin precios'}
+          Sesión de administrador
         </span>
+        <span class="small muted adm-email" title={adminEmail}>{adminEmail}</span>
       </div>
+    </aside>
 
-      <form id="price-form" class="form-grid" novalidate>
-        <div class="mode-row">
-          <label class="field">
-            <span>Momento del precio (La Habana)</span>
-            <input class="input" type="datetime-local" name="effectiveAt" required />
-          </label>
-          <label class="field">
-            <span>Gramo 24K (USD)</span>
-            <input class="input" type="number" name="base24" min="0.01" step="0.01" value={base24 || ''} required data-rate />
-          </label>
-          <label class="field">
-            <span>Cambio USD → CUP</span>
-            <input class="input" type="number" name="rate" min="0.01" step="0.01" value={cupRate || ''} required />
-          </label>
+    <div class="adm-panels">
+      <!-- RESUMEN -->
+      <section class="adm-panel" id="panel-resumen" role="tabpanel" aria-labelledby="tab-resumen" tabindex="0">
+        <div class="adm-kpis">
+          <article class="card adm-kpi">
+            <span class="adm-kpi-icon"><Icon name="coin" size={18} /></span>
+            <span class="small muted">Gramo 24K</span>
+            <strong class="num">{latest ? `${formatUsd(latest.prices?.['24'], 'es')} USD` : 'Sin datos'}</strong>
+            <span class="small muted">{latest ? formatHavanaWall(latest.effective_at, 'es') : 'Publica el primer precio'}</span>
+          </article>
+          <article class="card adm-kpi">
+            <span class="adm-kpi-icon"><Icon name="refresh" size={18} /></span>
+            <span class="small muted">Cambio USD → CUP</span>
+            <strong class="num">{latest ? formatCup(latest.rate, 'es') : 'Sin datos'}</strong>
+            <span class="small muted">{stats.published} precios publicados</span>
+          </article>
+          <article class="card adm-kpi">
+            <span class="adm-kpi-icon"><Icon name="users" size={18} /></span>
+            <span class="small muted">Anuncios activos</span>
+            <strong class="num">{stats.activeListings}</strong>
+            <span class="small muted">{listings.filter((l) => l.featured).length} destacados</span>
+          </article>
+          <article class="card adm-kpi">
+            <span class="adm-kpi-icon"><Icon name="verified" size={18} /></span>
+            <span class="small muted">Cuentas verificadas</span>
+            <strong class="num">{stats.verifiedUsers}</strong>
+            <span class="small muted">de {users.length} cuentas</span>
+          </article>
+          <article class="card adm-kpi">
+            <span class="adm-kpi-icon"><Icon name="book" size={18} /></span>
+            <span class="small muted">Artículos del blog</span>
+            <strong class="num">{stats.posts}</strong>
+            <span class="small muted">ES y EN</span>
+          </article>
+          <article class:list={['card', 'adm-kpi', stats.openReports ? 'adm-kpi--alert' : '']}>
+            <span class="adm-kpi-icon"><Icon name="flag" size={18} /></span>
+            <span class="small muted">Reportes abiertos</span>
+            <strong class="num">{stats.openReports}</strong>
+            <span class="small muted">{stats.openReports ? 'Requieren revisión' : 'Todo en orden'}</span>
+          </article>
         </div>
 
-        <div class="admin-karats">
-          {karats.map((karat) => (
-            <label class="field">
-              <span>{karat}K (USD/g)</span>
-              <input
-                class="input"
-                type="number"
-                name={`karat-${karat}`}
-                min="0"
-                step="0.01"
-                value={initial[karat]}
-                data-karat={karat}
-              />
-            </label>
-          ))}
+        <div class="adm-grid-2">
+          <section class="card adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h2>Último precio</h2>
+                <p class="small muted">Referencia activa del sitio.</p>
+              </div>
+              <span class="pill">
+                <span class="dot-live" aria-hidden="true"></span>
+                {latest ? 'Publicado' : 'Pendiente'}
+              </span>
+            </div>
+            {
+              latest ? (
+                <div class="adm-price-hero">
+                  <div>
+                    <span class="small muted">24K · USD/g</span>
+                    <strong class="num">{formatUsd(latest.prices?.['24'], 'es')}</strong>
+                  </div>
+                  <div>
+                    <span class="small muted">Cambio</span>
+                    <strong class="num">{formatCup(latest.rate, 'es')} CUP</strong>
+                  </div>
+                  <div class="adm-price-note">
+                    <span class="small muted">{formatHavanaWall(latest.effective_at, 'es')}</span>
+                    <p class="small muted">{latest.note || 'Sin nota interna'}</p>
+                  </div>
+                </div>
+              ) : (
+                <div class="empty-state">
+                  <Icon name="coin" />
+                  <p>Todavía no hay precios publicados.</p>
+                </div>
+              )
+            }
+            <div class="adm-quick">
+              <button class="btn btn-primary btn-sm" type="button" data-goto="precio">
+                <Icon name="plus" size={15} />
+                Publicar precio
+              </button>
+              <button class="btn btn-ghost btn-sm" type="button" data-goto="historial">
+                <Icon name="list" size={15} />
+                Ver historial
+              </button>
+            </div>
+          </section>
+
+          <section class="card adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h2>Actividad reciente</h2>
+                <p class="small muted">Últimos anuncios y artículos.</p>
+              </div>
+            </div>
+            <ul class="adm-feed">
+              {
+                latestListings.map((listing) => (
+                  <li>
+                    <span class:list={['adm-feed-dot', listing.featured ? 'is-gold' : '']}></span>
+                    <div>
+                      <strong>{listing.kind === 'vendo' ? 'Vende' : 'Compra'} · {listing.grams} g · {listing.kilates}K</strong>
+                      <span class="small muted">{provinceLabel(listing.province, 'es')} · {formatHavanaDay(listing.created_at, 'es')}</span>
+                    </div>
+                  </li>
+                ))
+              }
+              {
+                latestPosts.slice(0, 3).map((post) => (
+                  <li>
+                    <span class="adm-feed-dot"></span>
+                    <div>
+                      <strong>{post.data.title}</strong>
+                      <span class="small muted">{post.data.lang.toUpperCase()} · {formatHavanaDay(post.data.date, 'es')}</span>
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
         </div>
 
-        <label class="field">
-          <span>Nota interna (opcional)</span>
-          <input class="input" type="text" name="note" maxlength="500" placeholder="Ej.: ajuste de la tarde" />
-        </label>
+        <div class="adm-grid-3">
+          <button class="card adm-action" type="button" data-goto="anuncios">
+            <Icon name="users" size={20} />
+            <span><strong>Revisar anuncios</strong><small>{stats.activeListings} activos</small></span>
+            <Icon name="arrow-right" size={15} />
+          </button>
+          <button class="card adm-action" type="button" data-goto="cuentas">
+            <Icon name="verified" size={20} />
+            <span><strong>Gestionar sellos</strong><small>{stats.verifiedUsers} verificadas</small></span>
+            <Icon name="arrow-right" size={15} />
+          </button>
+          <button class="card adm-action" type="button" data-goto="blog">
+            <Icon name="edit" size={20} />
+            <span><strong>Escribir artículo</strong><small>{stats.posts} publicados</small></span>
+            <Icon name="arrow-right" size={15} />
+          </button>
+        </div>
+      </section>
 
-        <div class="mode-row">
-          <label class="field">
-            <span>Programar para (opcional)</span>
-            <input class="input" type="datetime-local" name="scheduledFor" />
-          </label>
-          <div class="field">
-            <span>Acción</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <!-- PUBLICAR PRECIO -->
+      <section class="adm-panel" id="panel-precio" role="tabpanel" aria-labelledby="tab-precio" tabindex="0" hidden>
+        <section class="card adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Nuevo precio</h2>
+              <p class="small muted">
+                El precio base es el gramo de 24K en USD. Los demás quilates se calculan
+                y el cambio USD→CUP alimenta la tabla en CUP.
+              </p>
+            </div>
+            <span class="pill">
+              <span class="dot-live" aria-hidden="true"></span>
+              {latest
+                ? `Último: ${formatUsd(latest.prices?.['24'], 'es')} USD/g · ${formatCup(latest.rate, 'es')} CUP/USD`
+                : 'Sin precios'}
+            </span>
+          </div>
+
+          <form id="price-form" class="adm-form" novalidate>
+            <div class="adm-form-row adm-form-row--3">
+              <label class="field">
+                <span>Momento del precio (La Habana)</span>
+                <input class="input" type="datetime-local" name="effectiveAt" required />
+              </label>
+              <label class="field">
+                <span>Gramo 24K (USD)</span>
+                <input class="input" type="number" name="base24" min="0.01" step="0.01" value={base24 || ''} required data-rate />
+              </label>
+              <label class="field">
+                <span>Cambio USD → CUP</span>
+                <input class="input" type="number" name="rate" min="0.01" step="0.01" value={cupRate || ''} required />
+              </label>
+            </div>
+
+            <div class="adm-karats">
+              {karats.map((karat) => (
+                <label class="field">
+                  <span>{karat}K (USD/g)</span>
+                  <input
+                    class="input"
+                    type="number"
+                    name={`karat-${karat}`}
+                    min="0"
+                    step="0.01"
+                    value={initial[karat]}
+                    data-karat={karat}
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div class="adm-form-row adm-form-row--2">
+              <label class="field">
+                <span>Nota interna (opcional)</span>
+                <input class="input" type="text" name="note" maxlength="500" placeholder="Ej.: ajuste de la tarde" />
+              </label>
+              <label class="field">
+                <span>Programar para (opcional)</span>
+                <input class="input" type="datetime-local" name="scheduledFor" />
+              </label>
+            </div>
+
+            <p class="auth-error" data-price-error role="alert"></p>
+
+            <div class="adm-form-actions">
               <button class="btn btn-primary" type="submit" data-action="now">
-                <Icon name="send" anim="float" />
+                <Icon name="send" anim="float" size={16} />
                 Publicar ahora
               </button>
               <button class="btn btn-soft" type="submit" data-action="schedule">
-                <Icon name="clock" />
+                <Icon name="clock" size={16} />
                 Programar
               </button>
               <button class="btn btn-ghost" type="submit" data-action="draft">
-                <Icon name="pause" />
-                Borrador
+                <Icon name="pause" size={16} />
+                Guardar borrador
+              </button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <!-- HISTORIAL -->
+      <section class="adm-panel" id="panel-historial" role="tabpanel" aria-labelledby="tab-historial" tabindex="0" hidden>
+        <section class="card adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Historial de precios</h2>
+              <p class="small muted">Publicaciones, programaciones y borradores.</p>
+            </div>
+            <span class="pill">{prices.length} registros</span>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Momento</th>
+                  <th>24K</th>
+                  <th>Cambio</th>
+                  <th>Estado</th>
+                  <th>Nota</th>
+                  <th class="adm-col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  prices.map((price) => (
+                    <tr>
+                      <td data-label="Momento">
+                        <strong>{formatHavanaWall(price.effective_at, 'es')}</strong>
+                      </td>
+                      <td data-label="24K" class="num">{formatUsd(price.prices?.['24'], 'es')} USD</td>
+                      <td data-label="Cambio" class="num">{formatCup(price.rate, 'es')} CUP</td>
+                      <td data-label="Estado">
+                        <span class:list={['status-badge', `status-${price.status}`]}>{price.status}</span>
+                      </td>
+                      <td data-label="Nota" class="small muted">{price.note || '—'}</td>
+                      <td data-label="Acciones">
+                        <div class="adm-row-actions">
+                          {
+                            price.status !== 'published' && (
+                              <button class="btn btn-ghost btn-sm" type="button" data-price-publish={price.id} title="Publicar">
+                                <Icon name="play" size={14} />
+                                Publicar
+                              </button>
+                            )
+                          }
+                          <button class="btn btn-ghost btn-sm adm-danger" type="button" data-price-delete={price.id} title="Eliminar">
+                            <Icon name="trash" size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ANUNCIOS -->
+      <section class="adm-panel" id="panel-anuncios" role="tabpanel" aria-labelledby="tab-anuncios" tabindex="0" hidden>
+        <section class="card adm-card" data-listings-panel>
+          <div class="adm-card-head">
+            <div>
+              <h2>Anuncios del mercado</h2>
+              <p class="small muted">Destaca, retira o revisa los anuncios publicados.</p>
+            </div>
+            <span class="pill">{listings.length} visibles</span>
+          </div>
+
+          <div class="adm-filters">
+            <label class="field adm-search">
+              <span class="sr-only">Buscar anuncios</span>
+              <span class="adm-input-icon"><Icon name="search" size={16} /></span>
+              <input class="input" type="search" placeholder="Buscar por nombre, provincia o texto" data-listing-search />
+            </label>
+            <label class="field">
+              <span class="sr-only">Estado</span>
+              <select class="select" data-listing-status>
+                <option value="">Todos los estados</option>
+                <option value="active">Activos</option>
+                <option value="removed">Retirados</option>
+                <option value="expired">Vencidos</option>
+                <option value="paused">Pausados</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="sr-only">Tipo</span>
+              <select class="select" data-listing-kind>
+                <option value="">Vende y compra</option>
+                <option value="vendo">Vende</option>
+                <option value="compro">Compra</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Anuncio</th>
+                  <th>Cuenta</th>
+                  <th>Precio</th>
+                  <th>Estado</th>
+                  <th class="adm-col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  listings.map((listing) => (
+                    <tr
+                      data-listing-row
+                      data-status={listing.status}
+                      data-kind={listing.kind}
+                      data-search={`${listing.user_name || ''} ${listing.province || ''} ${provinceLabel(listing.province, 'es')} ${listing.description || ''} ${listing.grams} ${listing.kilates}`.toLowerCase()}
+                    >
+                      <td data-label="Anuncio">
+                        <strong>
+                          {listing.kind === 'vendo' ? 'Vende' : 'Compra'} · {listing.grams} g · {listing.kilates}K
+                          {listing.featured && <Icon name="star" size={13} class="gold-text" />}
+                        </strong>
+                        <div class="small muted">{provinceLabel(listing.province, 'es')} · {formatHavanaDay(listing.created_at, 'es')}</div>
+                        <div class="small muted adm-clamp">{listing.description}</div>
+                      </td>
+                      <td data-label="Cuenta">
+                        <strong>{listing.user_name || 'Sin nombre'}</strong>
+                        {listing.user_verified ? <Icon name="verified" size={13} class="gold-text" /> : null}
+                      </td>
+                      <td data-label="Precio" class="num">{listingPrice(listing)}</td>
+                      <td data-label="Estado">
+                        <span class:list={['status-badge', `status-${listing.status}`]}>{listing.status}</span>
+                        {listing.featured && <span class="status-badge status-scheduled">destacado</span>}
+                      </td>
+                      <td data-label="Acciones">
+                        <div class="adm-row-actions">
+                          <button
+                            class="btn btn-ghost btn-sm"
+                            type="button"
+                            data-admin-listing={listing.id}
+                            data-status="featured"
+                            data-featured={listing.featured ? '1' : '0'}
+                          >
+                            <Icon name="star" size={14} />
+                            {listing.featured ? 'Quitar' : 'Destacar'}
+                          </button>
+                          {
+                            listing.status === 'removed' ? (
+                              <button class="btn btn-ghost btn-sm" type="button" data-admin-listing={listing.id} data-status="active">
+                                <Icon name="play" size={14} />
+                                Restaurar
+                              </button>
+                            ) : (
+                              <button class="btn btn-ghost btn-sm adm-danger" type="button" data-admin-listing={listing.id} data-status="removed">
+                                <Icon name="trash" size={14} />
+                                Retirar
+                              </button>
+                            )
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="empty-state" data-listing-empty hidden>
+            <Icon name="search" />
+            <p>No hay anuncios que coincidan con el filtro.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- CUENTAS -->
+      <section class="adm-panel" id="panel-cuentas" role="tabpanel" aria-labelledby="tab-cuentas" tabindex="0" hidden>
+        <section class="card adm-card" data-users-panel>
+          <div class="adm-card-head">
+            <div>
+              <h2>Cuentas y verificación</h2>
+              <p class="small muted">
+                El sello dorado se activa a mano. La verificación vence sola y se puede
+                renovar. Los administradores no se verifican como cuentas del mercado.
+              </p>
+            </div>
+            <span class="pill">{users.length} cuentas</span>
+          </div>
+
+          <div class="adm-filters">
+            <label class="field adm-search">
+              <span class="sr-only">Buscar cuentas</span>
+              <span class="adm-input-icon"><Icon name="search" size={16} /></span>
+              <input class="input" type="search" placeholder="Buscar por nombre, correo o provincia" data-user-search />
+            </label>
+            <label class="field">
+              <span class="sr-only">Verificación</span>
+              <select class="select" data-user-filter>
+                <option value="">Todas las cuentas</option>
+                <option value="verified">Verificadas</option>
+                <option value="pending">Sin verificar</option>
+                <option value="admin">Administradores</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Cuenta</th>
+                  <th>Contacto</th>
+                  <th>Anuncios</th>
+                  <th>Verificación</th>
+                  <th class="adm-col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  users.map((account) => (
+                    <tr
+                      data-user-row={account.id}
+                      data-verified={account.verified ? '1' : '0'}
+                      data-role={account.role}
+                      data-search={`${account.name || ''} ${account.email} ${account.province || ''} ${provinceLabel(account.province, 'es')}`.toLowerCase()}
+                    >
+                      <td data-label="Cuenta">
+                        <strong>
+                          {account.name || 'Sin nombre'}
+                          {account.verified ? <Icon name="verified" size={15} class="gold-text" /> : null}
+                          {account.role === 'admin' && <span class="pill">Admin</span>}
+                        </strong>
+                        <div class="small muted">{account.email}</div>
+                      </td>
+                      <td data-label="Contacto">
+                        <div class="small">{account.whatsapp || 'Sin WhatsApp'}</div>
+                        <div class="small muted">{account.province ? provinceLabel(account.province, 'es') : 'Sin provincia'}</div>
+                      </td>
+                      <td data-label="Anuncios" class="num">{account.listing_count}</td>
+                      <td data-label="Verificación">
+                        <div class="small">
+                          {account.verified
+                            ? `Verificada${account.verified_until ? ` hasta ${formatHavanaDay(account.verified_until, 'es')}` : ''}`
+                            : 'Sin verificar'}
+                        </div>
+                        <div class="small muted">
+                          {account.account_category ? accountCategoryLabel(account.account_category, 'es') : 'Sin categoría'}
+                        </div>
+                      </td>
+                      <td data-label="Acciones">
+                        {
+                          account.role !== 'admin' ? (
+                            <div class="adm-user-actions">
+                              <select class="select select-sm" data-user-category={account.id} aria-label="Categoría de la cuenta">
+                                <option value="">Sin categoría</option>
+                                {ACCOUNT_CATEGORIES.map((category) => (
+                                  <option value={category} selected={account.account_category === category}>
+                                    {accountCategoryLabel(category, 'es')}
+                                  </option>
+                                ))}
+                              </select>
+                              <select class="select select-sm" data-user-months={account.id} aria-label="Duración de la verificación">
+                                <option value="12">12 meses</option>
+                                <option value="6">6 meses</option>
+                                <option value="3">3 meses</option>
+                                <option value="1">1 mes</option>
+                              </select>
+                              <button
+                                class="btn btn-sm"
+                                class:list={[account.verified ? 'btn-ghost' : 'btn-primary']}
+                                type="button"
+                                data-user-verify={account.id}
+                                data-verified={account.verified ? '1' : '0'}
+                              >
+                                <Icon name={account.verified ? 'x' : 'verified'} size={14} />
+                                {account.verified ? 'Quitar sello' : 'Verificar'}
+                              </button>
+                            </div>
+                          ) : (
+                            <span class="small muted">Cuenta protegida</span>
+                          )
+                        }
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="empty-state" data-user-empty hidden>
+            <Icon name="search" />
+            <p>No hay cuentas que coincidan con el filtro.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- BLOG -->
+      <section class="adm-panel" id="panel-blog" role="tabpanel" aria-labelledby="tab-blog" tabindex="0" hidden>
+        <section class="card adm-card" data-blog-panel>
+          <div class="adm-card-head">
+            <div>
+              <h2>Artículos del blog</h2>
+              <p class="small muted">
+                Texto en Markdown sencillo. Las imágenes se separan por líneas o comas
+                (rutas locales como /blog/joyas-01.webp o URLs completas).
+              </p>
+            </div>
+            <div class="adm-head-actions">
+              <span class="pill">{posts.length} artículos</span>
+              <button class="btn btn-primary btn-sm" type="button" data-post-new>
+                <Icon name="plus" size={15} />
+                Nuevo artículo
               </button>
             </div>
           </div>
-        </div>
 
-        <p class="auth-error" data-price-error role="alert"></p>
-      </form>
-    </section>
+          <div class="adm-filters">
+            <label class="field adm-search">
+              <span class="sr-only">Buscar artículos</span>
+              <span class="adm-input-icon"><Icon name="search" size={16} /></span>
+              <input class="input" type="search" placeholder="Buscar por título o ruta" data-post-search />
+            </label>
+            <label class="field">
+              <span class="sr-only">Idioma</span>
+              <select class="select" data-post-lang>
+                <option value="">Todos los idiomas</option>
+                <option value="es">Español</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
 
-    <section class="card admin-panel" id="historial">
-      <div class="admin-panel-head">
-        <h2>Historial de precios</h2>
-        <span class="pill">{prices.length}</span>
-      </div>
-      <div class="admin-list">
-        {
-          prices.map((price) => (
-            <div class="admin-row">
-              <div>
-                <strong class="num">
-                  {formatUsd(price.prices?.['24'], 'es')} USD/g
-                  <span class="small muted">· {formatUsd(price.rate, 'es')} CUP/USD</span>
-                </strong>
-                <div class="small muted">
-                  {formatHavanaWall(price.effective_at, 'es')} · {price.note || 'Sin nota'}
-                </div>
-              </div>
-              <div class="table-actions">
-                <span class:list={['status-badge', `status-${price.status}`]}>{price.status}</span>
+          <form id="post-form" class="adm-editor" novalidate hidden>
+            <div class="adm-editor-head">
+              <h3 data-post-editor-title>Nuevo artículo</h3>
+              <button class="btn btn-icon btn-ghost btn-sm" type="button" data-post-cancel aria-label="Cerrar editor">
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+            <input type="hidden" name="id" value="" />
+            <div class="adm-form-row adm-form-row--3">
+              <label class="field">
+                <span>Título</span>
+                <input class="input" name="title" maxlength="200" required />
+              </label>
+              <label class="field">
+                <span>Idioma</span>
+                <select class="select" name="lang">
+                  <option value="es">Español</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Estado</span>
+                <select class="select" name="status">
+                  <option value="published">Publicado</option>
+                  <option value="draft">Borrador</option>
+                </select>
+              </label>
+            </div>
+            <div class="adm-form-row adm-form-row--2">
+              <label class="field">
+                <span>Ruta (opcional)</span>
+                <input class="input" name="slug" maxlength="120" placeholder="se-genera-del-titulo" />
+              </label>
+              <label class="field">
+                <span>Fecha de publicación</span>
+                <input class="input" type="datetime-local" name="publishedAt" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Resumen</span>
+              <textarea class="textarea" name="description" rows="2" maxlength="500" required></textarea>
+            </label>
+            <label class="field">
+              <span>Imágenes (una por línea)</span>
+              <textarea class="textarea" name="images" rows="2" placeholder="/blog/joyas-01.webp"></textarea>
+            </label>
+            <label class="field">
+              <span>Texto (Markdown)</span>
+              <textarea class="textarea" name="body" rows="14" required></textarea>
+            </label>
+            <p class="auth-error" data-post-error role="alert"></p>
+            <div class="adm-form-actions">
+              <button class="btn btn-primary" type="submit">
+                <Icon name="edit" anim="pulse" size={16} />
+                <span data-post-submit>Publicar artículo</span>
+              </button>
+              <button class="btn btn-ghost" type="button" data-post-cancel>
+                <Icon name="x" size={16} />
+                Cancelar
+              </button>
+            </div>
+          </form>
+
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Artículo</th>
+                  <th>Idioma</th>
+                  <th>Estado</th>
+                  <th>Fecha</th>
+                  <th class="adm-col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
                 {
-                  price.status !== 'published' && (
-                    <button class="btn btn-ghost btn-sm" type="button" data-price-publish={price.id}>
-                      <Icon name="play" size={14} />
-                      Publicar
-                    </button>
-                  )
+                  posts.map((post) => (
+                    <tr
+                      data-post-row
+                      data-lang={post.data.lang}
+                      data-search={`${post.data.title} ${post.slug}`.toLowerCase()}
+                    >
+                      <td data-label="Artículo">
+                        <strong>{post.data.title}</strong>
+                        <div class="small muted">/{post.data.lang === 'en' ? 'en/' : ''}blog/{post.slug}</div>
+                      </td>
+                      <td data-label="Idioma"><span class="pill">{post.data.lang.toUpperCase()}</span></td>
+                      <td data-label="Estado">
+                        <span class:list={['status-badge', `status-${post.status}`]}>{post.status}</span>
+                      </td>
+                      <td data-label="Fecha" class="small muted">{formatHavanaDay(post.data.date, 'es')}</td>
+                      <td data-label="Acciones">
+                        <div class="adm-row-actions">
+                          <a class="btn btn-ghost btn-sm" href={`${post.data.lang === 'en' ? '/en' : ''}/blog/${post.slug}`} target="_blank" rel="noopener">
+                            <Icon name="arrow-up-right" size={14} />
+                            Ver
+                          </a>
+                          <button
+                            class="btn btn-ghost btn-sm"
+                            type="button"
+                            data-post-edit={post.dbId}
+                            data-post-payload={JSON.stringify({
+                              title: post.data.title,
+                              slug: post.slug,
+                              lang: post.data.lang,
+                              description: post.data.description,
+                              status: post.status,
+                              body: post.body,
+                              images: post.images,
+                              publishedAt: havanaWallClock(post.data.date).slice(0, 16).replace(' ', 'T'),
+                            })}
+                          >
+                            <Icon name="edit" size={14} />
+                            Editar
+                          </button>
+                          <button class="btn btn-ghost btn-sm adm-danger" type="button" data-post-delete={post.dbId} title="Eliminar">
+                            <Icon name="trash" size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
                 }
-                <button class="btn btn-ghost btn-sm" type="button" data-price-delete={price.id}>
-                  <Icon name="trash" size={14} />
-                </button>
-              </div>
+              </tbody>
+            </table>
+          </div>
+          <div class="empty-state" data-post-empty hidden>
+            <Icon name="search" />
+            <p>No hay artículos que coincidan con el filtro.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- REPORTES -->
+      <section class="adm-panel" id="panel-reportes" role="tabpanel" aria-labelledby="tab-reportes" tabindex="0" hidden>
+        <section class="card adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Reportes abiertos</h2>
+              <p class="small muted">Anuncios señalados por la comunidad.</p>
             </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="card admin-panel" id="anuncios">
-      <div class="admin-panel-head">
-        <h2>Anuncios del mercado</h2>
-        <span class="pill">{listings.length}</span>
-      </div>
-      <div class="admin-list">
-        {
-          listings.map((listing) => (
-            <div class="admin-row">
-              <div>
-                <strong>
-                  {listing.kind === 'vendo' ? 'Vende' : 'Compra'} · {listing.grams} g · {listing.kilates}K
-                  {listing.featured && <Icon name="star" size={13} class="gold-text" />}
-                </strong>
-                <div class="small muted">
-                  {provinceLabel(listing.province, 'es')} · {listingPrice(listing)} ·{' '}
-                  {listing.user_name || 'Sin nombre'} · {formatHavanaDay(listing.created_at, 'es')}
-                </div>
+            <span class="pill">{reports.length} abiertos</span>
+          </div>
+          {
+            reports.length ? (
+              <div class="adm-report-list">
+                {reports.map((report) => (
+                  <article class="adm-report">
+                    <div class="adm-report-head">
+                      <span class="adm-report-icon"><Icon name="flag" size={16} /></span>
+                      <div>
+                        <strong>Reporte #{report.id} · Anuncio #{report.listing_id}</strong>
+                        <p class="small muted">
+                          {report.reason} · {report.kind === 'vendo' ? 'Vende' : 'Compra'} {report.grams} g {report.kilates}K ·{' '}
+                          {provinceLabel(report.province, 'es')}
+                        </p>
+                        {report.note && <p class="small muted">{report.note}</p>}
+                      </div>
+                    </div>
+                    <div class="adm-row-actions">
+                      <button class="btn btn-ghost btn-sm adm-danger" type="button" data-admin-listing={report.listing_id} data-status="removed">
+                        <Icon name="trash" size={14} />
+                        Retirar anuncio
+                      </button>
+                      <button class="btn btn-soft btn-sm" type="button" data-report-resolve={report.id}>
+                        <Icon name="check" size={14} />
+                        Resolver
+                      </button>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <div class="table-actions">
-                <span class:list={['status-badge', `status-${listing.status}`]}>{listing.status}</span>
-                <button class="btn btn-ghost btn-sm" type="button" data-admin-listing={listing.id} data-status="featured">
-                  <Icon name="star" size={14} />
-                  {listing.featured ? 'Quitar' : 'Destacar'}
-                </button>
-                {listing.status !== 'removed' && (
-                  <button class="btn btn-ghost btn-sm" type="button" data-admin-listing={listing.id} data-status="removed">
-                    <Icon name="trash" size={14} />
-                    Retirar
-                  </button>
-                )}
+            ) : (
+              <div class="empty-state">
+                <Icon name="check" />
+                <p>No hay reportes abiertos.</p>
               </div>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="card admin-panel" id="usuarios">
-      <div class="admin-panel-head">
-        <div>
-          <h2>Cuentas y verificación</h2>
-          <p class="small muted">El sello dorado se activa a mano desde aquí. La verificación vence sola y se puede renovar. Los administradores no se verifican como cuentas del mercado.</p>
-        </div>
-        <span class="pill">{users.length} cuentas</span>
-      </div>
-      <div class="admin-list">
-        {
-          users.map((account) => (
-            <div class="admin-row" data-user-row={account.id}>
-              <div>
-                <strong>
-                  {account.name || 'Sin nombre'}
-                  {account.verified ? <Icon name="verified" size={15} class="gold-text" /> : null}
-                  {account.role === 'admin' && <span class="pill">Admin</span>}
-                </strong>
-                <div class="small muted">
-                  {account.email} · {account.province ? provinceLabel(account.province, 'es') : 'Sin provincia'} ·{' '}
-                  {account.listing_count} anuncio(s)
-                </div>
-                <div class="small muted">
-                  {account.verified
-                    ? `Verificada${account.verified_until ? ` hasta ${formatHavanaDay(account.verified_until, 'es')}` : ''}`
-                    : 'Sin verificar'}
-                  {account.account_category ? ` · ${accountCategoryLabel(account.account_category, 'es')}` : ''}
-                </div>
-              </div>
-              {account.role !== 'admin' && (
-                <div class="table-actions admin-user-actions">
-                  <select class="select select-sm" data-user-category={account.id} aria-label="Categoría de la cuenta">
-                    <option value="">Sin categoría</option>
-                    {ACCOUNT_CATEGORIES.map((category) => (
-                      <option value={category} selected={account.account_category === category}>
-                        {accountCategoryLabel(category, 'es')}
-                      </option>
-                    ))}
-                  </select>
-                  <select class="select select-sm" data-user-months={account.id} aria-label="Duración de la verificación">
-                    <option value="12">12 meses</option>
-                    <option value="6">6 meses</option>
-                    <option value="3">3 meses</option>
-                    <option value="1">1 mes</option>
-                  </select>
-                  <button
-                    class="btn btn-sm"
-                    class:list={[account.verified ? 'btn-ghost' : 'btn-primary']}
-                    type="button"
-                    data-user-verify={account.id}
-                    data-verified={account.verified ? '1' : '0'}
-                  >
-                    <Icon name={account.verified ? 'x' : 'verified'} size={14} />
-                    {account.verified ? 'Quitar sello' : 'Verificar'}
-                  </button>
-                </div>
-              )}
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="card admin-panel" id="blog">
-      <div class="admin-panel-head">
-        <div>
-          <h2>Artículos del blog</h2>
-          <p class="small muted">El blog se publica desde aquí. El texto se escribe en Markdown sencillo y las imágenes se separan por líneas o comas (usa rutas locales como /blog/joyas-01.webp o URLs completas).</p>
-        </div>
-        <span class="pill">{posts.length} artículos</span>
-      </div>
-
-      <form id="post-form" class="form-grid" novalidate>
-        <input type="hidden" name="id" value="" />
-        <div class="mode-row">
-          <label class="field">
-            <span>Título</span>
-            <input class="input" name="title" maxlength="200" required />
-          </label>
-          <label class="field">
-            <span>Idioma</span>
-            <select class="select" name="lang">
-              <option value="es">Español</option>
-              <option value="en">English</option>
-            </select>
-          </label>
-        </div>
-        <div class="mode-row">
-          <label class="field">
-            <span>Ruta (opcional)</span>
-            <input class="input" name="slug" maxlength="120" placeholder="se-genera-del-titulo" />
-          </label>
-          <label class="field">
-            <span>Estado</span>
-            <select class="select" name="status">
-              <option value="published">Publicado</option>
-              <option value="draft">Borrador</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Fecha de publicación</span>
-            <input class="input" type="datetime-local" name="publishedAt" />
-          </label>
-        </div>
-        <label class="field">
-          <span>Resumen</span>
-          <textarea class="textarea" name="description" rows="2" maxlength="500" required></textarea>
-        </label>
-        <label class="field">
-          <span>Imágenes (una por línea)</span>
-          <textarea class="textarea" name="images" rows="2" placeholder="/blog/joyas-01.webp"></textarea>
-        </label>
-        <label class="field">
-          <span>Texto (Markdown)</span>
-          <textarea class="textarea" name="body" rows="12" required></textarea>
-        </label>
-        <p class="auth-error" data-post-error role="alert"></p>
-        <div class="mode-row">
-          <button class="btn btn-primary" type="submit">
-            <Icon name="edit" anim="pulse" />
-            <span data-post-submit>Publicar artículo</span>
-          </button>
-          <button class="btn btn-ghost" type="button" data-post-reset>
-            <Icon name="x" />
-            Limpiar
-          </button>
-        </div>
-      </form>
-
-      <div class="admin-list" style="margin-top:18px">
-        {
-          posts.map((post) => (
-            <div class="admin-row">
-              <div>
-                <strong>
-                  {post.data.title}
-                  {post.status === 'draft' && <span class="pill">Borrador</span>}
-                </strong>
-                <div class="small muted">
-                  {post.data.lang.toUpperCase()} · {formatHavanaDay(post.data.date, 'es')} · /{post.data.lang === 'en' ? 'en/' : ''}blog/{post.slug}
-                </div>
-              </div>
-              <div class="table-actions">
-                <a class="btn btn-ghost btn-sm" href={`${post.data.lang === 'en' ? '/en' : ''}/blog/${post.slug}`} target="_blank" rel="noopener">
-                  <Icon name="arrow-up-right" size={14} />
-                  Ver
-                </a>
-                <button
-                  class="btn btn-ghost btn-sm"
-                  type="button"
-                  data-post-edit={post.dbId}
-                  data-post-payload={JSON.stringify({
-                    title: post.data.title,
-                    slug: post.slug,
-                    lang: post.data.lang,
-                    description: post.data.description,
-                    status: post.status,
-                    body: post.body,
-                    images: post.images,
-                    publishedAt: post.data.date.toISOString().slice(0, 16),
-                  })}
-                >
-                  <Icon name="edit" size={14} />
-                  Editar
-                </button>
-                <button class="btn btn-ghost btn-sm" type="button" data-post-delete={post.dbId}>
-                  <Icon name="trash" size={14} />
-                </button>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="card admin-panel" id="reportes">
-      <div class="admin-panel-head">
-        <h2>Reportes abiertos</h2>
-        <span class="pill">{reports.length}</span>
-      </div>
-      {reports.length ? (
-        <div class="admin-list">
-          {reports.map((report) => (
-            <div class="admin-row">
-              <div>
-                <strong>Reporte #{report.id} · Anuncio #{report.listing_id}</strong>
-                <div class="small muted">
-                  {report.reason} · {report.kind === 'vendo' ? 'Vende' : 'Compra'} {report.grams} g {report.kilates}K ·{' '}
-                  {provinceLabel(report.province, 'es')}
-                </div>
-                {report.note && <p class="small muted">{report.note}</p>}
-              </div>
-              <div class="table-actions">
-                <button class="btn btn-ghost btn-sm" type="button" data-admin-listing={report.listing_id} data-status="removed">
-                  <Icon name="trash" size={14} />
-                  Retirar anuncio
-                </button>
-                <button class="btn btn-soft btn-sm" type="button" data-report-resolve={report.id}>
-                  <Icon name="check" size={14} />
-                  Resolver
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div class="empty-state">
-          <Icon name="check" />
-          <p>No hay reportes abiertos.</p>
-        </div>
-      )}
-    </section>
+            )
+          }
+        </section>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -457,6 +861,149 @@ function listingPrice(listing: any) {
     document.dispatchEvent(new CustomEvent('etdo:toast', { detail: message }));
   }
 
+  /* ------------------------------ pestañas ------------------------------ */
+  const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('.adm-panel'));
+  const panelFor = (id: string) => document.getElementById(`panel-${id}`);
+
+  function activateTab(id: string, focus = false) {
+    const target = tabButtons.find((button) => button.dataset.adminTab === id);
+    if (!target) return;
+    tabButtons.forEach((button) => {
+      const active = button === target;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+      button.tabIndex = active ? 0 : -1;
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.id !== `panel-${id}`;
+    });
+    if (focus) target.focus();
+    try {
+      history.replaceState(null, '', `#${id}`);
+    } catch {
+      /* historial bloqueado */
+    }
+  }
+
+  tabButtons.forEach((button) => {
+    button.addEventListener('click', () => activateTab(button.dataset.adminTab || 'resumen'));
+    button.addEventListener('keydown', (event) => {
+      const index = tabButtons.indexOf(button);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        tabButtons[(index + 1) % tabButtons.length].focus();
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        tabButtons[(index - 1 + tabButtons.length) % tabButtons.length].focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        tabButtons[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        tabButtons[tabButtons.length - 1].focus();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-goto]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.goto || 'resumen';
+      activateTab(id);
+      panelFor(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  const initialTab = (location.hash || '').replace('#', '');
+  activateTab(panelFor(initialTab) ? initialTab : 'resumen');
+
+  /* ------------------------------ filtros ------------------------------ */
+  function wireFilter<T extends HTMLElement>({
+    rows,
+    search,
+    controls,
+    empty,
+    match,
+  }: {
+    rows: T[];
+    search?: HTMLInputElement | null;
+    controls?: Array<HTMLSelectElement | null>;
+    empty?: HTMLElement | null;
+    match: (row: T) => boolean;
+  }) {
+    const apply = () => {
+      let visible = 0;
+      for (const row of rows) {
+        const show = match(row);
+        row.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (empty) empty.hidden = visible !== 0;
+    };
+    search?.addEventListener('input', apply);
+    controls?.forEach((control) => control?.addEventListener('change', apply));
+  }
+
+  const listingRows = Array.from(document.querySelectorAll<HTMLElement>('[data-listing-row]'));
+  const listingSearch = document.querySelector<HTMLInputElement>('[data-listing-search]');
+  const listingStatus = document.querySelector<HTMLSelectElement>('[data-listing-status]');
+  const listingKind = document.querySelector<HTMLSelectElement>('[data-listing-kind]');
+  wireFilter({
+    rows: listingRows,
+    search: listingSearch,
+    controls: [listingStatus, listingKind],
+    empty: document.querySelector<HTMLElement>('[data-listing-empty]'),
+    match: (row) => {
+      const term = (listingSearch?.value || '').trim().toLowerCase();
+      const status = listingStatus?.value || '';
+      const kind = listingKind?.value || '';
+      const text = row.dataset.search || '';
+      if (term && !text.includes(term)) return false;
+      if (status && row.dataset.status !== status) return false;
+      if (kind && row.dataset.kind !== kind) return false;
+      return true;
+    },
+  });
+
+  const userRows = Array.from(document.querySelectorAll<HTMLElement>('[data-user-row]'));
+  const userSearch = document.querySelector<HTMLInputElement>('[data-user-search]');
+  const userFilter = document.querySelector<HTMLSelectElement>('[data-user-filter]');
+  wireFilter({
+    rows: userRows,
+    search: userSearch,
+    controls: [userFilter],
+    empty: document.querySelector<HTMLElement>('[data-user-empty]'),
+    match: (row) => {
+      const term = (userSearch?.value || '').trim().toLowerCase();
+      const filter = userFilter?.value || '';
+      const text = row.dataset.search || '';
+      if (term && !text.includes(term)) return false;
+      if (filter === 'verified' && row.dataset.verified !== '1') return false;
+      if (filter === 'pending' && (row.dataset.verified === '1' || row.dataset.role === 'admin')) return false;
+      if (filter === 'admin' && row.dataset.role !== 'admin') return false;
+      return true;
+    },
+  });
+
+  const postRows = Array.from(document.querySelectorAll<HTMLElement>('[data-post-row]'));
+  const postSearch = document.querySelector<HTMLInputElement>('[data-post-search]');
+  const postLang = document.querySelector<HTMLSelectElement>('[data-post-lang]');
+  wireFilter({
+    rows: postRows,
+    search: postSearch,
+    controls: [postLang],
+    empty: document.querySelector<HTMLElement>('[data-post-empty]'),
+    match: (row) => {
+      const term = (postSearch?.value || '').trim().toLowerCase();
+      const lang = postLang?.value || '';
+      const text = row.dataset.search || '';
+      if (term && !text.includes(term)) return false;
+      if (lang && row.dataset.lang !== lang) return false;
+      return true;
+    },
+  });
+
+  /* ------------------------------ precios ------------------------------ */
   function havanaLocalValue(date = new Date()) {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'America/Havana',
@@ -512,7 +1059,7 @@ function listingPrice(listing: any) {
         prices,
         note: String(data.get('note') || ''),
         publishNow: action === 'now',
-        scheduledFor: action === 'schedule' && scheduled ? new Date(scheduled).toISOString() : null,
+        scheduledFor: action === 'schedule' && scheduled ? scheduled : null,
       };
       if (action === 'schedule' && !scheduled) {
         errorNode.textContent = 'Elige una fecha para programar.';
@@ -564,12 +1111,13 @@ function listingPrice(listing: any) {
     });
   });
 
+  /* ------------------------------ anuncios ------------------------------ */
   document.querySelectorAll<HTMLElement>('[data-admin-listing]').forEach((button) => {
     button.addEventListener('click', async () => {
       const status = button.dataset.status;
       const id = button.dataset.adminListing;
       const body: Record<string, unknown> = {};
-      if (status === 'featured') body.featured = true;
+      if (status === 'featured') body.featured = button.dataset.featured !== '1';
       else body.status = status;
       const response = await fetch(`/api/admin/listings/${id}`, {
         method: 'PATCH',
@@ -591,6 +1139,7 @@ function listingPrice(listing: any) {
     });
   });
 
+  /* ------------------------------ cuentas ------------------------------ */
   document.querySelectorAll<HTMLButtonElement>('[data-user-verify]').forEach((button) => {
     button.addEventListener('click', async () => {
       const id = Number(button.dataset.userVerify);
@@ -615,20 +1164,39 @@ function listingPrice(listing: any) {
     });
   });
 
+  /* ------------------------------ blog ------------------------------ */
   const postForm = document.getElementById('post-form') as HTMLFormElement | null;
   if (postForm) {
     const errorNode = postForm.querySelector<HTMLElement>('[data-post-error]')!;
     const idInput = postForm.querySelector<HTMLInputElement>('[name="id"]')!;
     const submitLabel = postForm.querySelector<HTMLElement>('[data-post-submit]')!;
+    const editorTitle = postForm.querySelector<HTMLElement>('[data-post-editor-title]')!;
+
+    function showEditor(show: boolean) {
+      postForm!.hidden = !show;
+      if (show) {
+        postForm!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
 
     function resetPostForm() {
       postForm!.reset();
       idInput.value = '';
       submitLabel.textContent = 'Publicar artículo';
+      editorTitle.textContent = 'Nuevo artículo';
       errorNode.textContent = '';
+      showEditor(false);
     }
 
-    document.querySelector('[data-post-reset]')?.addEventListener('click', resetPostForm);
+    document.querySelector('[data-post-new]')?.addEventListener('click', () => {
+      resetPostForm();
+      showEditor(true);
+      postForm.querySelector<HTMLInputElement>('[name="title"]')?.focus();
+    });
+
+    document.querySelectorAll('[data-post-cancel]').forEach((button) => {
+      button.addEventListener('click', () => resetPostForm());
+    });
 
     document.querySelectorAll<HTMLElement>('[data-post-edit]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -647,8 +1215,9 @@ function listingPrice(listing: any) {
         set('images', Array.isArray(payload.images) ? payload.images.join('\n') : '');
         set('publishedAt', String(payload.publishedAt || '').slice(0, 16));
         submitLabel.textContent = 'Guardar cambios';
+        editorTitle.textContent = 'Editar artículo';
         errorNode.textContent = '';
-        document.getElementById('blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showEditor(true);
       });
     });
 
@@ -668,7 +1237,7 @@ function listingPrice(listing: any) {
           .split(/[\n,]+/)
           .map((value) => value.trim())
           .filter(Boolean),
-        publishedAt: publishedAt ? new Date(publishedAt).toISOString() : new Date().toISOString(),
+        publishedAt: publishedAt || new Date().toISOString(),
       };
       const editing = Boolean(idInput.value);
       const button = postForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -712,36 +1281,694 @@ function listingPrice(listing: any) {
 </script>
 
 <style>
-  .admin-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
+  .adm-shell {
+    width: min(1320px, calc(100% - 40px));
+    margin-inline: auto;
+    padding: 28px 0 90px;
   }
-  .admin-stat {
-    padding: 16px;
-    display: grid;
-    gap: 4px;
-  }
-  .admin-stat strong {
-    font-size: 1.8rem;
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-  .admin-panel-head {
+
+  .adm-head {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  .adm-head-copy {
+    display: grid;
+    gap: 6px;
+  }
+
+  .adm-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .adm-head h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .adm-head-copy > p:last-child {
+    max-width: 68ch;
+    margin: 0;
+  }
+
+  .adm-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .adm-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 22px;
     align-items: start;
+  }
+
+  .adm-side {
+    position: sticky;
+    top: calc(var(--header) + 18px);
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .adm-nav {
+    display: grid;
+    gap: 3px;
+  }
+
+  .adm-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+  }
+
+  .adm-tab:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .adm-tab.is-active {
+    background: var(--gold-soft);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .adm-tab-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--muted);
+    flex: none;
+  }
+
+  .adm-tab.is-active .adm-tab-icon {
+    background: var(--gold-fill);
+    color: var(--gold-ink);
+  }
+
+  .adm-tab-label {
+    flex: 1;
+  }
+
+  .adm-tab-count {
+    min-width: 24px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .adm-side-foot {
+    display: grid;
+    gap: 5px;
+    padding: 10px 8px 4px;
+    border-top: 1px solid var(--border);
+  }
+
+  .adm-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--up);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .adm-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .adm-panels {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .adm-panel {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+    outline: none;
+  }
+
+  .adm-panel:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+    border-radius: var(--radius);
+  }
+
+  .adm-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .adm-kpi {
+    display: grid;
+    gap: 4px;
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .adm-kpi strong {
+    font-size: 1.55rem;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .adm-kpi-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 4px;
+    border-radius: 9px;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+
+  .adm-kpi--alert {
+    border-color: color-mix(in srgb, var(--down) 40%, var(--border));
+  }
+
+  .adm-kpi--alert .adm-kpi-icon {
+    background: color-mix(in srgb, var(--down) 14%, transparent);
+    color: var(--down);
+  }
+
+  .adm-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 16px;
+  }
+
+  .adm-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .adm-card {
+    display: grid;
+    gap: 16px;
+    padding: clamp(18px, 2.4vw, 26px);
+    min-width: 0;
+  }
+
+  .adm-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
   }
-  .admin-user-actions {
+
+  .adm-card-head h2 {
+    margin: 0 0 3px;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+
+  .adm-card-head p {
+    margin: 0;
+  }
+
+  .adm-price-hero {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+
+  .adm-price-hero > div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .adm-price-hero strong {
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .adm-price-note {
+    grid-column: 1 / -1;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .adm-price-note p {
+    margin: 2px 0 0;
+  }
+
+  .adm-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .adm-feed {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .adm-feed li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .adm-feed li:last-child {
+    border-bottom: 0;
+  }
+
+  .adm-feed-dot {
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    flex: none;
+  }
+
+  .adm-feed-dot.is-gold {
+    background: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-soft);
+  }
+
+  .adm-feed div {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .adm-feed strong {
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+  }
+
+  .adm-action {
+    display: flex;
     align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 0.18s, transform 0.18s;
+  }
+
+  .adm-action:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .adm-action > .icon:first-child {
+    color: var(--gold);
+    flex: none;
+  }
+
+  .adm-action > .icon:last-child {
+    margin-left: auto;
+    color: var(--muted);
+    flex: none;
+  }
+
+  .adm-action span {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .adm-action small {
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .adm-form {
+    display: grid;
+    gap: 16px;
+  }
+
+  .adm-form-row {
+    display: grid;
+    gap: 12px;
+  }
+
+  .adm-form-row--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm-form-row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .adm-karats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .adm-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .adm-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+  }
+
+  .adm-filters .field {
+    min-width: 150px;
+  }
+
+  .adm-search {
+    position: relative;
+    flex: 1 1 260px;
+  }
+
+  .adm-search .input {
+    padding-left: 38px;
+  }
+
+  .adm-input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted-2);
+    pointer-events: none;
+  }
+
+  .adm-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .adm-table th,
+  .adm-table td {
+    padding: 11px 13px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .adm-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-2);
+    color: var(--muted-2);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .adm-table tbody tr:hover {
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+
+  .adm-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .adm-table td > strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     flex-wrap: wrap;
   }
+
+  .adm-col-actions {
+    text-align: right !important;
+  }
+
+  .adm-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .adm-danger {
+    color: var(--down);
+  }
+
+  .adm-danger:hover {
+    border-color: color-mix(in srgb, var(--down) 45%, var(--border));
+    color: var(--down);
+  }
+
+  .adm-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
   .select-sm {
-    min-height: 38px;
-    padding: 6px 30px 6px 10px;
-    font-size: 0.82rem;
+    min-height: 36px;
+    padding: 5px 28px 5px 9px;
+    font-size: 0.8rem;
     width: auto;
+    max-width: 170px;
+  }
+
+  .adm-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 46ch;
+  }
+
+  .adm-editor {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+
+  .adm-editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .adm-editor-head h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .adm-report-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .adm-report {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+
+  .adm-report-head {
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .adm-report-head p {
+    margin: 2px 0 0;
+  }
+
+  .adm-report-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--down) 14%, transparent);
+    color: var(--down);
+    flex: none;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .adm-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .adm-side {
+      position: static;
+      padding: 10px;
+    }
+
+    .adm-nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .adm-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .adm-tab {
+      width: auto;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .adm-side-foot {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .adm-kpis,
+    .adm-grid-2,
+    .adm-grid-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adm-grid-3 .adm-action:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .adm-form-row--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .adm-shell {
+      width: calc(100% - 28px);
+      padding-top: 18px;
+    }
+
+    .adm-kpis,
+    .adm-grid-2,
+    .adm-grid-3,
+    .adm-form-row--2,
+    .adm-form-row--3 {
+      grid-template-columns: 1fr;
+    }
+
+    .adm-karats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adm-head-actions {
+      width: 100%;
+    }
+
+    .adm-head-actions .btn {
+      flex: 1;
+    }
+
+    .adm-table {
+      font-size: 0.84rem;
+    }
+
+    .adm-table th,
+    .adm-table td {
+      padding: 10px;
+    }
+
+    .adm-user-actions {
+      justify-content: flex-start;
+    }
+
+    .select-sm {
+      max-width: none;
+      flex: 1 1 140px;
+    }
   }
 </style>

@@ -93,10 +93,13 @@ export async function createPrice({
     status = 'published';
     publishedAt = now;
   } else if (scheduledFor) {
-    const when = new Date(scheduledFor);
-    if (!Number.isFinite(when.getTime())) throw new Error('Fecha de programación inválida');
+    // La programación se interpreta como hora de pared de La Habana cuando llega
+    // sin zona horaria, para que no dependa de la zona del navegador del admin.
+    const raw = String(scheduledFor).trim();
+    const ms = WALL_RE.test(raw) ? havanaWallClockToMs(raw) : new Date(raw).getTime();
+    if (!Number.isFinite(ms)) throw new Error('Fecha de programación inválida');
     status = 'scheduled';
-    schedule = when.toISOString();
+    schedule = new Date(ms).toISOString();
   }
 
   const { lastInsertRowid } = await q.run(
